@@ -155,3 +155,17 @@ This traceability matrix is prepared for product-owner review. It does not imply
 **Verification:** Test immediate rejection; prevention of later approval; rejection racing with an approval; resubmission creates a distinct request; the new request starts with zero decisions and the correct current policy snapshot; prior request and decisions remain readable and unchanged; and cross-organization resubmission links are rejected.
 
 **Status:** Owner-approved logical workflow and schema requirement. Exact UI wording and any appeal/escalation path are not defined by this decision. No migrations or application code are authorized.
+
+
+## Owner-approved financial approval threshold policy
+
+| Policy requirement | Schema / authorization traceability |
+|---|---|
+| Organization sets its own financial commitment threshold | Organization-scoped configuration stores threshold amount and default currency; configuration changes are authorized and audited. |
+| Commitments in another currency are compared consistently | Preserve original amount/currency plus normalized amount/currency, exchange rate, rate timestamp, and rate source/evidence. |
+| Preserve audit evidence | Never replace the original transaction amount with the converted amount; retain the threshold/policy context applied at request time. |
+| Above-threshold commitment | Require at least one independent authorized approver; requester cannot approve their own request. |
+| Above-threshold and high-risk commitment | Apply the existing two-distinct-independent-approver rule. |
+| Missing or stale FX data | Must not silently bypass approval; provider, rate-age limit, fallback, and rounding rules remain unresolved pre-implementation items. |
+
+**Status:** Owner-approved policy. No migrations or application code are authorized.
