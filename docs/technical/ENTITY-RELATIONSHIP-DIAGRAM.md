@@ -167,3 +167,20 @@ Parallel collection of the two high-risk approvals is owner-approved. Rejection/
 **Verification:** Test immediate rejection; prevention of later approval; rejection racing with an approval; resubmission creates a distinct request; the new request starts with zero decisions and the correct current policy snapshot; prior request and decisions remain readable and unchanged; and cross-organization resubmission links are rejected.
 
 **Status:** Owner-approved logical workflow and schema requirement. Exact UI wording and any appeal/escalation path are not defined by this decision. No migrations or application code are authorized.
+
+
+## Owner-approved financial approval threshold model
+
+Add organization-scoped financial approval configuration containing the configured threshold amount and the organization's default currency. Changes to this configuration are authorized and audited.
+
+A financial commitment/approval request must preserve:
+- Original amount and transaction currency.
+- Normalized amount and organization's default currency when conversion is required.
+- Exchange rate used, rate timestamp, and rate source/evidence.
+- The threshold/policy context applied when the request was submitted.
+
+The original amount and currency remain authoritative transaction evidence; conversion is additional audit data, not a replacement. A commitment above the organization's threshold requires one independent approver. If it is also high-risk, two distinct independent approvers are required under the existing high-risk rule. The requester cannot approve.
+
+The exact exchange-rate provider, rate-age limit, fallback behavior, and rounding convention remain unresolved design details and must be settled before implementation.
+
+**Status:** Owner-approved logical policy and data requirement. No migrations or application code are authorized.
