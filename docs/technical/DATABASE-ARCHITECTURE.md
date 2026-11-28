@@ -646,7 +646,7 @@ All new tenant-owned records must follow the composite tenant-safe key/FK patter
 
 ### Remaining policy or implementation decisions — not silently assumed
 
-- A Legal Authority appointment policy is not yet approved: appointing authority, primary/backup coverage, term/review cadence, scope and replacement/recusal process must be decided before audit disposal can be enabled. Until then, disposal remains disabled; the approved dual-authorization requirement is not waived.
+- The Legal Authority appointment policy is now owner-approved and documented: Founder-appointed primary and separate backup, explicit scope, maximum one-year terms, six-month reviews, independent approval of appointment changes and no self-approval. Audit disposal remains disabled until both validly appointed authorities and the required independent dual-approval path are operational. Jurisdiction-specific compliance obligations are now governed by the owner-approved compliance policy addendum; additional customer countries and provider selections remain deployment decisions.
 - The appointing authority and detailed lifecycle for department Classification Owner assignments need a final designation workflow. Their primary/backup roles and scope are approved, but the appointment process must be explicitly mapped.
 - The exact FX provider remains a provider-selection decision. Whichever provider is selected must meet the approved 24-hour freshness rule and provide reproducible source evidence.
 - Jurisdiction-specific retention/privacy/data-residency obligations and any periods longer than the approved 7-year/3-year baseline require legal review before production.
