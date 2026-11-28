@@ -350,3 +350,10 @@ The owner approved the seven reconciliation rules on 2026-11-28. The detailed pr
 - Country-specific legal assessments and business-approved RPO/RTO remain open release prerequisites.
 
 These decisions do not constitute approval of the complete physical schema or authorize SQL, migrations, ORM models, application code or deployment.
+
+
+## Physical database schema reconciliation V1.1
+
+The proposed PostgreSQL physical model has been reconciled in [PHYSICAL-DATABASE-SCHEMA-REVIEW.md](PHYSICAL-DATABASE-SCHEMA-REVIEW.md), with the controlling relationship map in [ENTITY-RELATIONSHIP-DIAGRAM.md](ENTITY-RELATIONSHIP-DIAGRAM.md). The model uses tenant-safe composite FKs, membership-scoped actors, typed approval subjects, normalized evidence/access-grant links, normalized compliance relationships, one authoritative approval-decision ledger, and restrictive historical deletion.
+
+This is a design-review artifact awaiting separate owner approval. It does not authorize SQL, migrations, ORM models, application code, backfill, deployment or legal-compliance certification. Country-specific legal review and business-approved RPO/RTO remain release prerequisites; provider/version/capacity decisions remain evidence-based implementation selections.
