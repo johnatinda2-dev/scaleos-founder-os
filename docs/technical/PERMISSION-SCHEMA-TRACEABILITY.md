@@ -169,3 +169,18 @@ This traceability matrix is prepared for product-owner review. It does not imply
 | Missing or stale FX data | Must not silently bypass approval; provider, rate-age limit, fallback, and rounding rules remain unresolved pre-implementation items. |
 
 **Status:** Owner-approved policy. No migrations or application code are authorized.
+
+## Owner-approved approval delegation policy
+
+| Policy requirement | Schema / authorization traceability |
+|---|---|
+| Explicit, limited delegation | Store delegator, delegate, organization, permitted actions, resource/organizational scope, reason and validity window. |
+| No privilege escalation | Delegate authority cannot exceed the delegator's effective permissions or scope. |
+| Time-bounded authority | Enforce start and expiry; expired delegations cannot authorize new decisions. |
+| Immediate revocation | Record revocation actor, timestamp and reason; revoked delegations cannot authorize future decisions. |
+| Preserve attribution | Each delegated approval decision records the actual decision-maker and delegation context. |
+| No self-approval | Delegation cannot allow a requester to approve their own request. |
+| Distinct high-risk approvers | One person cannot fill both required approval slots through direct and delegated authority. |
+| No implicit delegation chain | Delegation chaining/re-delegation is disallowed unless separately authorized by a future policy. |
+
+Completed approval decisions remain attributable historical records; later expiry or revocation does not rewrite them. No migrations or application code are authorized.
