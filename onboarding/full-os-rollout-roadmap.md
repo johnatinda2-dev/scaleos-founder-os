@@ -22,7 +22,7 @@ Do not attempt a full eight-system go-live on day one.
 ## Phase B — Demand + cash connection
 
 4. **Marketing System** connected with temperature-based SLA and attribution return path
-5. **Finance** handoffs live (Agreement → Invoice → Deposit → Delivery Authorized)
+5. **Finance** handoffs live (**Agreement Signed → Invoice Issued → Payment Condition Met → Delivery Authorized**)
 6. Scorecard adds cash collected and receivables
 
 **Exit**: Leads flow to Sales on SLA; no delivery starts without authorization; cash visibility exists.
@@ -31,7 +31,7 @@ Do not attempt a full eight-system go-live on day one.
 
 ## Phase C — Fulfilment
 
-7. **Delivery / Operations** accepts only Delivery Authorized jobs
+7. **Delivery & Operations** accepts only Delivery Authorized jobs
 8. Completion → Customer Success path defined (even if CS is founder-led at first)
 9. On-time delivery and open issues on the scorecard
 
