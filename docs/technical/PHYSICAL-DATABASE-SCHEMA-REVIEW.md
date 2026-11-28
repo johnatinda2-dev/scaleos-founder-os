@@ -421,3 +421,19 @@ The following types are normative proposals for the normalized child tables in S
 - `emergency_access_reviews`: add `review_sequence INTEGER NOT NULL`, `is_final BOOLEAN NOT NULL DEFAULT FALSE`; unique `(organization_id,emergency_access_request_id,review_sequence)`; partial unique one final review per request; reviewer is distinct from requester, subject and activator.
 - `compliance_evidence_links` is immutable after insertion; its event table records attachment/revocation. `access_grant_resources` is immutable after grant approval; changes require a new grant version or a separately audited grant update/revocation workflow.
 - `financial_commitments`: amounts are `NUMERIC(20,4)`, currency is `CHAR(3)`, rate evidence is `NUMERIC(24,12)`; immutable approval snapshot includes policy version, threshold, original/normalized amounts, FX source/time and rounding rule.
+
+ 
+## Physical Schema V1.1 — Owner Approval and Freeze
+
+**Owner decision:** Approved by the product owner on 2026-11-28.
+
+**Approved baseline:** Founder OS Physical Database Schema Reconciliation V1.1, including tenant-safe typed relationships, normalized compliance and evidence links, the 21 typed approval-subject references, typed access-grant resource links, financial commitment and FX evidence records, approval quorum/concurrency rules, audit immutability, legal-hold/disposal controls, and restrictive historical deletion.
+
+**Status:** The physical schema and ERD are frozen as the approved documentation/design baseline on `architecture/technical-spec-v1`. This freeze means subsequent design changes require an explicit, versioned change proposal and owner approval. It does not represent a deployed or tested database.
+
+**Explicitly open:** country-specific legal assessments; business-approved RPO/RTO; object-storage, KMS, FX and archive provider selections; PostgreSQL major version/extensions; workload measurements, partition/index tuning and numeric JSONB limits. These remain pre-implementation or affected-production release gates.
+
+**Approval boundary:** This approval authorizes documentation/design freeze only. It does not authorize executable SQL, migrations, ORM models, application code, backfills, data migration, provider procurement, deployment, production activation or legal-compliance certification. Each requires separate approval and supporting evidence.
+
+**Legacy approval-ledger safeguard:** The existence or absence of historical `decision_approvals` data has not been established by repository code search. Source databases, backups and deployed environments must be inventoried and reconciled losslessly before any migration proposal or cutover.
+
