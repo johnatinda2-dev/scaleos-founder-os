@@ -276,3 +276,13 @@ Appointment, replacement, scope changes and revocation must follow applicable in
 **Migration verification:** primary/backup distinction; designation scope and effective dates; authorized appointment lifecycle; independent approval; self-approval/conflict denial; backup activation/deactivation; least-privilege enforcement; and historical appointment audit preservation.
 
 Before migration approval, finalize backup activation triggers, appointment review cadence and exact approval routing for appointment changes. This is a logical migration requirement only; no executable SQL, migration or application code is authorized.
+
+## Owner-approved Security Authority review schedule migration requirements
+
+Persist review due dates and review history for primary and backup Security Authority appointments. Require review at least every six months and trigger an immediate out-of-cycle review when an appointee leaves the organization, changes role or scope, becomes conflicted, is suspended or may otherwise be ineligible. Reviews confirm eligibility, independence, scope, backup coverage and appointment status.
+
+Expired or revoked appointments must not authorize decisions or approvals; do not silently extend an appointment. Replacement and scope changes follow the approved appointment lifecycle and applicable independent approval rules. Record reviewer, review date, outcome, findings and follow-up actions in append-only audit evidence. Flag and escalate overdue reviews to the designated governance authority.
+
+**Migration verification:** six-month due-date calculation; event-triggered reviews; expiry/revocation enforcement; no implicit extension; review history and audit evidence; overdue escalation; and controlled replacement/scope changes.
+
+Before migration approval, finalize the overdue escalation recipient and grace/escalation timing. This is a logical migration requirement only; no executable SQL, migration or application code is authorized.
