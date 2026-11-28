@@ -607,3 +607,21 @@ Exact physical table/column types, indexes, uniqueness and check constraints; fi
 ## Physical Database Schema Reconciliation — review package V1.0
 
 The owner approved the seven reconciliation rules on 2026-11-28. The detailed proposed PostgreSQL field-level design, keys, constraints, indexes, deletion rules, compliance model, cross-cutting governance records, unresolved decisions and required validation evidence are maintained in [PHYSICAL-DATABASE-SCHEMA-REVIEW.md](PHYSICAL-DATABASE-SCHEMA-REVIEW.md). That document is the review source of truth for the separate physical-schema approval. It is documentation only; no executable SQL, migration, ORM model, application code or deployment is authorized.
+
+
+## Physical Schema Open Decisions V1.0 — permission and governance traceability
+
+Owner approval dated 2026-11-28 adds the following governance traceability requirements:
+
+| Approved rule | Required schema/design trace |
+|---|---|
+| Global user identity; tenant-scoped actor | Actor, requester, approver, reviewer, owner and grant-subject references resolve through same-organisation membership rows. One current membership per user/organisation includes invited, active and suspended; ended history is retained and rejoin creates a new linked membership. |
+| Normalized compliance evidence links | Evidence association must be represented by normalized tenant-safe link records; generic unchecked type/ID references are not acceptable. Exact FK enforcement remains a physical-schema freeze item. |
+| Normalized relational collections | Transfers, incidents, legal holds, recipients/subprocessors use child/junction rows rather than UUID arrays for relational membership. |
+| Typed approval subjects | Approval requests reference supported subject records through typed tenant-safe nullable FKs; no generic unchecked subject type/ID pair. |
+| Atomic approval quorum | Approval request row lock, distinct eligible approver checks, unique decision per approver/request and atomic status transition preserve standard/high-risk quorum under concurrency. |
+| Legacy decision ledger | `approval_decisions` is authoritative; legacy `decision_approvals` rows require inspection and lossless mapping before migration. |
+| Audit disposal | Disposal requires no blocking hold and two distinct valid approvals: Legal Authority and Security Authority; neither self-approves and one person cannot fill both roles. |
+| Classification inheritance | Evidence inherits the highest classification of linked subjects or stricter assigned classification; Confidential/Restricted access requires explicit scoped grants and audit. |
+
+Country-specific legal assessments and RPO/RTO remain open. Provider choices and physical FK details remain subject to separate review. This traceability update does not authorize implementation.
