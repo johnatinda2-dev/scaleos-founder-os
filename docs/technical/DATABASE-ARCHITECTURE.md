@@ -653,3 +653,14 @@ All new tenant-owned records must follow the composite tenant-safe key/FK patter
 - Exact export artifact retention/expiry periods and the technical archive provider remain to be selected.
 
 **Status:** Comprehensive documentation audit addendum. It reconciles approved policy with logical schema coverage and records remaining decisions. No executable SQL, migrations or application code are authorized.
+
+
+## Owner-approved Legal Authority appointment policy
+
+The owner has approved the Legal Authority appointment model. The Founder appoints a primary Legal Authority and a separate backup Legal Authority. Each appointment is explicitly scoped, has a maximum term of one year, records its start and expiry dates, and is reviewed at least every six months. Appointment, replacement, renewal, scope change, activation and revocation events must be attributable and audited. No appointment silently renews.
+
+The backup may act only when the primary is unavailable, conflicted or no longer eligible, and only within the backup's recorded scope. The Legal Authority cannot approve their own appointment, their own appointment change, or their own audit-disposal request. Appointment changes require independent approval under the applicable approval policy; the Founder’s appointment role does not waive separation-of-duties rules.
+
+Audit disposal requires two separate, independent approvals: one from the currently appointed, eligible Legal Authority and one from the currently appointed, eligible Security Authority. Neither may approve their own disposal request, and the same person cannot satisfy both authority approvals. If either authority is unavailable, conflicted, expired or otherwise ineligible, disposal remains pending and no disposal may proceed. Existing retention periods, legal/investigation holds, preservation duties, append-only audit controls and disposal evidence requirements remain in force.
+
+Logical schema coverage must include primary/backup Legal Authority appointments, explicit scope, appointing actor, effective dates, maximum one-year expiry, status, review history, activation conditions, replacement/revocation history and links from disposal requests to the two distinct approval decisions. These are logical requirements only; no physical table or migration is created by this approval.
