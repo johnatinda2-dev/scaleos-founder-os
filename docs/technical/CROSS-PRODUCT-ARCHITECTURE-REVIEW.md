@@ -142,3 +142,33 @@ Do not start application implementation or apply migrations until these gates ar
 - [ ] Application code implemented (not started).
 
 **Decision:** The cross-product architecture review and logical ERDs are prepared as a review baseline. They are not a declaration that all schemas are production-approved. Keep application coding and migration generation on hold until the listed blocking decisions and sign-off gates are resolved.
+
+
+## Phase 2 correction log — 2026-11-28
+
+The initial blocking findings X-01 through X-05 have been addressed at the **documented schema-design level** across this suite:
+
+| Finding | Design correction now documented | Status |
+|---|---|---|
+| X-01 Tenant-safe relationships | Composite `(organization_id,id)` uniqueness and composite tenant-scoped foreign-key pattern required for every tenant-owned parent/child relation | Design corrected; must be enforced and tested in migrations |
+| X-02 Membership-scoped actors | Actor/owner/approver references resolve through organization memberships; active membership and server-side role checks required | Design corrected; runtime authorization not implemented |
+| X-03 Sales channel inbox gap | Provider-neutral channel connections, conversations, participants, immutable events and sync cursors specified | Design corrected; integration implementation not started |
+| X-04 Founder OS issue entity | First-class `issues` table added to database design and ERD | Design corrected; migration not created |
+| X-05 Delivery Phase 2 stock gaps | `stock_locations`, PO lines, goods receipts and receipt lines specified; stock movement location FK corrected | Design corrected; Phase 2 remains deferred |
+
+Additional product-specific design clarifications have been recorded for Marketing consent/attribution, Finance evidence and ledger invariants, People effective-dated records and sensitive fields, IT secret boundary, Legal version-specific approvals, and Customer Success SLA policy snapshots.
+
+## Phase 2 deliverables
+
+- [x] Nine database architecture documents updated with tenant-safe relationship and permission standards.
+- [x] Product-specific database corrections recorded.
+- [x] Nine ERDs reconciled with corrected design additions.
+- [x] Nine product-specific migration specifications created.
+- [x] Cross-product system-of-record and optional integration boundaries retained.
+- [ ] Product owner approval of all nine schemas and permission matrices.
+- [ ] Jurisdiction, privacy, retention and data-residency decisions approved.
+- [ ] Migration execution plan and target PostgreSQL/ORM versions confirmed.
+- [ ] Executable migrations generated and tested (not started).
+- [ ] Application code implemented (not started).
+
+**Important status distinction:** Phase 2 documentation is prepared, but the database constraints do not exist in a running database until migrations are generated and applied. No application code or database migrations have been written or executed. Product-owner approval remains required before implementation.
