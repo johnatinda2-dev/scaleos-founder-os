@@ -57,3 +57,43 @@ For a new pilot database, use a deterministic baseline followed by feature migra
 - [ ] Product owner and technical reviewer sign-off recorded.
 
 **Status:** Migration specification prepared. Executable SQL/ORM migrations remain intentionally uncreated pending sign-off.
+
+
+## Step 3 reconciliation — migration design sequence (not executable)
+
+This section updates the design order to account for the approved Founder OS Permission Matrix V1.0 and the proposed schema entities. It is a planning specification only. **Do not generate, run, or deploy migrations on the basis of this section.**
+
+### Proposed logical migration sequence
+
+1. **Foundation and tenant integrity:** confirm organization, user and membership keys; composite tenant-scoped uniqueness/FKs; active-membership authorization assumptions; RLS context strategy.
+2. **Core Founder OS domain:** departments, metric definitions/snapshots, objectives, key results, initiatives, decisions, decision approvals, risks, issues, review cycles and review entries. Resolve typed review-entry references before creating constraints.
+3. **Sensitive access grants:** add access-grant storage with organization, subject membership, resource/classification, action scope, grantor, reason, validity and revocation lifecycle.
+4. **General approvals:** add approval requests, decisions and scoped delegations. Preserve or explicitly map existing decision-specific approval data to the general workflow; do not create two competing sources of truth.
+5. **Emergency access:** add request and independent review records, expiry/revocation and notification evidence.
+6. **Audit hardening:** establish append-only privileges, database-level update/delete rejection, restricted runtime DB roles and optional tamper-evident external checkpoint/archive design. Validate owner/superuser threat boundaries.
+7. **Membership lifecycle and revocation:** confirm lifecycle columns or event table; verify session/token invalidation and authorization cache behavior.
+8. **Authorization verification:** test every permission-matrix rule, sensitive access path, approval separation, export, emergency access and tenant boundary using non-owner application DB credentials.
+
+### Required pre-migration design decisions
+
+- Choose typed nullable FKs versus allow-listed `reference_type/reference_id` for review entries; document integrity trade-offs.
+- Define sensitive-resource grant granularity (resource instance, resource class, or both), allowed action vocabulary, grant expiry and revocation behavior.
+- Define approval cardinality: one approver, quorum, sequential stages, or combinations by action type. Define delegation limits and expiry.
+- Define organization-specific financial approval threshold and currency basis before enabling financial approval workflows.
+- Confirm the proposed 24-hour emergency review target or set another owner-approved target.
+- Decide membership lifecycle fields versus a dedicated append-only lifecycle event entity.
+- Define audit retention, restricted audit-read permissions, database owner controls, and whether external tamper-evident archival is required.
+- Define exceptional data-erasure process consistent with legal hold, retention, privacy and immutable audit obligations.
+
+### Required test evidence before migration approval
+
+- Cross-tenant FK and membership reference attempts fail at PostgreSQL constraint level.
+- Inactive/suspended membership cannot read, mutate, export or approve; revocation invalidates active sessions/tokens within the approved security target.
+- Access grants fail closed when absent, expired, revoked, mismatched or outside action/resource scope.
+- Requesters cannot approve their own requests, including through delegation or role changes; approvers cannot exceed delegated action/scope/limit.
+- Runtime application DB role cannot update/delete audit rows or disable audit protections.
+- Emergency access is time-bounded, least-privilege, logged and independently reviewable; it cannot alter audit history.
+- Export and privileged-read actions generate audit evidence.
+- Tests run using the non-owner application DB role and verify tenant context does not leak across pooled connections or background jobs.
+
+**Current status:** These steps are proposed for review only. No migration files have been generated or executed; no application code has been started.
