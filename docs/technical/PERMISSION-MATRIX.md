@@ -247,7 +247,7 @@ This addendum extends the approved Founder OS Permission Matrix V1.0 and superse
 - Standard approval-required actions need one independent approver; high-risk actions need two distinct independent approvers collected in parallel. Rejection is terminal; corrected proposals use a new linked request.
 - Above-threshold financial commitments require at least one independent approver, or two if also high-risk. Use an organization-configured default currency and retain original and normalized amounts plus FX source/rate/time/policy evidence. Rate age may not exceed 24 hours; missing/stale rates block the workflow. Manual FX overrides require independent approval.
 - Audit retention baseline: seven years for security, financial, legal and critical approval records; three years for ordinary operational audit records. Longer legal/regulatory/contractual requirements and active holds take precedence. Critical archive integrity is verified at least daily.
-- Audit disposal requires independent authorization from both the designated Legal Authority and Security Authority. Until a Legal Authority appointment policy is approved and a valid authority appointed, disposal is disabled. Audit events remain append-only and tamper-evident.
+- Audit disposal requires independent authorization from both the designated Legal Authority and Security Authority. The appointment policies are owner-approved; disposal remains disabled until both authorities are validly appointed and the independent dual-authorization workflow is operational. Audit events remain append-only and tamper-evident.
 
 ### Appointments and escalation
 
