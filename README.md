@@ -31,18 +31,18 @@ Daily · Weekly · Monthly · Quarterly reviews
 |--------|-------------|------------|
 | **Marketing** | Generate qualified demand | [scaleos-marketing-system](https://github.com/johnatinda2-dev/scaleos-marketing-system) |
 | **Sales** | Turn opportunities into revenue | [scaleos-sales-system](https://github.com/johnatinda2-dev/scaleos-sales-system) |
-| **Delivery** (Operations & Delivery) | Fulfil what was sold | [scaleos-supply-chain-system](https://github.com/johnatinda2-dev/scaleos-supply-chain-system) *(to be evolved into Ops & Delivery)* |
-| **Customer Success** | Retain, expand, and gather feedback | *(planned)* |
+| **Delivery** (Operations & Delivery) | Fulfil what was sold | [scaleos-supply-chain-system](https://github.com/johnatinda2-dev/scaleos-supply-chain-system) *(evolving into Ops & Delivery)* |
+| **Customer Success** | Retain, expand, and gather feedback | [scaleos-customer-success-system](https://github.com/johnatinda2-dev/scaleos-customer-success-system) |
 
 ### Support Systems
 
 | System | Primary Job | Repository |
 |--------|-------------|------------|
 | **Finance** | Cash, invoicing, receivables, reporting | [scaleos-finance-system](https://github.com/johnatinda2-dev/scaleos-finance-system) |
-| **Operations** | Internal ops beyond pure delivery | Part of Ops & Delivery evolution |
-| **People (HR)** | Hiring, onboarding, performance | *(planned)* |
+| **Operations** | Internal ops beyond pure client delivery | Part of Delivery / supply-chain evolution |
+| **People (HR)** | Hiring, onboarding, performance | [scaleos-people-system](https://github.com/johnatinda2-dev/scaleos-people-system) |
 | **IT** | Tools, access, security, reliability | [scaleos-it-system](https://github.com/johnatinda2-dev/scaleos-it-system) |
-| **Legal** | Contracts, compliance | *(planned)* |
+| **Legal** | Contracts, compliance | [scaleos-legal-system](https://github.com/johnatinda2-dev/scaleos-legal-system) |
 
 ### Intelligence & Control
 
@@ -153,22 +153,36 @@ scaleos-founder-os/
 
 ---
 
+## Full repository map
+
+| Repo | Role |
+|------|------|
+| [scaleos-founder-os](https://github.com/johnatinda2-dev/scaleos-founder-os) | Master OS |
+| [scaleos-marketing-system](https://github.com/johnatinda2-dev/scaleos-marketing-system) | Core |
+| [scaleos-sales-system](https://github.com/johnatinda2-dev/scaleos-sales-system) | Core |
+| [scaleos-supply-chain-system](https://github.com/johnatinda2-dev/scaleos-supply-chain-system) | Core (Delivery) |
+| [scaleos-customer-success-system](https://github.com/johnatinda2-dev/scaleos-customer-success-system) | Core |
+| [scaleos-finance-system](https://github.com/johnatinda2-dev/scaleos-finance-system) | Support |
+| [scaleos-people-system](https://github.com/johnatinda2-dev/scaleos-people-system) | Support |
+| [scaleos-it-system](https://github.com/johnatinda2-dev/scaleos-it-system) | Support |
+| [scaleos-legal-system](https://github.com/johnatinda2-dev/scaleos-legal-system) | Support |
+
+---
+
 ## Status
 
 - [x] Master repository created
 - [x] Canonical architecture defined
+- [x] All core and support system repositories created
 - [x] System map aligned with canonical architecture
 - [x] Standard repo structure defined
 - [x] Process document template published
-- [x] Control cadence (Daily / Weekly / Monthly / Quarterly) documented
-- [x] Ownership matrix complete
-- [x] Decision log template
-- [x] Company scorecard (measurable KPIs)
-- [x] Marketing → Sales SLA by temperature
-- [x] Sales → Finance commercial stage sequence
-- [x] Installation playbook (Diagnostic → 30-Day Review)
-- [ ] Remaining handoff contracts fully verified
-- [ ] Multi-system rollout phases detailed
+- [x] Control cadence documented
+- [x] Ownership matrix + decision rights
+- [x] Company scorecard
+- [x] Installation playbook + rollout roadmap
+- [ ] Content depth across Finance, Delivery, CS, People, IT, Legal
+- [ ] Sales lifecycle fully mirrored inside Sales repo
 
 ---
 
