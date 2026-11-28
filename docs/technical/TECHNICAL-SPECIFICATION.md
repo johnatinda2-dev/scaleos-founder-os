@@ -253,3 +253,17 @@ This is a product/architecture requirement only. It does not authorize migration
 - ODPC guidance and directives applicable to the processing activity and deployment must be recorded in the jurisdiction register. Legal sources and their effective versions must be revalidated before release.
 
 **No migrations, SQL, ORM models or application code are authorized by this policy addendum.**
+
+## Owner-approved international compliance coverage model — V1.0
+
+**Approval status:** Approved by the product owner on 2026-11-28. This is an architecture decision and does not constitute legal advice, a country-specific legal assessment, a regulatory filing or a compliance certification.
+
+- Founder OS must support international customer organisations through a configurable, versioned jurisdiction register; the product must not be hard-coded to a fixed country list.
+- Kenya is the first jurisdiction selected for assessment and the initial legal baseline. Its applicable Data Protection Act, 2019 and subsidiary regulations must be checked against current official sources before production use.
+- Before enabling customer operations or personal-data processing in another country, the organisation must identify and document the applicable laws, regulators, controller/processor obligations, privacy rights, breach-notification requirements, retention rules, transfer safeguards and any residency/localization requirements.
+- Uganda, Tanzania, Rwanda, Nigeria, South Africa and Ghana are approved as suggested assessment priorities only. They are not represented as legally assessed, activated or approved operating jurisdictions.
+- Each jurisdiction's requirements must be effective-dated and versioned. A legal or policy update creates a new version and must not silently rewrite historical decisions, records or obligations.
+- A new jurisdiction remains inactive for affected processing until its required assessment, accountable review and approval evidence are recorded. Missing or unresolved legal requirements block the affected processing.
+- The model must distinguish physical data residency from cross-border transfer and remote access, including subprocessors and onward transfers.
+
+This approval authorizes documentation and architecture design only. It does not authorize migrations, SQL, ORM models, application code, deployment or a declaration of legal compliance.
