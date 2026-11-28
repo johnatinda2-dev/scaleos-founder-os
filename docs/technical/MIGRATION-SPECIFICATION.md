@@ -160,3 +160,16 @@ Update the previous generic approval-cardinality pre-migration item to this appr
 **Verification:** Test immediate rejection; prevention of later approval; rejection racing with an approval; resubmission creates a distinct request; the new request starts with zero decisions and the correct current policy snapshot; prior request and decisions remain readable and unchanged; and cross-organization resubmission links are rejected.
 
 **Status:** Owner-approved logical workflow and schema requirement. Exact UI wording and any appeal/escalation path are not defined by this decision. No migrations or application code are authorized.
+
+
+## Owner-approved financial approval threshold requirements
+
+The future migration design must support organization-specific financial commitment thresholds denominated in each organization's configured default currency. The configuration and any changes to it must be auditable and protected by the approved authorization policy.
+
+Financial commitment and approval-request persistence must retain the original amount and currency. Where conversion is required, also persist the normalized amount and organization currency, the exchange rate applied, the rate timestamp, and the rate source/evidence. Preserve the threshold/policy context used when the approval request was submitted. Do not mutate the original transaction amount during normalization.
+
+Approval enforcement must require one independent approver for an above-threshold commitment, or two distinct independent approvers when it is also classified as high-risk. The requester cannot approve their own request. This must work with the previously approved approval snapshot and parallel-decision lifecycle.
+
+Before migration implementation, finalize the authoritative FX source, acceptable rate age, missing/stale-rate fallback behavior, and numeric precision/rounding convention. Missing conversion data must never silently suppress a required approval.
+
+**Status:** Owner-approved logical migration requirement only. No migrations or application code are authorized.
