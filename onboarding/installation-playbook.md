@@ -73,7 +73,7 @@ No phase is “done” without the exit criteria and sign-off.
 **Activities**
 - Map current lead → cash → delivery flow
 - Gap analysis against ScaleOS standards
-- Define target lifecycle stages (including Agreement → Invoice → Deposit → Delivery Authorized)
+- Define target lifecycle stages (including Agreement Signed → Invoice Issued → **Payment Condition Met** → Delivery Authorized)
 - Agree qualified lead definition (Marketing + Sales)
 - Tool decisions (keep / replace / add)
 
@@ -144,7 +144,7 @@ Users demonstrate the core workflows (practical test), not just attend a call.
 
 **Acceptance checklist (minimum)**
 - [ ] Lead → contact path works with correct SLA by temperature
-- [ ] Agreement → Invoice → Deposit → Delivery Authorized path works
+- [ ] Agreement Signed → Invoice Issued → **Payment Condition Met** → Delivery Authorized path works
 - [ ] Scorecard is updating
 - [ ] Weekly review is scheduled and owned
 - [ ] Known workarounds documented
@@ -191,3 +191,6 @@ Users demonstrate the core workflows (practical test), not just attend a call.
 4. Handoffs are part of installation.
 5. Weekly cadence not running = installation incomplete.
 6. Every major phase requires client sign-off before advancing.
+
+**Canonical terminology note**  
+Always use **Payment Condition Met** (not “Deposit”). This means the contractual payment requirement has been satisfied — whether by actual payment received, or by a verified zero-deposit / special-term agreement that has been properly recorded.
