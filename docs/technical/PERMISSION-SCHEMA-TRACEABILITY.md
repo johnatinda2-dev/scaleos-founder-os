@@ -447,3 +447,18 @@ This addendum supersedes earlier traceability rows and caveats that label Depart
 | Dual-authority audit disposal | Disposal request linked to two distinct decisions, one Legal Authority and one Security Authority | Both authorities independently eligible; neither approves own request; same person cannot fill both roles; if either unavailable/conflicted/expired/ineligible, disposal remains pending |
 
 The existing retention baseline, legal/investigation holds, longer-preservation precedence, append-only audit protections and disposal evidence rules remain unchanged. Legal Authority appointment and disposal are tenant-scoped and audited. No migrations or application code are authorized.
+
+
+## Owner-approved Department Classification Owner appointment policy — traceability
+
+| Approved requirement | Required logical schema support | Enforcement / test evidence |
+|---|---|---|
+| Primary and separate backup for each department | Organization- and department-scoped appointment assignments linked to eligible memberships | Exactly one active primary and one active backup per department, subject to an explicitly governed vacancy state |
+| Founder appoints both owners | Appointing Founder membership, reason and appointment event | Appointment actor is authorized; appointment is audited |
+| Maximum one-year term; six-month reviews | Effective start/expiry and review history | Expired appointment cannot authorize; review due at least every six months; no silent renewal |
+| Backup activation | Activation record with trigger, actor, time and department scope | Backup acts only when primary unavailable, conflicted or ineligible and only within recorded scope |
+| Independent appointment changes | Approval request/decision references for appointment, renewal, replacement and scope change | Appointee cannot approve own appointment/change; applicable approval cardinality and separation-of-duties controls enforced |
+| No self-approval of requested downgrade | Classification change request linked to requester and independent decision | Owner cannot approve an approval-required downgrade they requested; Confidential/Restricted downgrade rules remain enforced |
+| Auditability and dispute continuity | Append-only audit events and links to classification dispute workflow | Appointment, review, activation, change and revocation events attributable; unresolved disputes retain protective classification and escalate to Security Authority after two business days |
+
+No migrations or application code are authorized by this documentation approval.
