@@ -171,3 +171,12 @@ The API contract must cover sensitive access grants and revocation; department/a
 Add tests for all approved approval cardinality and rejection rules; sensitive-grant duration/renewal/revocation; emergency activation fallback and independent review; stale/missing FX blocking and override approval; retention/hold/archive/disposal controls; classification-owner scope and dispute escalation; Security Authority appointment expiry/review; export artifact protection; and tenant isolation across every new governance record.
 
 **Status:** Technical specification reconciliation only. Legal Authority appointment and department Classification Owner appointment workflow remain governance dependencies. No migrations or application code are authorized.
+
+
+## Owner-approved Legal Authority governance capability
+
+Founder OS must support a Founder-appointed primary and separate backup Legal Authority. Each appointment has explicit scope, a maximum one-year term, six-month review cadence, appointing actor, effective dates, backup activation conditions and historical replacement/revocation evidence. Appointment changes require independent approval under the applicable approval policy; the appointee cannot approve their own appointment or change. No silent renewal is permitted.
+
+The audit-disposal workflow must require two distinct, independent, currently eligible approvals: one from the Legal Authority and one from the Security Authority. Neither authority may approve its own disposal request, and one person cannot fill both roles. If either authority is unavailable, conflicted, expired or ineligible, disposal remains pending. Existing retention, legal-hold, preservation and append-only audit controls remain mandatory.
+
+This is a product/architecture requirement only. It does not authorize migrations, application code or deployment.
