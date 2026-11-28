@@ -193,3 +193,11 @@ Every event must be independently reviewed within 24 hours after activation. The
 The audit model must preserve activation, use, expiry, revocation, review and escalation evidence. Verification must cover reviewer independence, deadline enforcement, overdue escalation, automatic expiry and historical audit integrity.
 
 Before implementation, define the maximum emergency-access duration and organization-specific escalation recipient/routing configuration. No migrations or application code are authorized.
+
+## Owner-approved membership suspension and removal requirements
+
+Future schema and migration design must represent suspension and removal as distinct membership lifecycle states/transitions. Suspension temporarily disables organization access while preserving the membership identity and history; restoration is an explicit authorized and audited transition. Suspended memberships must not retain usable sessions, tokens or authorization.
+
+Removal ends active membership and must revoke active sessions, tokens, credentials, access grants and cached authorization state. Removal must preserve the membership record and historical audit events, approvals, assignments and attributable work according to retention/access policy. Persist the actor, reason and timestamp for suspension, restoration and removal. Enforce the existing independent approval workflow for removals classified as sensitive or approval-required.
+
+A returning person must receive a new membership identity linked to the prior membership through a tenant-safe relationship. Do not reactivate or rewrite the removed membership record. Verification must cover access revocation, restoration authorization, sensitive-removal approval, historical preservation and linked rejoining. No migrations or application code are authorized.
