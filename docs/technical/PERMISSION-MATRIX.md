@@ -222,3 +222,41 @@ This matrix is the approved Founder OS V1.0 permission-policy baseline. Changes 
 **Approval record:** The product owner approved the complete Founder OS Permission Matrix V1.0 in the conversation on 2026-11-28.
 
 **Scope boundary:** This document is a policy and implementation specification only. It does not authorize database migrations, schema changes, application code, deployment, or changes to the `main` branch.
+
+## Owner-approved governance policy addendum — consolidated decisions
+
+This addendum extends the approved Founder OS Permission Matrix V1.0 and supersedes conflicting or stale proposal wording in earlier sections. The underlying role/action matrix remains authoritative except where this addendum provides more specific conditions.
+
+### Sensitive grants and classification
+
+- Use the action vocabulary: read, create, update, delete, export, share, approve and administer.
+- Confidential grants expire no later than 30 days; Restricted grants expire no later than 24 hours. Renewal requires fresh authorization; revocation is immediate.
+- Department Classification Owners may authorize grants only within explicitly assigned departments and authority. Cross-department grants require each receiving department's Classification Owner.
+- Every Restricted-data grant requires independent approval by an eligible Security Authority. Requester and subject cannot approve their own request.
+- Restricted broad-scope access is prohibited by default. An exceptional broad-scope grant requires two distinct independent authorized approvers, one of whom is the Security Authority, plus each affected receiving department's Classification Owner. No approver may fill both approval positions.
+
+### Emergency access
+
+- Any active member may submit a request with reason, incident context and exact resource/action scope.
+- Primary Security Authority may activate when eligible and unconflicted. If unavailable or conflicted, the designated backup may activate within their assigned scope. If both are unavailable or conflicted, Founder may act as fallback activator only under the approved emergency procedure; this does not create unrestricted Founder access or waive tenant/classification/least-privilege controls.
+- Requester, subject and activator must be distinct. The activator cannot perform the independent post-activation review.
+- Emergency access expires automatically within four hours, may be revoked earlier, and requires independent review within 24 hours of activation even if already expired/revoked.
+
+### Approval, finance and audit
+
+- Standard approval-required actions need one independent approver; high-risk actions need two distinct independent approvers collected in parallel. Rejection is terminal; corrected proposals use a new linked request.
+- Above-threshold financial commitments require at least one independent approver, or two if also high-risk. Use an organization-configured default currency and retain original and normalized amounts plus FX source/rate/time/policy evidence. Rate age may not exceed 24 hours; missing/stale rates block the workflow. Manual FX overrides require independent approval.
+- Audit retention baseline: seven years for security, financial, legal and critical approval records; three years for ordinary operational audit records. Longer legal/regulatory/contractual requirements and active holds take precedence. Critical archive integrity is verified at least daily.
+- Audit disposal requires independent authorization from both the designated Legal Authority and Security Authority. Until a Legal Authority appointment policy is approved and a valid authority appointed, disposal is disabled. Audit events remain append-only and tamper-evident.
+
+### Appointments and escalation
+
+- Each department has a primary and backup Data Classification Owner, explicitly scoped and audited. Classification disputes escalate from the department owner to the Security Authority after two business days; the more protective classification remains in force while disputed.
+- Primary and backup Security Authority appointments last no more than one year, are reviewed at least every six months and immediately upon an eligibility-changing event, and cannot be silently renewed. Backup acts only when primary is unavailable, conflicted or ineligible, within recorded scope.
+- Existing overdue appointment-review escalation remains: notify primary immediately, backup after 24 hours, Founder after 48 hours. Keep the review open until completed.
+
+### Retention and implementation boundary
+
+These rules supplement the role matrix and must be enforced server-side for every read, write, export, approval and privileged operation. This policy addendum does not authorize migrations, application code, deployment or changes to main.
+
+**Open governance dependencies:** the Legal Authority appointment process and department Classification Owner appointment authority/lifecycle still require explicit approval. Jurisdiction-specific privacy, retention and data-residency review is required before production.
