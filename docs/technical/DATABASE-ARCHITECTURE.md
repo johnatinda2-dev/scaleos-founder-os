@@ -525,3 +525,13 @@ The Security Authority and backup cannot approve their own approval-required act
 **Verification:** Test explicit primary and backup designation; scope and effective dates; authorized appointment/replacement/revocation; required independent approval; conflict/self-approval denial; backup activation and deactivation; no authority escalation through backup status; and complete historical audit attribution.
 
 **Status:** Owner-approved appointment policy. Backup activation triggers, maximum appointment duration/review cadence and exact approval routing for appointment changes remain to be defined before migration approval. No migrations or application code are authorized.
+
+## Owner-approved Security Authority review schedule
+
+Review the primary and backup Security Authority appointments at least every six months. Conduct an immediate out-of-cycle review when either appointee leaves the organization, changes role or scope, becomes conflicted, is suspended, or otherwise may no longer be eligible. The review confirms continued eligibility, independence, assigned scope, backup coverage and current appointment status.
+
+An expired or revoked appointment cannot authorize a decision or approval. Any replacement or scope change follows the approved appointment lifecycle and applicable independent approval rules. Record each scheduled or triggered review, reviewer, review date, outcome, findings and follow-up actions in append-only audit evidence. If a review is overdue, flag and escalate it to the designated governance authority; do not silently extend an appointment.
+
+**Verification:** Six-month review due dates; immediate event-triggered reviews; expired/revoked appointment denial; no implicit extension; reviewer/outcome audit evidence; overdue escalation; and replacement/scope-change approval.
+
+**Status:** Owner-approved review schedule. Exact overdue escalation recipient and grace/escalation timing remain to be defined before migration approval. No migrations or application code are authorized.
