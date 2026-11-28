@@ -206,3 +206,11 @@ Activation, use, expiry, revocation, review and escalation must be linked to pro
 **Unresolved:** exact maximum emergency-access duration and the organization-specific escalation recipient/routing configuration must be specified before implementation.
 
 **Status:** Owner-approved logical policy and relationship requirement. No migrations or application code are authorized.
+
+## Owner-approved membership suspension and removal lifecycle
+
+Membership lifecycle must distinguish `suspended` from `removed` (or equivalent terminal membership state). Suspension disables access but preserves the membership and its historical relationships; authorized restoration returns access through an explicit audited lifecycle transition. Removal ends active organization membership and revokes active sessions, tokens, credentials and access grants, including cached authorization state, while preserving historical membership identity and attributable records.
+
+Persist the actor, reason and timestamp for suspension, restoration and removal. Apply the existing independent approval workflow to removals designated sensitive or approval-required. A returning person receives a new membership identity linked to the prior membership through a tenant-safe relationship; the removed membership and its historical records are not reactivated or rewritten.
+
+**Status:** Owner-approved logical lifecycle and relationship requirement. No migrations or application code are authorized.
