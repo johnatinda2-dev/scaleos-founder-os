@@ -271,3 +271,14 @@ These rules supplement the role matrix and must be enforced server-side for ever
 - A Legal Authority cannot approve their own appointment/change or their own audit-disposal request.
 - Audit disposal requires two distinct independent approvals: an eligible Legal Authority and an eligible Security Authority. Neither may approve their own disposal request, and one person cannot fill both approval roles.
 - If either authority is unavailable, conflicted, expired or ineligible, disposal remains pending. Existing retention, legal-hold, preservation and immutable-audit controls remain mandatory.
+
+
+## Owner-approved Department Classification Owner appointment permissions
+
+- The Founder appoints one primary and one separate backup Data Classification Owner for each department.
+- Each appointment is explicitly limited to its department, lasts no more than one year and is reviewed at least every six months. No silent renewal is permitted.
+- The backup acts only when the primary is unavailable, conflicted or ineligible, and only within the recorded departmental scope.
+- Appointment, renewal, replacement, scope change and revocation require independent approval under the applicable approval policy and must be audited.
+- Neither owner may approve their own appointment or an approval-required classification downgrade they requested.
+- Expired appointments cannot authorize classification decisions.
+- Existing rules remain in force: Confidential/Restricted downgrades require independent approval; the department owner reviews disputes first; unresolved disputes escalate to the Security Authority after two business days; the more protective classification remains while a dispute is open.
