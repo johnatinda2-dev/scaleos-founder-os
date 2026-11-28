@@ -31,7 +31,7 @@ Daily · Weekly · Monthly · Quarterly reviews
 |--------|-------------|------------|
 | **Marketing** | Generate qualified demand | [scaleos-marketing-system](https://github.com/johnatinda2-dev/scaleos-marketing-system) |
 | **Sales** | Turn opportunities into revenue | [scaleos-sales-system](https://github.com/johnatinda2-dev/scaleos-sales-system) |
-| **Delivery** (Operations & Delivery) | Fulfil what was sold | [scaleos-supply-chain-system](https://github.com/johnatinda2-dev/scaleos-supply-chain-system) |
+| **Delivery & Operations** | Fulfil what was sold | [scaleos-supply-chain-system](https://github.com/johnatinda2-dev/scaleos-supply-chain-system) |
 | **Customer Success** | Retain, expand, and gather feedback | [scaleos-customer-success-system](https://github.com/johnatinda2-dev/scaleos-customer-success-system) |
 
 ### Support Systems
@@ -39,18 +39,30 @@ Daily · Weekly · Monthly · Quarterly reviews
 | System | Primary Job | Repository |
 |--------|-------------|------------|
 | **Finance** | Cash, invoicing, receivables, reporting | [scaleos-finance-system](https://github.com/johnatinda2-dev/scaleos-finance-system) |
-| **Operations** | Internal ops beyond pure client delivery | Part of Delivery evolution |
 | **People (HR)** | Hiring, onboarding, performance | [scaleos-people-system](https://github.com/johnatinda2-dev/scaleos-people-system) |
 | **IT** | Tools, access, security, reliability | [scaleos-it-system](https://github.com/johnatinda2-dev/scaleos-it-system) |
 | **Legal** | Contracts, compliance | [scaleos-legal-system](https://github.com/johnatinda2-dev/scaleos-legal-system) |
 
 ---
 
+## Canonical Lifecycle (Single Source of Truth)
+
+All systems must use these exact stages:
+
+1. **Agreement Signed**
+2. **Invoice Issued**
+3. **Payment Condition Met** *(payment received or verified zero-deposit / special-term agreement)*
+4. **Delivery Authorized**
+
+No delivery work may begin before **Delivery Authorized** is recorded by Finance (or a documented Founder exception).
+
+---
+
 ## Critical Handoffs
 
 1. Marketing → Sales (temperature SLA)
-2. Sales → Finance (Agreement → Invoice → Deposit → Delivery Authorized)
-3. Finance/Sales → Delivery (Delivery Authorized only)
+2. Sales → Finance (**Agreement Signed** → **Invoice Issued** → **Payment Condition Met** → **Delivery Authorized**)
+3. Finance → Delivery (only after Delivery Authorized)
 4. Delivery → Customer Success
 5. Sales → Marketing (attribution feedback)
 6. Finance → All · IT → All
@@ -85,7 +97,7 @@ Canonical: `onboarding/pricing-architecture.md`
 | scaleos-founder-os | Master OS |
 | scaleos-marketing-system | Core |
 | scaleos-sales-system | Core |
-| scaleos-supply-chain-system | Core (Delivery) |
+| scaleos-supply-chain-system | Core (Delivery & Operations) |
 | scaleos-customer-success-system | Core |
 | scaleos-finance-system | Support |
 | scaleos-people-system | Support |
@@ -103,8 +115,7 @@ Canonical: `onboarding/pricing-architecture.md`
 - [x] Company scorecard
 - [x] Installation playbook + rollout roadmap
 - [x] CRM field spec, registers checklist, E2E simulation script
-- [x] README status honesty pass on major system repos
-- [ ] System-specific SOPs/templates depth (Finance, Delivery, CS, People, IT, Legal)
+- [x] Canonical lifecycle terminology enforced (Payment Condition Met)
 - [ ] Live E2E simulation executed with real CRM evidence
 - [ ] Client pilot validation
 
