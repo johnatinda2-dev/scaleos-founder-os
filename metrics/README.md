@@ -2,9 +2,13 @@
 
 North-star and supporting metrics that sit above the individual systems.
 
-## Core categories
+## Documents
+
+- [company-scorecard.md](./company-scorecard.md) — Working scorecard with formula, target, data source, owner, frequency, and action if missed
+
+## Categories covered
+
 - Revenue & Pipeline health
 - Cash & Runway
-- Customer Acquisition efficiency
-- Delivery / Fulfillment reliability
-- System health (IT & process compliance)
+- Delivery reliability
+- System health (process compliance)
