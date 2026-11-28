@@ -1,85 +1,188 @@
-# ScaleOS Founder Operating System
+# ScaleOS — Business Operating System
 
 **The complete operating system for African B2B founders.**  
-This is the master orchestration layer that makes Sales, Marketing, Finance, IT, and Supply Chain systems work together as one machine.
+This is the master orchestration layer. Every other ScaleOS repository must follow the architecture and standards defined here.
 
 > Don't build companies. Build systems — then get all of those systems organized and working together.
 
 ---
 
-## Vision
+## Canonical Architecture
 
-ScaleOS turns a founder-dependent business into a systems-driven company that can scale both top line and bottom line.
+```text
+SCALEOS — BUSINESS OPERATING SYSTEM
 
-This repository is the **single source of truth** for how the five core systems connect, hand off work, share data, and are governed.
+CORE SYSTEMS
+Marketing → Sales → Delivery → Customer Success
 
-## The Five Core Systems
+SUPPORT SYSTEMS
+Finance · Operations · People · IT · Legal
 
-| System | Repository | Primary Job |
-|--------|------------|-------------|
-| **Sales** | [scaleos-sales-system](https://github.com/johnatinda2-dev/scaleos-sales-system) | Turn opportunities into predictable revenue |
-| **Marketing** | [scaleos-marketing-system](https://github.com/johnatinda2-dev/scaleos-marketing-system) | Generate qualified demand and build brand |
-| **Finance** | [scaleos-finance-system](https://github.com/johnatinda2-dev/scaleos-finance-system) | Create cash visibility, control, and forecasting |
-| **IT** | [scaleos-it-system](https://github.com/johnatinda2-dev/scaleos-it-system) | Keep the tool stack secure, documented, and reliable |
-| **Supply Chain / Ops** | [scaleos-supply-chain-system](https://github.com/johnatinda2-dev/scaleos-supply-chain-system) | Deliver the product or service reliably |
+INTELLIGENCE
+Data · KPIs · Dashboards · Forecasts
 
-## How the Systems Work Together
-
-```
-Marketing ──────► Sales ──────► Finance
-   │                 │              │
-   │                 ▼              │
-   │          Supply Chain / Ops    │
-   │                 │              │
-   └─────────────────┴──────────────┘
-                     │
-                     ▼
-                    IT
-           (supports everything)
+CONTROL
+Daily · Weekly · Monthly · Quarterly reviews
 ```
 
-### Key Handoffs
+### Core Systems (value chain)
 
-1. **Marketing → Sales**: Qualified leads / opportunities with source and context
-2. **Sales → Finance**: Closed deals → invoicing, revenue recognition, cash collection
-3. **Sales → Supply Chain / Ops**: Won deals → delivery / onboarding / fulfillment
-4. **Finance → All**: Budget, runway, and unit economics that constrain growth decisions
-5. **IT → All**: Tooling, access, security, and data integrity that keep the machine running
+| System | Primary Job | Repository |
+|--------|-------------|------------|
+| **Marketing** | Generate qualified demand | [scaleos-marketing-system](https://github.com/johnatinda2-dev/scaleos-marketing-system) |
+| **Sales** | Turn opportunities into revenue | [scaleos-sales-system](https://github.com/johnatinda2-dev/scaleos-sales-system) |
+| **Delivery** (Operations & Delivery) | Fulfil what was sold | [scaleos-supply-chain-system](https://github.com/johnatinda2-dev/scaleos-supply-chain-system) *(to be evolved into Ops & Delivery)* |
+| **Customer Success** | Retain, expand, and gather feedback | *(planned)* |
 
-## Repository Structure
+### Support Systems
 
+| System | Primary Job | Repository |
+|--------|-------------|------------|
+| **Finance** | Cash, invoicing, receivables, reporting | [scaleos-finance-system](https://github.com/johnatinda2-dev/scaleos-finance-system) |
+| **Operations** | Internal ops beyond pure delivery | Part of Ops & Delivery evolution |
+| **People (HR)** | Hiring, onboarding, performance | *(planned)* |
+| **IT** | Tools, access, security, reliability | [scaleos-it-system](https://github.com/johnatinda2-dev/scaleos-it-system) |
+| **Legal** | Contracts, compliance | *(planned)* |
+
+### Intelligence & Control
+
+- **Intelligence**: Shared KPIs, dashboards, forecasts (owned in this repo + Finance)
+- **Control**: Daily hygiene, weekly reviews, monthly reviews, quarterly planning (defined in `cadence/`)
+
+---
+
+## How the Systems Connect
+
+```text
+Marketing ──► Sales ──► Delivery ──► Customer Success
+                │            │
+                ▼            ▼
+             Finance ◄───────┘
+                │
+                ▼
+         Intelligence & Control
+                │
+                ▼
+               IT (supports all)
 ```
-scaleos-founder-os/
+
+### Critical Handoffs
+
+1. **Marketing → Sales**: Qualified leads with agreed definition, source, and context
+2. **Sales → Finance**: Agreement / Won deals → invoicing and collection
+3. **Sales → Delivery**: Won deals → onboarding and fulfilment
+4. **Delivery → Customer Success**: Completed delivery → retention and feedback
+5. **Finance → All**: Cash position, runway, and unit economics that constrain decisions
+6. **IT → All**: Access, security, and tool reliability
+
+Detailed contracts live in `handoffs/`.
+
+---
+
+## Standard Repository Structure
+
+Every ScaleOS system repository should follow this structure:
+
+```text
+system-name/
 ├── README.md
-├── architecture/          # System maps, data flows, ownership
-├── cadence/               # Weekly / monthly operating rhythms
-├── governance/            # Roles, decision rights, escalation
-├── handoffs/              # Detailed interface contracts between systems
-├── metrics/               # Company-level dashboards & north-star metrics
-├── onboarding/            # How to install ScaleOS in a real business
-└── assets/                # Diagrams and visual frameworks
+├── architecture/
+├── workflows/
+├── sops/
+├── templates/
+├── dashboards/
+├── metrics/
+├── integrations/
+├── handoffs/
+├── installation/
+├── troubleshooting/
+└── changelog.md
 ```
+
+Existing repos may map current folders into this standard over time. New work should follow it.
+
+---
+
+## Standard Process Document Template
+
+Every process / SOP document should include:
+
+- **Purpose**
+- **Scope**
+- **Trigger**
+- **Inputs**
+- **Step-by-step workflow**
+- **Decision rules**
+- **Responsible owner**
+- **Tools**
+- **Outputs**
+- **KPIs**
+- **Failure handling**
+- **Handoffs**
+- **Improvement process**
+
+See `standards/process-document-template.md`.
+
+---
+
+## Pricing Standard (Single Systems)
+
+When a system is sold standalone:
+
+| Tier | Role |
+|------|------|
+| **Basic** | Ready-made system, templates, async support — starts at **$97/mo** |
+| **Growth** | Guided installation, customisation, monthly review |
+| **Premium** | Full implementation, advanced automation, ongoing optimisation |
+
+Implementation fees are charged separately on Growth and Premium. Full Business OS pricing is defined separately.
+
+---
 
 ## Core Principles
 
-1. **Systems over heroics** — Every critical process must run without the founder.
+1. **Systems over heroics** — Critical processes must run without the founder.
 2. **Single source of truth** — Each piece of data lives in one primary system.
 3. **Clear ownership** — Every process has a named owner.
 4. **WhatsApp-native where it matters** — Especially Sales and customer communication.
-5. **Africa-first** — Designed for infrastructure realities, payment methods, and sales culture on the continent.
+5. **Africa-first** — Designed for real infrastructure, payments, and market conditions.
+6. **Installable** — Documentation must be usable to install the system into a real company.
+
+---
+
+## This Repository Structure
+
+```text
+scaleos-founder-os/
+├── README.md                 # This file — canonical architecture
+├── architecture/             # System maps, data flows, ownership
+├── standards/                # Repo structure + process templates
+├── cadence/                  # Daily / Weekly / Monthly / Quarterly
+├── governance/               # Roles, decision rights, decision log
+├── handoffs/                 # Interface contracts between systems
+├── metrics/                  # Company-level dashboards & north-star metrics
+├── onboarding/               # How to install ScaleOS in a real business
+└── assets/
+```
+
+---
 
 ## Status
 
 - [x] Master repository created
-- [x] Links to all five system repositories
-- [ ] Architecture diagrams and data flow maps
-- [ ] Operating cadence defined
-- [ ] Handoff contracts documented
-- [ ] Company-level metrics dashboard
-- [ ] Installation / onboarding playbook
+- [x] Canonical architecture defined
+- [x] Links to existing system repositories
+- [x] Standard repo structure defined
+- [ ] Process document template published
+- [ ] Cadence (Daily / Weekly / Monthly / Quarterly) fully documented
+- [ ] Ownership matrix complete
+- [ ] Company dashboard definition
+- [ ] Decision log template
+- [ ] All handoff contracts verified and consistent
+- [ ] Installation playbook for full OS
 
 ---
 
 **Owner:** African Scaling  
 **Founder:** Glenn  
-**Related:** All ScaleOS system repositories
+**Rule:** All other ScaleOS repositories must reference and follow this architecture.
