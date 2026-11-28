@@ -117,7 +117,7 @@ Approval cardinality is configurable by action type and risk classification:
 - Financial commitments above the organization-defined threshold require at least one independent approver; a second approver is required if the configured risk classification also marks the action high-risk.
 - Approval request records must preserve the policy version/snapshot and required approval count in force when submitted. Approval is complete only when the required number of distinct eligible approvals is recorded.
 
-Parallel versus sequential collection of the two approvals, and rejection/resubmission behavior, remain open design details for owner review. No migration or application code is authorized.
+Parallel collection of the two high-risk approvals is owner-approved. Rejection/resubmission behavior remains open for owner review. No migration or application code is authorized.
 
 
 ## Owner-approved schema decision — typed review-entry references
@@ -141,3 +141,16 @@ Parallel versus sequential collection of the two approvals, and rejection/resubm
 **Verification before migration approval:** Test each of the six valid references, an entry with no reference, rejection of multiple simultaneous references, rejection of nonexistent targets, rejection of cross-organization targets, and the documented delete/archive behavior.
 
 **Status:** Owner-approved logical schema decision. Documentation only; no executable SQL, migration or application code is authorized by this decision.
+
+
+## Owner-approved decision — parallel high-risk approvals
+
+**Decision:** The two independent approvals required for high-risk approval-required actions are collected in parallel. Both eligible approvers receive the same request independently; neither approval is contingent on the other approver acting first.
+
+**Completion rule:** The request remains pending until two distinct, authorized and eligible approver memberships have approved it. The requester cannot approve their own request. The two approval decisions must come from different people, and delegation cannot allow one person to occupy both approval positions. A single approval is insufficient for a high-risk request.
+
+**Schema and evidence:** Preserve each decision as a separate approval-decision record linked to the same approval request, including approver membership, outcome, reason/comment and decision timestamp. Preserve the request's required approval count, risk classification and immutable policy snapshot. The request may transition to approved only when the required two affirmative decisions are recorded. Do not infer completion from notification delivery or assignment status.
+
+**Verification:** Test that both approvers can act independently; the first approval leaves the request pending; the second distinct eligible approval completes it; duplicate or self-approval is rejected; a rejection does not count as an approval; and concurrent decisions cannot over-count the required quorum.
+
+**Still open:** Define the exact rejection/resubmission lifecycle, including whether a rejected request is terminal or may be resubmitted as a new version/request. No migrations or application code are authorized by this decision.
