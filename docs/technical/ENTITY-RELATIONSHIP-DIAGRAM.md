@@ -499,3 +499,17 @@ This is a logical ERD requirement only; it does not create physical tables or mi
 - ODPC guidance and directives applicable to the processing activity and deployment must be recorded in the jurisdiction register. Legal sources and their effective versions must be revalidated before release.
 
 **No migrations, SQL, ORM models or application code are authorized by this policy addendum.**
+
+## Owner-approved international compliance coverage model — V1.0
+
+**Approved:** 2026-11-28. Add the following logical relationships to the compliance domain during field-level ERD reconciliation; this approval does not freeze physical tables or authorize implementation.
+
+- An organisation may maintain multiple jurisdiction-register entries, each with assessment status, effective-dated/versioned legal obligations, review history and accountable approval evidence.
+- A processing activity may be associated with every jurisdiction whose law applies to that activity; do not assume a one-country-per-organisation or one-law-per-processing-activity model.
+- Cross-border transfer records must identify origin, destination, recipient/subprocessor, affected processing activity, legal mechanism/safeguards, approval and review/expiry.
+- Retention schedules, data-subject requests, breach workflows and residency policies must be traceable to the applicable jurisdiction and the legal-rule version used for the decision.
+- Historical approvals and processing decisions must retain their original jurisdiction/legal-rule snapshot when rules are updated.
+
+Kenya is the first jurisdiction selected for assessment. Uganda, Tanzania, Rwanda, Nigeria, South Africa and Ghana are suggested assessment priorities only, not assessed or activated jurisdictions. The jurisdiction registry is configurable and must not be limited to this list.
+
+No physical schema, SQL, migrations or application code are authorized by this documentation decision.
