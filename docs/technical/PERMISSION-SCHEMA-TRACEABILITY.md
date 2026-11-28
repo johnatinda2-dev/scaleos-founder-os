@@ -431,7 +431,7 @@ This addendum supersedes earlier traceability rows and caveats that label Depart
 | Export artifact lifecycle | Export job/artifact record linked to actor, scope, classification, approval, private storage metadata, expiry and access history | Scope and bulk approval enforced; private artifact access, expiry and downloads audited |
 | Restricted broad-scope exception | Approval request with two distinct independent decisions, one from Security Authority, plus receiving department owner authorizations | No self-approval, no one filling both slots, each department scope authorized, fail closed |
 
-**Outstanding policy dependencies:** Legal Authority appointment and department Classification Owner appointment workflow still require explicit governance decisions. Until Legal Authority is validly appointed, audit disposal is disabled. Jurisdiction-specific retention/privacy/data-residency review and exact export/archive provider choices remain production prerequisites.
+**Reconciled governance status:** Legal Authority and Department Classification Owner appointment policies, and the jurisdiction-aware compliance policy, are now owner-approved and documented. Audit disposal remains disabled until valid Legal and Security Authority appointments and the required independent dual-approval path are operational. Country-by-country legal assessments, exact FX/archive/export provider choices and production evidence remain release prerequisites.
 
 **Status:** Owner-approved policies are traceable to required logical structures above. This is design documentation only; no migrations or application code are authorized.
 
