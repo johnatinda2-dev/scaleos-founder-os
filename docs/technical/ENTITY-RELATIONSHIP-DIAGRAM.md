@@ -261,3 +261,13 @@ Enforce classification server-side for reads, writes, exports and actions. Missi
 **Verification:** Confirm classification is represented in the resource model and enforced at each access path; test all four levels, missing/invalid values, grant lifecycle, tenant boundaries, unauthorized downgrades, export inheritance and Restricted-data monitoring/approval.
 
 **Status:** Owner-approved classification model. Resource taxonomy, Restricted-data approval triggers, classification ownership and retention mapping remain open before migration approval. No migrations or application code are authorized.
+
+## Owner-approved classification ownership and change policy
+
+Each department designates an authorized **Data Classification Owner** for resources under its responsibility. The creator assigns the initial classification using approved rules; creator status does not authorize an override. The Classification Owner may review and raise sensitivity. Lowering Confidential or Restricted requires independent authorized approval under the configured approval policy; the requester cannot approve their own downgrade. The existing higher classification remains effective until approval is complete.
+
+Every change records actor, reason, previous level, new level and timestamp in append-only audit evidence. Classification-owner assignments and changes are authorized and audited. A missing/invalid classification is treated as Internal for access control and is never considered Public; public disclosure requires explicit approval. Where ownership or classification is disputed, retain the more protective level pending review. Downgrades cannot bypass grants, tenant isolation or other controls.
+
+**Verification:** Validate creator assignment, owner review/upgrade, independent downgrade approval, self-approval denial, no premature downgrade, audit history, owner assignment lifecycle, unclassified fail-safe and dispute handling.
+
+**Status:** Owner-approved policy. Department owner designation workflow, escalation owner for disputes and detailed role mapping remain open before migration approval. No migrations or application code are authorized.
