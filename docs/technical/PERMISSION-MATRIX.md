@@ -260,3 +260,14 @@ This addendum extends the approved Founder OS Permission Matrix V1.0 and superse
 These rules supplement the role matrix and must be enforced server-side for every read, write, export, approval and privileged operation. This policy addendum does not authorize migrations, application code, deployment or changes to main.
 
 **Open governance dependencies:** the Legal Authority appointment process and department Classification Owner appointment authority/lifecycle still require explicit approval. Jurisdiction-specific privacy, retention and data-residency review is required before production.
+
+
+## Owner-approved Legal Authority appointment and disposal permissions
+
+- The Founder appoints a primary Legal Authority and a separate backup Legal Authority.
+- Each appointment is explicitly scoped, lasts no more than one year, and is reviewed at least every six months. No silent renewal is permitted.
+- Appointment, renewal, replacement, scope change, backup activation and revocation are recorded and audited. Appointment changes require independent approval under the applicable approval policy.
+- The backup may act only when the primary is unavailable, conflicted or ineligible, and only within the backup's recorded scope.
+- A Legal Authority cannot approve their own appointment/change or their own audit-disposal request.
+- Audit disposal requires two distinct independent approvals: an eligible Legal Authority and an eligible Security Authority. Neither may approve their own disposal request, and one person cannot fill both approval roles.
+- If either authority is unavailable, conflicted, expired or ineligible, disposal remains pending. Existing retention, legal-hold, preservation and immutable-audit controls remain mandatory.
