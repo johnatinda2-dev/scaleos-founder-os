@@ -21,7 +21,7 @@ An independent founder-facing management and governance product that gives an ow
 
 ## 2. User roles and permissions
 
-Owner/Founder (full control); Executive/Administrator (workspace configuration); Department Lead (assigned objectives, metrics and risks); Contributor (assigned updates); Viewer/Advisor (read-only, explicitly granted).
+Owner/Founder (organization-wide visibility of ordinary operational information; explicit authorization required for confidential employee, financial, legal and other restricted records; cannot self-approve approval-required actions or modify/delete audit history); Executive/Administrator (restricted workspace configuration and explicitly delegated administrative operations); Department Lead (assigned-department scope); Contributor (own, assigned or explicitly shared work); Viewer/Advisor (read-only, explicitly granted and revocable access). The approved `PERMISSION-MATRIX.md` V1.0 is the authoritative role/action policy.
 
 Permissions must be enforced by server-side policy checks. Use least privilege, organization-scoped membership and auditable privileged actions.
 
