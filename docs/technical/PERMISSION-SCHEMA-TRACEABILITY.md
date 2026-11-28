@@ -349,3 +349,19 @@ The independent post-activation review remains due within **24 hours of activati
 **Verification:** Test automatic expiry at four hours; expiry earlier than four hours when revoked; no access after expiry; extension denied without a new independent approval; extension scope/reason and decision recorded; no self-approval or approval-rule bypass; the 24-hour review remains due after expiry/revocation; and complete immutable audit evidence. No migrations or application code are authorized.
 
 **Status:** Owner-approved maximum emergency-access duration. Four hours is the maximum per activation; any extension requires a new independent approval. No migrations or application code are authorized.
+
+
+## Owner-approved maximum access-grant durations
+
+Access grants for classified records have the following maximum durations:
+
+- **Confidential:** a grant may remain active for no more than **30 days** from its effective start time.
+- **Restricted:** a grant may remain active for no more than **24 hours** from its effective start time.
+
+A grant must expire automatically at its end time. Renewal is not automatic: it requires a fresh authorization, a newly recorded justification and scope, and a new expiry within the applicable maximum duration. Early revocation is permitted at any time by an authorized actor. Expiry or revocation must promptly remove the grant's authorization effect, including from cached authorization decisions and active access paths; a grant must never continue to authorize access after its effective end or revocation.
+
+Every grant creation, authorization decision, activation, renewal, access decision/use, expiry and revocation must be attributable and recorded in append-only audit evidence. The grant's subject, resource/scope, permitted actions, classification, grantor/authorizer, reason, effective start, expiry and revocation metadata must remain available for audit. Department assignment or role membership alone does not extend a grant or bypass these limits.
+
+**Verification:** Test Confidential grants cannot exceed 30 days; Restricted grants cannot exceed 24 hours; automatic expiry; no access after expiry; fresh authorization and new justification for renewal; early revocation; prompt invalidation of sessions/caches or other authorization state; no role-based bypass; and complete immutable evidence for grant lifecycle and access decisions. No migrations or application code are authorized.
+
+**Status:** Owner-approved maximum access-grant durations: 30 days for Confidential and 24 hours for Restricted. Renewal requires fresh authorization. No migrations or application code are authorized.
