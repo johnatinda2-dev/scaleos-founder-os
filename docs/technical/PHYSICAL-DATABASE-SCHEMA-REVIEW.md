@@ -263,3 +263,112 @@ The approved direction is typed nullable tenant-safe FKs, not generic `subject_t
 - PostgreSQL major version and JSONB numeric size limits are not selected.
 - Audit partition interval is not selected; choose only after workload and query evidence.
 - Country legal assessments and business-approved RPO/RTO remain release prerequisites.
+
+
+## Final Physical Schema Reconciliation V1.1 — controlling design
+
+**Status:** prepared for separate owner approval. This section is controlling wherever earlier draft wording conflicts with it. It closes the database-structure questions that were previously blockers. It does not select external providers, make legal findings, set RPO/RTO, or authorize implementation.
+
+### 1. Canonical tenant and identity model
+
+1. `organizations` and `users` are global root tables with UUID primary keys; neither has an `organization_id`.
+2. `memberships` is tenant-owned and has `UNIQUE(organization_id,id)`, `user_id UUID NOT NULL REFERENCES users(id)`, and a same-organisation composite self-FK from `(organization_id,prior_membership_id)` to `memberships(organization_id,id)`.
+3. Enforce one current membership per `(organization_id,user_id)` with a partial unique index over statuses `invited`, `active`, and `suspended`. Ended memberships are historical. Rejoining creates a new membership row linked to the previous row. A transaction-level lifecycle check prevents cycles in `prior_membership_id`.
+4. Invitations are separate from memberships. Permit at most one unexpired, unrevoked invitation for an organisation/email pair; preserve expired/revoked invitation history. Accepting an invitation creates or activates the single permitted current membership transactionally.
+5. Tenant-owned tables carry `organization_id NOT NULL`, `id UUID`, and `UNIQUE(organization_id,id)`. Tenant FKs use both columns. Actor FKs use `(organization_id, *_membership_id)` to memberships. The referenced membership must be active and eligible at action time; this is a transactional authorization check, not a static FK condition.
+6. A global user may hold separate memberships in multiple organisations. Never use a global user ID as tenant-scoped actor attribution.
+
+### 2. Normalized evidence associations with database-enforced targets
+
+Use one `compliance_evidence_links` row per evidence-to-subject association. Its columns are:
+
+- `id UUID PK`, `organization_id UUID NOT NULL`, `compliance_evidence_id UUID NOT NULL`.
+- Exactly one nullable typed target column from this allow-list: `jurisdiction_id`, `jurisdiction_assessment_id`, `compliance_obligation_id`, `processing_activity_id`, `processing_activity_jurisdiction_id`, `processing_data_category_id`, `data_residency_policy_id`, `cross_border_transfer_id`, `data_subject_request_id`, `breach_incident_id`, `breach_notification_id`, `retention_schedule_id`, `deletion_job_id`, `legal_hold_id`, or `compliance_review_id`.
+- `created_by_membership_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL`.
+
+**Constraints:** composite same-tenant FKs from evidence, actor and every typed target to its `(organization_id,id)`; CHECK that exactly one target column is non-NULL; unique partial indexes for each `(organization_id,compliance_evidence_id,target_id)` pair; indexes on evidence and each populated target. One evidence item may link to many subjects through multiple rows. A target may have multiple evidence items. There is no polymorphic `subject_type/subject_id`, registry orphan, or unenforced relationship. Links are retained; corrections append a new link lifecycle event or revoke the link with actor, reason and timestamp rather than erasing history.
+
+### 3. Complete typed approval-subject inventory
+
+`approval_requests` is the sole general approval workflow. Add the following nullable tenant-safe subject columns; each has a composite FK to its target's `(organization_id,id)`:
+
+- Core: `decision_id`, `membership_id`, `department_id`, `access_grant_id`, `emergency_access_request_id`, `export_job_id`, `financial_commitment_id`.
+- Authority and governance: `department_classification_owner_assignment_id`, `security_authority_appointment_id`, `legal_authority_appointment_id`, `audit_disposal_request_id`, `financial_approval_policy_id`.
+- Compliance: `compliance_jurisdiction_id`, `jurisdiction_assessment_id`, `data_residency_policy_id`, `cross_border_transfer_id`, `data_subject_request_id`, `breach_notification_id`, `deletion_job_id`, `compliance_review_id`.
+
+A CHECK requires exactly one subject FK to be populated for every submitted request. A separate approval class may support multiple subjects only after an explicit policy and schema revision; no generic fallback is allowed. Each request also stores `request_type`, requester membership, reason, risk level, required approver count, policy version/snapshot, lifecycle status, submission/expiry/rejection timestamps and a nullable self-FK to the request it resubmits. Unique idempotency is tenant-scoped.
+
+**Creation order for circular business references:** create the pending subject record first; create the approval request pointing to it; then attach the approval-request ID to the subject record in the same transaction. Where a relationship is necessarily mutual, use a deferred composite FK and enforce atomic completion before commit. A request cannot be submitted while its subject is incomplete or outside the allow-list.
+
+### 4. Typed access-grant resources
+
+Replace `access_grants.resource_type/resource_id` with a normalized `access_grant_resources` child table. Each row contains `id`, `organization_id`, `access_grant_id`, exactly one typed target FK, `created_at`, and optional `scope_notes`. The initial target allow-list is department, objective, key result, initiative, decision, risk, issue, metric definition, metric snapshot, processing activity, processing data category, compliance evidence, legal hold and export job. Each target is a composite same-tenant FK; a CHECK enforces exactly one target; unique indexes prevent duplicate grant-target links.
+
+`access_grants` retains subject membership, classification ceiling, permitted action set, reason, grantor/revoker, approval request, start/expiry/revocation and lifecycle. Add `scope_kind` constrained to `classification`, `resource_set`, or `department_set`. A classification-wide grant has no resource links and an explicit classification ceiling; resource/department grants require one or more matching typed links. Confidential grants remain limited to 30 days and Restricted grants to 24 hours. Role alone never grants sensitive access.
+
+### 5. Normalized compliance and legal-hold relationships
+
+The following child/junction tables are part of the physical model, not optional notes:
+
+| Table | Columns and enforced relationships |
+|---|---|
+| `processing_activity_recipients` | `id, organization_id, processing_activity_id, recipient_name, recipient_type, country_code, is_subprocessor, contract_reference, starts_at, ends_at, created_at`; composite activity FK; controlled recipient type and effective-date check |
+| `processing_activity_data_subject_types` | `id, organization_id, processing_activity_id, subject_type_code, created_at`; composite activity FK; unique activity/type |
+| `data_residency_policy_regions` | `id, organization_id, data_residency_policy_id, region_role, region_code, created_at`; composite policy FK; role constrained to primary/replica/backup/disaster_recovery; unique policy/role/region |
+| `data_subject_request_systems` | `id, organization_id, data_subject_request_id, system_reference, system_name, action_status, completed_at`; composite request FK; unique request/system |
+| `data_subject_request_recipients` | `id, organization_id, data_subject_request_id, processing_activity_recipient_id, contacted_at, response_status`; composite FKs; unique request/recipient |
+| `legal_hold_subjects` | `id, organization_id, legal_hold_id`, exactly one typed target FK to decision, approval request, audit event, membership, department, objective, issue, risk, initiative, processing activity, evidence, data-subject request, breach incident, deletion job or export job; optional `from_at`, `through_at`, `scope_notes`; CHECK exactly one target and valid date range |
+| `legal_hold_custodians` | `id, organization_id, legal_hold_id, membership_id NULL, custodian_reference, scope_notes, created_at`; same-tenant hold FK and optional same-tenant membership FK; external custodians remain named external references |
+| `legal_hold_systems` | `id, organization_id, legal_hold_id, system_reference, system_name, scope_notes, created_at`; same-tenant hold FK; unique hold/system |
+| `breach_incident_jurisdictions` | incident, jurisdiction, applicability reason and created timestamp; composite FKs; unique incident/jurisdiction |
+| `breach_incident_data_categories` | incident, processing data category, affected-subject estimate and created timestamp; composite FKs; unique incident/category |
+| `breach_incident_systems` | incident, system reference/name, scope notes and created timestamp; composite incident FK; unique incident/system |
+| `cross_border_transfer_data_categories` | transfer, processing data category and created timestamp; composite FKs; unique transfer/category |
+
+Remove relational collections from JSONB/arrays: `processing_activities.recipients`, `processing_activities.subprocessors`, `processing_activities.retention_schedule_id`, `data_subject_requests.affected_systems`, `data_subject_requests.processor_contacts`, and any UUID arrays for incident/transfer/hold links. The owner-approved retention direction is enforced solely by nullable `retention_schedules.processing_activity_id`; an activity may have many effective-dated schedules and no reciprocal FK. Category-wide schedules use a NULL activity only when their category scope is explicit.
+
+JSONB remains only for bounded, versioned non-relational snapshots (for example legal assessment findings, policy snapshots, decision snapshots and provider response evidence). Each JSONB column must document owner, schema version, validation, redaction, retention and a size limit before implementation. Region memberships and relational recipients are rows, not JSON arrays.
+
+### 6. Financial commitments and FX evidence
+
+Add `financial_commitments`: `id, organization_id, commitment_reference, commitment_type, description, counterparty_reference, original_amount NUMERIC(20,4), original_currency CHAR(3), normalized_amount NUMERIC(20,4), normalized_currency CHAR(3), requester_membership_id, financial_approval_policy_id, approval_request_id NULL, status, committed_at NULL, created_at, updated_at`. Enforce positive/non-negative amount according to commitment class, ISO-4217 currency, same-tenant actor/policy/approval FKs, unique tenant reference, and immutable amount/currency snapshot after approval. This supplies a concrete typed approval subject for the already-approved financial-threshold policy.
+
+`fx_rate_evidence` links to `financial_commitment_id` and records original/normalized amounts and currencies, rate, rate timestamp, provider/source reference, rounding rule, evidence and any separately approved manual override. Preserve the approved 24-hour maximum age; missing/stale rates block approval/commitment. Do not use floating-point arithmetic. Provider remains unselected.
+
+### 7. Approval and audit transaction invariants
+
+- One `approval_decisions` row per request/approver, unique on `(organization_id,approval_request_id,approver_membership_id)`. The decision stores the actual acting membership, outcome, reason, timestamp, delegation reference and policy snapshot reference.
+- Submission snapshots required approver count (one standard, two high-risk) and the eligible policy version. A transaction locks the request row, verifies current active membership, independence, delegation scope/expiry, no self-approval, distinct approvers, and request status; inserts the decision; then atomically changes status only when the required number of distinct eligible approvals exists. A rejection wins terminally and cannot be overwritten by a concurrent approval.
+- Use a transaction-level lock for hold-vs-disposal and appointment-vs-disposal checks. Disposal verifies the Legal and Security Authority appointments are both current, scoped, unconflicted and distinct; validates two distinct decisions tied to the same disposal request; checks no applicable hold; then records execution and verification. If any condition fails, disposal remains pending.
+- Emergency review is represented as append-only review rows with `review_sequence`, `is_final`, reviewer membership, outcome, findings and reviewed_at. Unique `(organization_id,emergency_access_request_id,review_sequence)` and a partial unique constraint for one final review. The reviewer must be independent of requester, subject and activator. Alert/escalate at the 24-hour deadline; the obligation remains open if missed.
+- Membership suspension/removal, role changes, grant revocation, authority appointment expiry and classification changes invalidate active sessions/tokens/caches as part of the same controlled lifecycle; every change is audited. Historical records retain membership IDs.
+
+### 8. Audit model and partitioning boundary
+
+`audit_events.entity_type/entity_id` is retained only as an immutable event-envelope descriptor so audit history can refer to records after lawful archival/disposal. It is explicitly not an authoritative relational FK. Where a live relationship is required (holds, evidence, disposal manifests), use typed FK child tables. Application runtime roles cannot UPDATE/DELETE audit rows, own the tables, bypass row security or disable immutability controls. Append-only enforcement includes database permissions and protected trigger/ownership boundaries.
+
+Do not partition the live audit table until measured volume and query plans justify it. If later partitioned, the design must preserve a globally unique event identity, tenant/time access constraints, append-only permissions on every partition, hold-aware retention and independently verifiable archive manifests. Partition interval, archive provider, key custody and restore tests remain operational selections, not guessed schema constants.
+
+### 9. Explicit legacy approval-ledger finding
+
+A repository code-search for `decision_approvals` did not return indexed matches. That result does **not** prove that the table or historical rows are absent: the search index is not a complete inspection of every branch, database, backup or deployed environment. Therefore the schema defines `approval_decisions` as the only target ledger, but any source database/backups must be inventoried before migration. Produce counts, tenant distribution, actor mapping, duplicate/orphan/ambiguous analysis and a row-level lossless reconciliation manifest. If there are no source rows, record evidence of the inspected environments and counts. If rows exist, map them without loss; preserve unresolvable rows in a restricted immutable archive and block cutover until reconciled. No migration is authorized.
+
+### 10. Canonical deletion, constraints and implementation gates
+
+- RESTRICT is the default for tenant, membership, approval, audit, legal, compliance, evidence and financial relationships. No broad cascading delete. Historical entities are closed, revoked, expired, superseded or archived.
+- Optional FKs may SET NULL only where actor/history attribution remains independently preserved and the relevant policy permits it. CASCADE is limited to disposable non-historical child records with an explicit retention rule.
+- Every tenant FK is composite. Every actor FK is composite. Every relational many-to-many link has a tenant-safe junction, unique pair and indexes for both traversal directions.
+- Use CHECK constraints for enums, exact-one typed targets, positive durations/amounts, date ordering, lifecycle timestamp coherence and currency/rate precision. Use partial unique indexes for current memberships, active invitations, active assignments and one final emergency review.
+- Transaction/locking invariants are not represented as FK guarantees. They require database transactions, row locks, uniqueness and, where justified, triggers, plus concurrency tests.
+- RLS is defense-in-depth, not a substitute for composite FKs. Test pooled-connection tenant context reset and background jobs with non-owner credentials.
+- Physical index sizing, partition interval, PostgreSQL major version, extension availability, provider choice, exact JSONB numeric limits, backup targets and RPO/RTO require workload/hosting evidence. These do not authorize weakening tenant or referential constraints.
+
+### 11. Resolved schema questions and remaining external release gates
+
+**Resolved at design level:** global user/membership identity; current membership uniqueness; normalized evidence links with direct typed FKs; complete typed approval-subject inventory; normalized recipient, jurisdiction, category, system, custodian, region and request-system relationships; one-way retention FK; atomic approval quorum; explicit legacy-ledger inspection protocol; typed access-grant resources; financial commitment subject; hold-aware dual-authority disposal; emergency-review cardinality; restrictive deletion behavior.
+
+**Still open, but not blockers to understanding the logical physical model:** external object-storage/KMS/FX/archive providers; jurisdiction-specific legal review and legal deadlines; business-approved RPO/RTO; PostgreSQL major version and extensions; numeric JSONB limits; data-volume measurements and partition interval. These remain pre-implementation or affected-production release gates. No provider, legal result, capacity figure or recovery target is invented here.
+
+### 12. Separate approval boundary
+
+The owner is asked to review and approve this complete proposed physical schema as documentation/design only. Such approval will not authorize SQL, migrations, ORM models, application code, data backfill, provider procurement, deployment or legal-compliance certification. Those require separate explicit approvals and evidence.
