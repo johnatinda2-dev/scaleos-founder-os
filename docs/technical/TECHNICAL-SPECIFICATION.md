@@ -143,3 +143,31 @@ Confirm target jurisdictions and data-residency needs; select hosting and object
 
 ---
 Generated as a technical specification addition. Existing operating documentation remains authoritative for business procedures unless explicitly superseded through a reviewed change.
+
+## Owner-approved governance and technical-domain addendum
+
+This addendum aligns the product specification with the approved Founder OS governance decisions and the reconciled database/permission documents. It does not change the product's independence: Founder OS remains a separate application and is not the technical parent of the other eight products.
+
+### Extended conceptual domain model
+
+In addition to the core business entities listed above, the implementation design must account for: AccessGrant; MembershipDepartmentAssignment; DepartmentClassificationOwnerAssignment; SecurityAuthorityAppointment; ApprovalRequest; ApprovalDecision; ApprovalDelegation; EmergencyAccessRequest; EmergencyAccessReview; FinancialApprovalPolicy; FXConversionEvidence; AuditRetentionPolicy; AuditHold; ArchiveVerificationEvent; AuditDisposalRequest; ExportJob/Artifact; and append-only AuditEvent. These are conceptual design requirements, not implemented tables. The field-level ERD and database architecture determine final representation.
+
+### Governance invariants
+
+- Active membership, tenant scope, role/action permission, resource classification and any required active grant are checked server-side on every protected operation.
+- Confidential grants expire within 30 days; Restricted grants within 24 hours. Renewal requires fresh authorization; revocation takes effect immediately.
+- Standard approval-required actions need one independent approver; high-risk actions need two distinct independent approvers in parallel. Rejection is terminal; resubmission creates a new linked request.
+- Emergency access uses the approved primary/backup/Founder fallback activation path, is least-privilege, expires within four hours and receives independent review within 24 hours.
+- Financial approvals use the organization threshold/default currency, immutable original and normalized amounts and FX evidence. Rates must be no older than 24 hours; missing/stale rates block the flow; manual overrides require independent approval.
+- Audit events are append-only. Baseline retention is seven years for security/financial/legal/critical approval records and three years for ordinary operational records, subject to longer legal/contractual requirements and holds. Critical archive integrity is checked daily. Disposal requires independent Legal and Security Authority authorization and is disabled until Legal Authority appointment is approved.
+- Department Classification Owner and Security Authority primary/backup appointments are scoped, time-limited and audited. Security Authority appointments last at most one year and are reviewed at least every six months.
+
+### Additional API capability groups
+
+The API contract must cover sensitive access grants and revocation; department/authority appointments; general approval requests, decisions and delegations; emergency access activation, expiry and review; financial approval policy and FX evidence; audit retention/holds/archive verification/disposal; export job creation, approval, artifact retrieval and expiry; and classification dispute lifecycle. All endpoints require organization-scoped authorization and idempotency for retryable state transitions. The exact route names and payload schemas remain for API-contract design review.
+
+### Acceptance-test additions
+
+Add tests for all approved approval cardinality and rejection rules; sensitive-grant duration/renewal/revocation; emergency activation fallback and independent review; stale/missing FX blocking and override approval; retention/hold/archive/disposal controls; classification-owner scope and dispute escalation; Security Authority appointment expiry/review; export artifact protection; and tenant isolation across every new governance record.
+
+**Status:** Technical specification reconciliation only. Legal Authority appointment and department Classification Owner appointment workflow remain governance dependencies. No migrations or application code are authorized.
