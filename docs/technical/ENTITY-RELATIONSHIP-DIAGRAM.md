@@ -226,3 +226,23 @@ Critical audit events must also be copied to a separately protected external tam
 Exact retention schedules, archive technology, verification cadence and disposal authority remain implementation prerequisites.
 
 **Status:** Owner-approved logical policy and data requirement. No migrations or application code are authorized.
+
+## Owner-approved sensitive-data access grant policy
+
+Add `access_grants` as a tenant-owned authorization entity related to:
+- One organization.
+- One subject organization membership receiving access.
+- One granting actor membership.
+- An optional revoking actor membership.
+- A defined resource scope (resource type plus a specific resource identifier, an approved resource class, or both where allowed).
+- One or more explicitly permitted actions from a controlled action vocabulary.
+
+The grant records its mandatory reason, creation time, `starts_at`, `expires_at`, and revocation timestamp, revoking actor and reason when revoked. All membership relationships use tenant-safe composite foreign keys. The resource scope must be tenant-validated; where a concrete resource is referenced, enforce tenant-safe referential integrity when the target table permits it.
+
+A grant is effective only within its time window and while not revoked. It authorizes only the stated actions on the stated resource scope. Sensitive/confidential access requires both ordinary role/action authorization and a matching active grant. Founder, administrator or Department Lead status alone does not create a sensitive-data grant. Revocation must take effect immediately for subsequent authorization checks.
+
+Grant creation, changes, activation, protected access decisions, expiry and revocation generate append-only audit events. The relationship model must preserve grant history and actor attribution rather than deleting or silently rewriting grants.
+
+**Verification:** Diagram and schema review must show organization, subject, grantor and revoker relationships; tenant-safe constraints; resource/action scope; validity and revocation lifecycle; and audit-event relationships. Test least privilege, absent/expired/revoked grants, cross-tenant references and immediate revocation.
+
+**Status:** Owner-approved logical relationship and authorization policy. Resource taxonomy, controlled action vocabulary, maximum grant duration and exceptional broad-scope rules remain to be finalized before migration approval. No migrations or application code are authorized.
