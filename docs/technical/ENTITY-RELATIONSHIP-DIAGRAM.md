@@ -49,3 +49,42 @@ erDiagram
 ```
 
 `issues` is now an explicit domain entity matching the technical specification. Every relationship above is tenant-safe via composite organization-scoped FKs; user attribution resolves through active memberships. `review_entries` references must be typed and allow-listed (or use typed FKs), not an unqualified UUID.
+
+
+## Step 3 reconciliation — permission and governance entities
+
+The following logical relationships extend the domain ERD to support the approved Founder OS Permission Matrix V1.0. These are design relationships only; they are not applied database objects.
+
+```mermaid
+erDiagram
+  ORGANIZATIONS ||--o{ MEMBERSHIPS : scopes
+  MEMBERSHIPS ||--o{ ACCESS_GRANTS : receives
+  MEMBERSHIPS ||--o{ ACCESS_GRANTS : grants
+  MEMBERSHIPS ||--o{ APPROVAL_REQUESTS : requests
+  APPROVAL_REQUESTS ||--o{ APPROVAL_DECISIONS : receives
+  MEMBERSHIPS ||--o{ APPROVAL_DECISIONS : decides
+  MEMBERSHIPS ||--o{ APPROVAL_DELEGATIONS : delegates
+  MEMBERSHIPS ||--o{ APPROVAL_DELEGATIONS : receives
+  MEMBERSHIPS ||--o{ EMERGENCY_ACCESS_REQUESTS : requests
+  EMERGENCY_ACCESS_REQUESTS ||--o{ EMERGENCY_ACCESS_REVIEWS : reviewed_by
+  MEMBERSHIPS ||--o{ EMERGENCY_ACCESS_REVIEWS : reviews
+  ORGANIZATIONS ||--o{ AUDIT_EVENTS : records
+  ORGANIZATIONS ||--o{ ISSUES : owns
+  DEPARTMENTS o|--o{ ISSUES : groups
+  OBJECTIVES o|--o{ ISSUES : relates_to
+  RISKS o|--o{ ISSUES : may_link
+```
+
+### Relationship and enforcement notes
+
+- Every relationship between tenant-owned entities MUST use composite `(organization_id, id)` keys/FKs; membership actor references resolve through the same organization's membership.
+- `access_grants` records explicit, scoped and revocable access to sensitive resources or classifications. The grantor and subject are memberships in the same organization.
+- `approval_requests` represent approval-required actions across domains. `approval_decisions` capture independent approver outcomes. `approval_delegations` are scoped, time-limited and revocable; they do not permit self-approval.
+- `emergency_access_requests` capture verified, minimum-scope emergency access. `emergency_access_reviews` capture independent post-event review. Both link to append-only audit evidence.
+- `audit_events` are append-only for runtime application roles. Database ownership and external tamper-evidence controls must be separately governed; no application role can update/delete historical events.
+- `issues` remains distinct from `risks`; a nullable risk link is contextual, not an entity equivalence.
+- Review-entry references must use typed FKs or a strict allow-listed type/ID pair with server-side tenant verification. Arbitrary polymorphic references are not accepted.
+
+### ERD reconciliation status
+
+This diagram is the proposed reconciled logical view. Before migration generation, the owner must approve the final reference strategy for review entries, access-grant granularity, multi-stage approval cardinality, and the membership lifecycle representation. No migration or application code is authorized by this ERD.
