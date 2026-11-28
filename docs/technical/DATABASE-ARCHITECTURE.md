@@ -515,3 +515,13 @@ While a dispute is open, the more protective of the disputed classifications rem
 **Verification:** Test owner-first review, escalation when unresolved, Security Authority authorization, independence/self-approval constraints, protective classification during dispute, no premature downgrade/publication/access expansion, final decision audit completeness and authority reassignment.
 
 **Status:** Owner-approved internal dispute-resolution policy. The designated Security Authority role/appointment, backup coverage, response deadline and external/legal appeal path remain to be defined before migration approval. No migrations or application code are authorized.
+
+## Owner-approved Security Authority appointment policy
+
+The Founder appoints the primary Founder OS Security Authority. The appointment must be explicit, scoped to the Security Authority responsibilities, recorded with its effective date and appointing actor, and preserved in append-only audit history. A separate authorized backup Security Authority must also be appointed to provide continuity when the primary is unavailable or conflicted. The backup's scope and activation conditions must be documented; backup status does not create broader access or approval authority than expressly assigned.
+
+The Security Authority and backup cannot approve their own approval-required actions. Appointment, replacement, scope changes and revocation must follow the applicable independent approval requirements, be attributable and reasoned, and be audited. The Founder may initiate/authorize the appointment within the Founder governance policy, but cannot bypass required independent approval or conflict-of-interest controls. Historical appointment records must remain available after replacement or revocation.
+
+**Verification:** Test explicit primary and backup designation; scope and effective dates; authorized appointment/replacement/revocation; required independent approval; conflict/self-approval denial; backup activation and deactivation; no authority escalation through backup status; and complete historical audit attribution.
+
+**Status:** Owner-approved appointment policy. Backup activation triggers, maximum appointment duration/review cadence and exact approval routing for appointment changes remain to be defined before migration approval. No migrations or application code are authorized.
