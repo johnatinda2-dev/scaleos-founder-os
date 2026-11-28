@@ -306,3 +306,18 @@ All lifecycle transitions must be attributable and audited. No migrations or app
 **Required tests:** primary/backup distinction; scope/effective dates; authorized appointment changes; independent approval; self-approval/conflict denial; backup activation/deactivation; no implicit authority escalation; and retained historical attribution.
 
 **Open before migration approval:** backup activation triggers, appointment review cadence and exact approval routing for appointment changes. No migrations or application code are authorized.
+
+## Owner-approved Security Authority review schedule
+
+| Owner-approved rule | Schema / authorization consequence |
+|---|---|
+| Review primary and backup at least every six months | Store review due date and review history for each appointment. |
+| Immediate review after departure, role/scope change, conflict, suspension or eligibility concern | Support event-triggered review and promptly re-evaluate appointment eligibility. |
+| Expired/revoked appointments cannot authorize decisions | Validate active appointment status at decision time; do not silently extend appointments. |
+| Reviews preserve evidence | Record reviewer, date, outcome, findings and follow-up actions in append-only audit history. |
+| Overdue reviews are escalated | Flag overdue review and route to designated governance authority. |
+| Replacement/scope changes remain controlled | Apply appointment lifecycle and applicable independent approval rules. |
+
+**Required tests:** six-month due dates; event-triggered review; expiry/revocation denial; no automatic extension; review audit completeness; overdue escalation; and replacement/scope-change approval.
+
+**Open before migration approval:** overdue escalation recipient and grace/escalation timing. No migrations or application code are authorized.
