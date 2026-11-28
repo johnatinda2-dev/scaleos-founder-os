@@ -402,3 +402,12 @@ All new tenant-owned records require tenant-safe composite keys/FKs, membership-
 - Finalize export artifact retention/expiry and storage configuration.
 
 **Status:** Audit reconciliation of logical migration requirements and unresolved release blockers. This is not executable SQL and does not authorize migration generation or application code.
+
+
+## Owner-approved Legal Authority appointment policy — migration design requirement
+
+The logical migration design must represent a Founder-appointed primary and separate backup Legal Authority, each with explicit organization scope, membership, role, appointing actor, start date, maximum one-year expiry, status, six-month review history, backup activation conditions and replacement/revocation history. Appointment changes (including renewal, replacement and scope changes) require independent approval under the applicable approval policy. No appointment silently renews, and a Legal Authority cannot approve their own appointment or appointment change.
+
+Audit-disposal requests must link to two distinct approval decisions: one from an eligible appointed Legal Authority and one from an eligible appointed Security Authority. Neither authority may approve its own disposal request, and one person cannot satisfy both roles. If either authority is unavailable, conflicted, expired or ineligible, disposal remains pending and must not execute. Existing retention, legal-hold, preservation, append-only audit and disposal-evidence requirements remain in force.
+
+These are logical migration requirements only. This approval does not authorize SQL, migration files, application code or deployment.
