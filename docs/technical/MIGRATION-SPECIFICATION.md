@@ -78,7 +78,7 @@ This section updates the design order to account for the approved Founder OS Per
 
 - Choose typed nullable FKs versus allow-listed `reference_type/reference_id` for review entries; document integrity trade-offs.
 - Define sensitive-resource grant granularity (resource instance, resource class, or both), allowed action vocabulary, grant expiry and revocation behavior.
-- Implement the approved configurable approval cardinality: one independent approver for standard approval-required actions and two distinct independent approvers for high-risk actions. Decide whether the two approvals are parallel or sequential, define rejection/resubmission behavior, and configure delegation limits and expiry.
+- Implement the approved configurable approval cardinality: one independent approver for standard approval-required actions and two distinct independent approvers for high-risk actions. Collect the two high-risk approvals in parallel. Define rejection/resubmission behavior and configure delegation limits and expiry.
 - Define organization-specific financial approval threshold and currency basis before enabling financial approval workflows.
 - Confirm the proposed 24-hour emergency review target or set another owner-approved target.
 - Decide membership lifecycle fields versus a dedicated append-only lifecycle event entity.
@@ -110,7 +110,7 @@ The migration design must preserve approval policy at request time. Add request-
 
 Default high-risk classes: sensitive permission changes, administrator removal, critical security-setting changes, deletion/closure of designated critical records, bulk exports and contractual/legal commitments. Additional high-risk classes require authorized, audited configuration. Financial commitments above the configured threshold require at least one independent approver; two are required when the action is also classified high-risk.
 
-Update the previous generic approval-cardinality pre-migration item to this approved one-or-two rule. Parallel/sequential collection and rejection/resubmission behavior remain unresolved. No executable migration is authorized.
+Update the previous generic approval-cardinality pre-migration item to this approved one-or-two rule. Parallel collection of the two high-risk approvals is owner-approved. Rejection/resubmission behavior remains unresolved. No executable migration is authorized.
 
 
 ## Owner-approved schema decision — typed review-entry references
@@ -134,3 +134,16 @@ Update the previous generic approval-cardinality pre-migration item to this appr
 **Verification before migration approval:** Test each of the six valid references, an entry with no reference, rejection of multiple simultaneous references, rejection of nonexistent targets, rejection of cross-organization targets, and the documented delete/archive behavior.
 
 **Status:** Owner-approved logical schema decision. Documentation only; no executable SQL, migration or application code is authorized by this decision.
+
+
+## Owner-approved decision — parallel high-risk approvals
+
+**Decision:** The two independent approvals required for high-risk approval-required actions are collected in parallel. Both eligible approvers receive the same request independently; neither approval is contingent on the other approver acting first.
+
+**Completion rule:** The request remains pending until two distinct, authorized and eligible approver memberships have approved it. The requester cannot approve their own request. The two approval decisions must come from different people, and delegation cannot allow one person to occupy both approval positions. A single approval is insufficient for a high-risk request.
+
+**Schema and evidence:** Preserve each decision as a separate approval-decision record linked to the same approval request, including approver membership, outcome, reason/comment and decision timestamp. Preserve the request's required approval count, risk classification and immutable policy snapshot. The request may transition to approved only when the required two affirmative decisions are recorded. Do not infer completion from notification delivery or assignment status.
+
+**Verification:** Test that both approvers can act independently; the first approval leaves the request pending; the second distinct eligible approval completes it; duplicate or self-approval is rejected; a rejection does not count as an approval; and concurrent decisions cannot over-count the required quorum.
+
+**Still open:** Define the exact rejection/resubmission lifecycle, including whether a rejected request is terminal or may be resubmitted as a new version/request. No migrations or application code are authorized by this decision.
