@@ -1,28 +1,49 @@
-# Pricing Architecture (ScaleOS)
+# Pricing Architecture (ScaleOS) — Company Standard
 
-Commercial structure for single systems and future multi-system offers.
+**This is the single source of truth for commercial structure.**  
+Every system repository must use **Basic · Growth · Premium** and reference this document.
 
-## 1. Standalone module pricing (current)
+Do not use “Premium Pro” or other tier names.
 
-All **Basic** tiers start at **$97/month**.
+---
+
+## 1. Tier definitions (company-wide)
+
+| Tier | Meaning |
+|------|--------|
+| **Basic** | Ready-made system, templates/SOPs, limited users, async support. Self-implement. |
+| **Growth** | Guided installation, customisation, monthly review, prioritised support. |
+| **Premium** | Full implementation, advanced automation, ongoing optimisation, high-touch support. |
+
+**Basic floor for every single system: $97 / month.**
+
+**Annual billing = 10 × monthly** (~16.7% off vs 12 months, or “2 months free”).  
+Do not market this as 20% off unless the formula changes.
+
+---
+
+## 2. Standalone module list prices (USD / month)
 
 | System | Basic | Growth | Premium |
-|--------|-------|--------|---------|
-| Sales / ScaleOS | $97 | $247 | $497 |
-| Marketing | $97 | $197 | $397 |
-| Other systems (as launched) | $97 floor | Set per complexity | Set per complexity |
+|--------|-------|--------|--------|
+| **Sales** | $97 | $247 | $497 |
+| **Marketing** | $97 | $197 | $397 |
+| **Finance** | $97 | $197 | $397 |
+| **Delivery / Operations** | $97 | $247 | $497 |
+| **Customer Success** | $97 | $197 | $397 |
+| **People (HR)** | $97 | $197 | $397 |
+| **IT** | $97 | $247 | $497 |
+| **Legal** | $97 | $197 | $397 |
 
-### Annual billing
+Higher Growth/Premium on Sales, Delivery, and IT reflects implementation complexity.
 
-- **Annual price = 10 × monthly** (equivalent to **~16.7% off** vs 12 months, or “2 months free”).
-- Do not describe this as “20% off” unless the multiplier is changed to match.
+### Annual examples
 
-Examples:
-- Sales Basic annual = $970
-- Sales Growth annual = $2,470
-- Marketing Growth annual = $1,970
+- Sales Basic annual = $970  
+- Sales Growth annual = $2,470  
+- Marketing Growth annual = $1,970  
 
-### Implementation fees (separate, one-time)
+### Implementation fees (one-time, separate)
 
 | Tier | Typical fee band (USD) |
 |------|------------------------|
@@ -30,53 +51,42 @@ Examples:
 | Growth | $497 – $997 |
 | Premium | $1,497 – $3,997+ |
 
----
-
-## 2. Combined Sales + Marketing (recommended package logic)
-
-When a client buys both:
-
-- Price as **sum of standalone** minus a clear bundle discount, **or**
-- Publish a fixed dual-module package once demand is proven.
-
-Until a fixed package is published, use:
-- Standalone list prices
-- Documented bundle discount (e.g. 10–15% off the combined monthly) approved by Founder
-
-Implementation fees may be combined into one engagement fee rather than two full fees.
+Growth and Premium should normally include an implementation fee. Basic may be pure subscription.
 
 ---
 
-## 3. Full Business OS
+## 3. Multi-system packaging
 
-**Not finalised yet** (per product decision).  
-When defined, document:
+### Sales + Marketing
 
-- Package monthly / annual prices
-- Which systems are included at each OS tier
-- User limits
-- Support level
-- Implementation fee bands
-- What counts as custom work (out of scope / T&M)
+Until a fixed package is published:
+- Start from sum of standalone list prices
+- Apply a documented bundle discount (e.g. 10–15%) only with Founder approval
+- Prefer one combined implementation fee over two full fees
 
----
+### Full Business OS
 
-## 4. Support & limits (to be refined per contract)
-
-Each tier should eventually state:
-
-- Number of users included
-- Support channel and response expectations
-- Automation / integration depth included
-- What is custom professional services vs subscription
-
-Until detailed, use the tier definitions in each system’s `subscription-tiers.md`.
+**Not finalised.** When published, document package prices, included systems, user limits, support, and implementation bands here first — then cascade to sales materials.
 
 ---
 
-## 5. Rules
+## 4. Rules every repo must follow
 
-1. $97 Basic floor for every single system.
-2. Implementation is not free on Growth/Premium by default.
-3. Annual = 10× monthly unless marketing explicitly changes the offer.
-4. Full OS pricing is a separate decision and must not be invented ad hoc in sales calls without Founder approval.
+1. Tier names are only **Basic / Growth / Premium**.
+2. Basic starts at **$97** for every system.
+3. System-specific prices live in that system’s `onboarding/subscription-tiers.md` but must not contradict this table.
+4. Implementation fees are separate from subscription.
+5. Full OS pricing is not invented on sales calls without Founder approval.
+6. Canonical link from every system README: this file in Founder OS.
+
+---
+
+## 5. Delivery authorization (commercial control)
+
+Related operating rule (also in decision-rights):
+
+- **Finance** authorizes delivery when **standard contractual payment conditions** are met (e.g. deposit paid).
+- **Founder only** authorizes delivery **without** the standard deposit (exception).
+- Finance **records** the exception and informs Operations.
+
+See `governance/decision-rights.md` and `handoffs/sales-to-ops.md`.
