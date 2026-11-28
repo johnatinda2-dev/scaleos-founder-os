@@ -180,3 +180,12 @@ Founder OS must support a primary and separate backup Legal Authority appointed 
 The audit-disposal workflow must require two distinct, independent, currently eligible approvals: one from the Legal Authority and one from the Security Authority. Neither authority may approve its own disposal request, and one person cannot fill both roles. If either authority is unavailable, conflicted, expired or ineligible, disposal remains pending. Existing retention, legal-hold, preservation and append-only audit controls remain mandatory.
 
 This is a product/architecture requirement only. It does not authorize migrations, application code or deployment.
+
+
+## Owner-approved Department Classification Owner governance capability
+
+Founder OS must support one primary and one separate backup Data Classification Owner for every department, appointed by the Founder. Each appointment is scoped to its department, has a maximum one-year term, and records the assigned membership, appointing actor, reason, effective dates, status and historical changes. Both appointments must be reviewed at least every six months. No silent renewal is permitted; expired appointments cannot authorize classification decisions.
+
+The backup acts only when the primary is unavailable, conflicted or ineligible, and only within the recorded department scope. Appointment, renewal, replacement, scope change and revocation require independent approval and audit evidence. Neither owner may approve their own appointment or an approval-required classification downgrade they requested. Existing Confidential/Restricted downgrade approvals and Security Authority dispute-resolution rules remain mandatory.
+
+This is a product/architecture requirement only. It does not authorize migrations, application code or deployment.
