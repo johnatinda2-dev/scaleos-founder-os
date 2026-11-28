@@ -438,3 +438,15 @@ Both actions require an attributable actor, reason, timestamp and audit event. C
 **Verification:** Test suspension blocks sessions/tokens and access; authorized restoration is audited; removal revokes sessions, tokens, grants and cached authorization; historical records remain intact; approval is enforced for designated sensitive removals; and rejoining creates a distinct linked membership without rewriting history.
 
 **Status:** Owner-approved logical policy and schema requirement. No migrations or application code are authorized.
+
+## Owner-approved audit retention and tamper-evidence policy
+
+Audit events are append-only and immutable. Application roles, including Founder and administrative roles, must not update or delete historical audit events. Enforce this at the database boundary as well as in application authorization: runtime roles must not own the audit tables or have privileges that bypass the protections, and database-level controls must reject mutation/deletion attempts. Preserve attribution, event time, organization scope and integrity metadata.
+
+Audit retention periods must be configurable under an authorized organization retention policy and must comply with applicable legal, regulatory and contractual requirements. Retention configuration changes must be authorized and audited. A legal hold or investigation hold suspends scheduled disposal for the affected evidence. Before any authorized disposal after the applicable retention period, preserve the evidence required by law, contract, policy or an active hold. Disposal must be controlled, attributable, narrowly scoped and itself audited; no role may silently erase historical evidence.
+
+Critical audit events must be copied to an external tamper-evident archive protected separately from the primary application database. The archive must support integrity verification and controlled access. Archive creation, verification, retention changes, restoration and any authorized disposal must themselves produce audit evidence. External archiving is a defense-in-depth control and does not replace primary-store immutability.
+
+**Verification:** Test application and database-role update/delete denial; role ownership and privilege boundaries; retention configuration authorization; legal/investigation hold behavior; preservation before disposal; audit of archive and disposal operations; and integrity verification of archived critical events.
+
+**Unresolved implementation details:** exact retention durations by event class, jurisdiction-specific schedules, archive technology/provider, archive verification cadence and approved disposal authority must be defined before implementation. No migrations or application code are authorized.
