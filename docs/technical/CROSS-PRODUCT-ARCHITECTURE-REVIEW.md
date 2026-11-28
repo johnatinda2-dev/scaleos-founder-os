@@ -172,3 +172,13 @@ Additional product-specific design clarifications have been recorded for Marketi
 - [ ] Application code implemented (not started).
 
 **Important status distinction:** Phase 2 documentation is prepared, but the database constraints do not exist in a running database until migrations are generated and applied. No application code or database migrations have been written or executed. Product-owner approval remains required before implementation.
+
+## Owner-approved international compliance coverage model — V1.0
+
+**Approved:** 2026-11-28. This is a Founder OS architecture decision and a cross-product integration constraint, not a statement that every ScaleOS product or jurisdiction has completed legal assessment.
+
+Founder OS must support a configurable, versioned jurisdiction register. Kenya is the first jurisdiction selected for assessment and the initial legal baseline. Other jurisdictions must be assessed and explicitly activated for the relevant customer operations and processing before those operations begin. The product architecture must not hard-code a fixed country list.
+
+Uganda, Tanzania, Rwanda, Nigeria, South Africa and Ghana are suggested assessment priorities only; none is deemed legally assessed or activated by this approval. Each independently deployed ScaleOS product remains responsible for its own processing inventory, controller/processor role assessment, subprocessor and transfer records, retention schedules, privacy-rights and breach workflows, and applicable legal review. Cross-product APIs/webhooks must not bypass jurisdiction gates or transfer safeguards.
+
+Jurisdiction rules are versioned and effective-dated; updates must not silently alter historical records or decisions. This approval does not establish a shared database or make Founder OS a central runtime for the other products. No migrations, SQL or application code are authorized.
