@@ -411,3 +411,18 @@ All tenant-owned relationships use composite (organization_id,id) FKs and actor 
 **Outstanding policy dependency:** the Legal Authority appointment process (appointing authority, primary/backup, scope, term, review, replacement and recusal) has not yet been approved. Although disposal is approved to require independent Legal Authority and Security Authority authorization, disposal must remain disabled until the Legal Authority is validly appointed. The detailed appointment workflow for department Classification Owners also remains to be specified. The technical FX provider and archive provider are implementation selections, not changes to the approved policy.
 
 **Status:** Audit reconciliation of logical ERD coverage. No physical schema, migration or application code is created or authorized.
+
+
+## Owner-approved Legal Authority appointment policy
+
+Represent the approved Legal Authority model in the logical ERD:
+
+- A primary and a separate backup Legal Authority appointment, each linked to an organization and an eligible membership.
+- Explicit role (primary/backup), scope, appointing Founder membership, start date, expiry date (maximum one year), status, reason and replacement/revocation history.
+- Appointment review records, with reviews at least every six months and event-triggered review where eligibility changes.
+- Backup activation records identifying the trigger (primary unavailable, conflicted or ineligible), activation actor, scope and time.
+- Audit-disposal requests linked to two distinct approval decisions: one by the eligible Legal Authority and one by the eligible Security Authority.
+
+The Founder appoints the primary and backup, but appointment changes require independent approval under the applicable approval policy. A Legal Authority cannot approve their own appointment/change or their own disposal request. The same person cannot satisfy both disposal authority approvals. If either authority is unavailable, conflicted, expired or ineligible, disposal remains pending. No appointment silently renews. All tenant-owned relationships use organization-safe composite foreign keys and preserve historical appointment evidence.
+
+This policy adds logical ERD requirements only; it does not create physical tables or migrations.
