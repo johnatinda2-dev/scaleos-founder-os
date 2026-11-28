@@ -291,3 +291,13 @@ The primary and backup cannot approve their own approval-required actions. Appoi
 **Verification:** Explicit primary/backup assignment; scope and effective dates; authorized changes; independent approval; self-approval/conflict denial; backup activation/deactivation; no implicit authority escalation; and preserved history.
 
 **Status:** Owner-approved policy. Backup activation triggers, appointment review cadence and exact approval routing for appointment changes remain open before migration approval. No migrations or application code are authorized.
+
+## Owner-approved Security Authority review schedule
+
+Review primary and backup Security Authority appointments at least every six months. Trigger an immediate review if either appointee leaves the organization, changes role or scope, becomes conflicted, is suspended or may otherwise be ineligible. Confirm eligibility, independence, scope, backup coverage and appointment status.
+
+Expired or revoked appointments cannot authorize decisions or approvals and are not silently extended. Replacement and scope changes follow the approved appointment lifecycle and applicable independent approval rules. Record reviewer, date, outcome, findings and follow-up actions in append-only audit evidence. Overdue reviews are flagged and escalated to the designated governance authority.
+
+**Verification:** Six-month review cadence; immediate event-triggered review; expired/revoked appointment denial; no implicit extension; audit evidence; overdue escalation; and controlled replacement/scope changes.
+
+**Status:** Owner-approved schedule. Overdue escalation recipient and grace/escalation timing remain open before migration approval. No migrations or application code are authorized.
