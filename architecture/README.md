@@ -2,8 +2,12 @@
 
 High-level system maps, data flows, and ownership models for ScaleOS.
 
-## Planned contents
-- system-map.md (visual + textual overview of all five systems)
-- data-flows.md (what data moves between systems and when)
-- ownership-matrix.md (who owns what)
-- tool-stack-overview.md (how tools connect across systems)
+## Documents
+
+- [system-map.md](./system-map.md) — Visual + textual overview of all five systems and how they connect
+- [data-flows.md](./data-flows.md) — What data moves between systems, triggers, and ownership
+- [ownership-matrix.md](./ownership-matrix.md) — Who owns what + decision rights (RACI)
+
+## Possible future additions
+- tool-stack-overview.md
+- integration-map.md
