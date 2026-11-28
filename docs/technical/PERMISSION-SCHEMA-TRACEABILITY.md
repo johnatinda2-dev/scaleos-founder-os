@@ -457,7 +457,7 @@ The existing retention baseline, legal/investigation holds, longer-preservation 
 | Founder appoints both owners | Appointing Founder membership, reason and appointment event | Appointment actor is authorized; appointment is audited |
 | Maximum one-year term; six-month reviews | Effective start/expiry and review history | Expired appointment cannot authorize; review due at least every six months; no silent renewal |
 | Backup activation | Activation record with trigger, actor, time and department scope | Backup acts only when primary unavailable, conflicted or ineligible and only within recorded scope |
-| Independent appointment changes | Approval request/decision references for appointment, renewal, replacement and scope change | Appointee cannot approve own appointment/change; applicable approval cardinality and separation-of-duties controls enforced |
+| Independent appointment changes | Approval request/decision references for appointment, renewal, replacement and scope change | Neither the primary nor backup owner may approve their own appointment or appointment change; applicable approval cardinality and separation-of-duties controls are enforced |
 | No self-approval of requested downgrade | Classification change request linked to requester and independent decision | Owner cannot approve an approval-required downgrade they requested; Confidential/Restricted downgrade rules remain enforced |
 | Auditability and dispute continuity | Append-only audit events and links to classification dispute workflow | Appointment, review, activation, change and revocation events attributable; unresolved disputes retain protective classification and escalate to Security Authority after two business days |
 
