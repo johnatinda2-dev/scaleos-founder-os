@@ -450,3 +450,29 @@ Critical audit events must be copied to an external tamper-evident archive prote
 **Verification:** Test application and database-role update/delete denial; role ownership and privilege boundaries; retention configuration authorization; legal/investigation hold behavior; preservation before disposal; audit of archive and disposal operations; and integrity verification of archived critical events.
 
 **Unresolved implementation details:** exact retention durations by event class, jurisdiction-specific schedules, archive technology/provider, archive verification cadence and approved disposal authority must be defined before implementation. No migrations or application code are authorized.
+
+## Owner-approved sensitive-data access grant policy
+
+Sensitive or confidential records require an explicit, active access grant in addition to the actor's ordinary role, membership, department assignment and action permissions. Founder status, administrator status or Department Lead assignment does not by itself authorize access to confidential or restricted records.
+
+### Logical access-grant record
+
+The proposed `access_grants` entity must capture:
+- `id`, `organization_id`, and the subject `membership_id`.
+- Resource scope: resource type and either a specific resource identifier, an approved resource class, or both where the policy permits.
+- Explicit permitted action(s), using the product's controlled action vocabulary.
+- Granting actor membership, mandatory reason/justification, and grant creation timestamp.
+- `starts_at`, `expires_at`, and nullable revocation timestamp, revoking actor membership and revocation reason.
+- Status/effective-state information sufficient to distinguish scheduled, active, expired and revoked grants without rewriting historical grant events.
+
+Use tenant-safe composite foreign keys for organization, subject membership and granting/revoking memberships. Enforce valid time windows and prevent duplicate/conflicting active grants where appropriate. A grant must be scoped to the minimum resource and action set needed. Wildcard or organization-wide grants must not be inferred; any such exceptional scope requires separately authorized policy.
+
+### Authorization and audit behavior
+
+At every protected read or action, the server must verify active membership, ordinary role/action permission, resource tenant, classification, and a matching grant that is active at the time of access and covers the exact resource and action. Deny by default when the grant is absent, expired, revoked, out of scope or invalid. Re-check authorization on each request; do not rely on stale client state or cached grants after revocation.
+
+Authorized revocation takes effect immediately for subsequent authorization checks and must invalidate relevant cached authorization state. Grant creation, modification, activation, use/access decisions, expiry and revocation must produce attributable append-only audit evidence. Record the actor, subject, resource scope, action, decision, reason where applicable, timestamp and correlation/request identifier. Do not log secret values or unnecessary sensitive content.
+
+**Verification:** Test absent, scheduled, active, expired and revoked grants; exact resource/action scope; least-privilege denial; cross-tenant references; unauthorized grant creation/revocation; immediate revocation including caches/sessions where relevant; and audit coverage for grant lifecycle and protected access decisions.
+
+**Status:** Owner-approved logical schema and authorization policy. Resource-class taxonomy, action vocabulary, maximum grant duration and any exceptional broad-scope process remain implementation details to define before migration approval. No migrations or application code are authorized.
