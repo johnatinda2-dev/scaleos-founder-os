@@ -310,3 +310,18 @@ The `issues` entity from the prior domain correction is part of the authoritativ
 The database and service design must support every row in `PERMISSION-MATRIX.md`: role and scope checks, sensitive grants, approval requests and independent decisions, delegated approver authority, audit-only append behavior, emergency access/review, export evidence, membership revocation and cross-tenant rejection. See `PERMISSION-SCHEMA-TRACEABILITY.md` for the detailed mapping and unresolved release decisions.
 
 **Status:** Proposed reconciliation for product-owner review. No SQL, ORM migration, database mutation, or application code is included or authorized.
+
+
+## Owner-approved schema decision — multi-department assignments
+
+**Decision:** One Department Lead may manage multiple departments, but only through explicit, organization-scoped assignments. This decision was approved by the product owner on 2026-11-28.
+
+Add the logical join entity `membership_department_assignments`.
+
+**Proposed columns:** id UUID PK; organization_id UUID NOT NULL; membership_id UUID NOT NULL; department_id UUID NOT NULL; assignment_type VARCHAR(40) NOT NULL DEFAULT 'lead' (initial allowed value: `lead`; future values require policy approval); assigned_by_membership_id UUID NOT NULL; starts_at TIMESTAMPTZ NOT NULL; ends_at TIMESTAMPTZ NULL; revoked_at TIMESTAMPTZ NULL; revoked_by_membership_id UUID NULL; reason TEXT NULL; created_at TIMESTAMPTZ NOT NULL.
+
+**Constraints:** UNIQUE(organization_id,id); composite tenant-safe FKs to memberships and departments; prevent duplicate active assignments for the same membership/department; CHECK ends_at IS NULL OR ends_at > starts_at; revoked_at/revoked_by must be consistently populated. Add indexes for active assignments by (organization_id,membership_id) and (organization_id,department_id). Use a partial unique index or equivalent constraint to prevent duplicate active lead assignments for the same membership and department.
+
+**Authorization behavior:** A Department Lead's access is the union of the explicitly assigned departments, intersected with the record's classification, action permission and any sensitive-data grant. Assignment to one department does not imply access to another. A user may hold no department assignment or multiple assignments. Assignment creation, change, expiry and revocation are audited. Only an authorized organization administrator may assign or revoke a department lead assignment; the exact authority must follow the approved membership/permission policy. Revocation must take effect promptly, including API and active-session authorization checks.
+
+This is a logical schema decision only; no migration or application code is created.
