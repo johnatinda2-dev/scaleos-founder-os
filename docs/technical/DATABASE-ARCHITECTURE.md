@@ -426,3 +426,15 @@ Emergency access activation, use, expiry, revocation, review and escalation must
 **Verification:** Test mandatory reason and scope, automatic expiry, access termination at expiry, reviewer independence, review completion within 24 hours, overdue alerting/escalation, and immutable audit evidence. The exact emergency access maximum duration and escalation recipient configuration remain separate configuration details to define before implementation.
 
 **Status:** Owner-approved logical policy and schema requirement. No migrations or application code are authorized.
+
+## Owner-approved membership suspension and removal lifecycle
+
+Suspension and removal are separate membership lifecycle actions. **Suspension** temporarily disables the member's access while retaining the active membership record and its historical relationships. An authorized administrator may restore a suspended membership; restoration must be explicitly recorded and audited. While suspended, the member cannot use organization access, including existing sessions or tokens.
+
+**Removal** ends the person's active membership in the organization. Removal must revoke active sessions, tokens, credentials and access grants associated with that membership, including cached authorization state. Removal does not delete the membership's historical record, audit events, approvals, assignments or attributable work. Those records remain available under the applicable retention and access policies.
+
+Both actions require an attributable actor, reason, timestamp and audit event. Critical or sensitive membership removals must use the existing independent approval policy where the action is classified as approval-required. A later return to the organization must create a new membership identity linked to the prior membership for lifecycle history; it must not reactivate or rewrite the removed membership record. Tenant boundaries and historical attribution must be preserved.
+
+**Verification:** Test suspension blocks sessions/tokens and access; authorized restoration is audited; removal revokes sessions, tokens, grants and cached authorization; historical records remain intact; approval is enforced for designated sensitive removals; and rejoining creates a distinct linked membership without rewriting history.
+
+**Status:** Owner-approved logical policy and schema requirement. No migrations or application code are authorized.
