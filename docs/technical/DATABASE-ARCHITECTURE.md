@@ -338,3 +338,26 @@ This is a logical schema decision only; no migration or application code is crea
 **Separation of duties:** Every approver must be an active member with explicit authority for that action and scope. Neither approval slot may be filled by the requester. Two approvals must come from two distinct people/memberships; delegation cannot cause one person to satisfy both approval slots. A requester cannot approve through a delegated identity or by changing roles after submission. If the required number of eligible independent approvers is unavailable, the request remains pending.
 
 **Still to decide before release:** whether two high-risk approvals are collected in parallel or in sequential stages; exact action-specific rejection/resubmission behavior; and the organization-specific financial thresholds/currency basis. This decision does not authorize migrations or application code.
+
+
+## Owner-approved schema decision — typed review-entry references
+
+**Decision:** Review-entry references use typed nullable foreign-key columns with tenant-safe composite constraints. This supersedes earlier draft wording that described a generic polymorphic `reference_id` or left the choice open.
+
+**Allowed reference targets:** `objectives`, `decisions`, `risks`, `issues`, `initiatives`, and `metric_snapshots`.
+
+**Logical columns:** `objective_id UUID NULL`, `decision_id UUID NULL`, `risk_id UUID NULL`, `issue_id UUID NULL`, `initiative_id UUID NULL`, and `metric_snapshot_id UUID NULL`. Retain `organization_id UUID NOT NULL` on `review_entries`.
+
+**Integrity requirements:**
+- Each target table must expose `UNIQUE (organization_id, id)`.
+- Each populated reference uses a composite FK from `(organization_id, <target>_id)` to the corresponding target's `(organization_id, id)`.
+- A CHECK constraint enforces that no more than one of the six reference columns is non-NULL for a review entry. An entry may have no linked target.
+- Use explicit, restrictive deletion behavior so referenced business history cannot silently disappear.
+- Index each reference as justified by review and reporting query patterns.
+- Application validation must still enforce that the selected target is valid for the entry type and that the actor is authorized; database FKs enforce existence and tenant consistency, not business authorization.
+
+**Rationale:** Typed FKs provide database-enforced referential integrity and prevent cross-organization links. The wider table is accepted in exchange for stronger integrity and clearer schema relationships. Do not use a generic `reference_type/reference_id` pair for this relationship.
+
+**Verification before migration approval:** Test each of the six valid references, an entry with no reference, rejection of multiple simultaneous references, rejection of nonexistent targets, rejection of cross-organization targets, and the documented delete/archive behavior.
+
+**Status:** Owner-approved logical schema decision. Documentation only; no executable SQL, migration or application code is authorized by this decision.
