@@ -650,3 +650,84 @@ Owner approval on 2026-11-28 establishes the following relationship requirements
 - Audit disposal is related to retention/hold state and requires separate valid Legal Authority and Security Authority decisions.
 
 The complete table/column cardinalities and exact FK strategy for evidence links and approval subjects remain to be drawn and reviewed before physical-schema approval. Country-specific legal review and RPO/RTO selection remain open. This ERD addendum records requirements, not a completed or approved physical ERD. No implementation is authorized.
+
+
+## Final physical schema reconciliation V1.1 — controlling relationship model
+
+The following relationship map supplements and supersedes earlier conceptual edges where they conflict. It depicts the owner-approved typed and normalized relationships; it is a documentation diagram, not executable DDL.
+
+```mermaid
+erDiagram
+  ORGANIZATIONS ||--o{ MEMBERSHIPS : has
+  USERS ||--o{ MEMBERSHIPS : participates_through
+  MEMBERSHIPS ||--o{ MEMBERSHIP_DEPARTMENT_ASSIGNMENTS : assigned
+  DEPARTMENTS ||--o{ MEMBERSHIP_DEPARTMENT_ASSIGNMENTS : scopes
+
+  PROCESSING_ACTIVITIES ||--o{ PROCESSING_ACTIVITY_RECIPIENTS : has
+  PROCESSING_ACTIVITIES ||--o{ PROCESSING_ACTIVITY_DATA_SUBJECT_TYPES : processes
+  PROCESSING_ACTIVITIES ||--o{ PROCESSING_ACTIVITY_JURISDICTIONS : applies_in
+  COMPLIANCE_JURISDICTIONS ||--o{ PROCESSING_ACTIVITY_JURISDICTIONS : governs
+  COMPLIANCE_JURISDICTIONS ||--o{ JURISDICTION_ASSESSMENTS : assessed_by
+  COMPLIANCE_JURISDICTIONS ||--o{ COMPLIANCE_OBLIGATIONS : defines
+  PROCESSING_ACTIVITIES ||--o{ PROCESSING_DATA_CATEGORIES : includes
+  PROCESSING_ACTIVITIES ||--o{ RETENTION_SCHEDULES : scoped_by
+  RETENTION_SCHEDULES ||--o{ DELETION_JOBS : triggers
+
+  PROCESSING_ACTIVITIES ||--o{ CROSS_BORDER_TRANSFERS : transfers
+  PROCESSING_ACTIVITY_RECIPIENTS ||--o{ CROSS_BORDER_TRANSFERS : recipient
+  CROSS_BORDER_TRANSFERS ||--o{ CROSS_BORDER_TRANSFER_DATA_CATEGORIES : covers
+  PROCESSING_DATA_CATEGORIES ||--o{ CROSS_BORDER_TRANSFER_DATA_CATEGORIES : categorized
+
+  BREACH_INCIDENTS ||--o{ BREACH_INCIDENT_JURISDICTIONS : affects
+  COMPLIANCE_JURISDICTIONS ||--o{ BREACH_INCIDENT_JURISDICTIONS : jurisdiction
+  BREACH_INCIDENTS ||--o{ BREACH_INCIDENT_DATA_CATEGORIES : affects
+  PROCESSING_DATA_CATEGORIES ||--o{ BREACH_INCIDENT_DATA_CATEGORIES : category
+  BREACH_INCIDENTS ||--o{ BREACH_INCIDENT_SYSTEMS : involves
+  BREACH_INCIDENTS ||--o{ BREACH_NOTIFICATIONS : notified_by
+
+  LEGAL_HOLDS ||--o{ LEGAL_HOLD_CUSTODIANS : preserves_for
+  LEGAL_HOLDS ||--o{ LEGAL_HOLD_SYSTEMS : covers
+  LEGAL_HOLDS ||--o{ LEGAL_HOLD_SUBJECTS : preserves
+  DATA_SUBJECT_REQUESTS ||--o{ DATA_SUBJECT_REQUEST_SYSTEMS : searches
+  DATA_SUBJECT_REQUESTS ||--o{ DATA_SUBJECT_REQUEST_RECIPIENTS : contacts
+  PROCESSING_ACTIVITY_RECIPIENTS ||--o{ DATA_SUBJECT_REQUEST_RECIPIENTS : responds
+
+  COMPLIANCE_EVIDENCE ||--o{ COMPLIANCE_EVIDENCE_LINKS : linked_by
+  COMPLIANCE_EVIDENCE_LINKS }o--o| JURISDICTION_ASSESSMENTS : typed_target
+  COMPLIANCE_EVIDENCE_LINKS }o--o| COMPLIANCE_OBLIGATIONS : typed_target
+  COMPLIANCE_EVIDENCE_LINKS }o--o| PROCESSING_ACTIVITIES : typed_target
+  COMPLIANCE_EVIDENCE_LINKS }o--o| CROSS_BORDER_TRANSFERS : typed_target
+  COMPLIANCE_EVIDENCE_LINKS }o--o| DATA_SUBJECT_REQUESTS : typed_target
+  COMPLIANCE_EVIDENCE_LINKS }o--o| BREACH_INCIDENTS : typed_target
+  COMPLIANCE_EVIDENCE_LINKS }o--o| BREACH_NOTIFICATIONS : typed_target
+  COMPLIANCE_EVIDENCE_LINKS }o--o| RETENTION_SCHEDULES : typed_target
+  COMPLIANCE_EVIDENCE_LINKS }o--o| DELETION_JOBS : typed_target
+  COMPLIANCE_EVIDENCE_LINKS }o--o| LEGAL_HOLDS : typed_target
+  COMPLIANCE_EVIDENCE_LINKS }o--o| COMPLIANCE_REVIEWS : typed_target
+
+  APPROVAL_REQUESTS ||--o{ APPROVAL_DECISIONS : receives
+  MEMBERSHIPS ||--o{ APPROVAL_DECISIONS : acts
+  APPROVAL_REQUESTS }o--o| DECISIONS : typed_subject
+  APPROVAL_REQUESTS }o--o| ACCESS_GRANTS : typed_subject
+  APPROVAL_REQUESTS }o--o| FINANCIAL_COMMITMENTS : typed_subject
+  APPROVAL_REQUESTS }o--o| CROSS_BORDER_TRANSFERS : typed_subject
+  APPROVAL_REQUESTS }o--o| DATA_SUBJECT_REQUESTS : typed_subject
+  APPROVAL_REQUESTS }o--o| BREACH_NOTIFICATIONS : typed_subject
+  APPROVAL_REQUESTS }o--o| DELETION_JOBS : typed_subject
+  APPROVAL_REQUESTS }o--o| AUDIT_DISPOSAL_REQUESTS : typed_subject
+
+  FINANCIAL_COMMITMENTS ||--o{ FX_RATE_EVIDENCE : converted_with
+  APPROVAL_REQUESTS ||--o{ APPROVAL_DELEGATIONS : authorizes
+  EMERGENCY_ACCESS_REQUESTS ||--o{ EMERGENCY_ACCESS_REVIEWS : reviewed_by
+  AUDIT_DISPOSAL_REQUESTS ||--o{ APPROVAL_DECISIONS : requires
+```
+
+**Cardinality and enforcement notes**
+
+- Every edge between tenant-owned entities is a composite foreign key on `(organization_id,id)`; actor edges terminate at same-organisation memberships.
+- `COMPLIANCE_EVIDENCE_LINKS` is one row per evidence/subject association. It has one and only one populated typed target FK, selected from the approved target inventory; one evidence record can therefore link to multiple records without a polymorphic ID.
+- `APPROVAL_REQUESTS` has one and only one populated typed subject FK from its complete allow-list. The diagram shows representative targets; the physical schema review contains the full list and exact FK inventory.
+- `RETENTION_SCHEDULES` references `PROCESSING_ACTIVITIES`; the reverse FK is prohibited. An activity may have multiple effective-dated schedules.
+- Relational recipient, category, jurisdiction, system, custodian, region and request-system associations are child/junction rows, not JSON arrays.
+- `AUDIT_EVENTS.entity_type/entity_id` is an immutable event-envelope descriptor rather than a live FK, so historical audit evidence survives target archival/disposal. Hold and disposal scopes use typed links/manifests.
+- The physical schema review is the source of truth for the exact field, constraint, index, nullability and deletion specifications.
