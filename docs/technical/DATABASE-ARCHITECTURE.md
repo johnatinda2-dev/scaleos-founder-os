@@ -505,3 +505,13 @@ Every classification change records the actor, reason, previous classification, 
 **Verification:** Test creator assignment against classification rules; owner review and upward classification; independent approval for Confidential/Restricted downgrades; requester self-approval denial; no downgrade before approval; audit completeness; owner assignment changes; unclassified-record fail-safe behavior; and dispute handling.
 
 **Status:** Owner-approved classification ownership and lifecycle policy. Department owner designation workflow, escalation owner for disputed classifications and detailed role mapping remain to be defined before migration approval. No migrations or application code are authorized.
+
+## Owner-approved classification dispute resolution
+
+A classification dispute is first reviewed by the responsible department's designated Data Classification Owner. If the dispute remains unresolved, it is escalated to the designated Founder OS Security Authority, who makes the final internal classification decision within the organization's governance policy. The Security Authority must be independent of the disputed classification change/request where practicable and must not approve their own approval-required action.
+
+While a dispute is open, the more protective of the disputed classifications remains effective. No downgrade, publication or access expansion may take effect while the dispute is pending. The final decision records the dispute, relevant prior and proposed classifications, reviewer/decision-maker, reasoning, decision timestamp and any follow-up actions in append-only audit evidence. The decision-maker must have explicitly assigned authority; Founder or administrator status alone does not substitute for that designation. Reassignment or changes to the designated Security Authority are authorized and audited.
+
+**Verification:** Test owner-first review, escalation when unresolved, Security Authority authorization, independence/self-approval constraints, protective classification during dispute, no premature downgrade/publication/access expansion, final decision audit completeness and authority reassignment.
+
+**Status:** Owner-approved internal dispute-resolution policy. The designated Security Authority role/appointment, backup coverage, response deadline and external/legal appeal path remain to be defined before migration approval. No migrations or application code are authorized.
