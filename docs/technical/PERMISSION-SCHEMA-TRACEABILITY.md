@@ -105,7 +105,7 @@ This traceability matrix is prepared for product-owner review. It does not imply
 
 **Verification:** Test one-approval completion; high-risk requests remaining pending after one approval; completion after two distinct eligible approvals; duplicate approver rejection; requester self-approval rejection; delegated self-approval rejection; and policy edits not changing requirements on already-submitted requests.
 
-**Open design details:** parallel versus sequential collection; rejection/resubmission rules; organization-specific financial thresholds and currency basis.
+**Open design details:** rejection/resubmission rules; organization-specific financial thresholds and currency basis. Parallel collection of high-risk approvals is owner-approved.
 
 
 ## Owner-approved schema decision — typed review-entry references
@@ -129,3 +129,16 @@ This traceability matrix is prepared for product-owner review. It does not imply
 **Verification before migration approval:** Test each of the six valid references, an entry with no reference, rejection of multiple simultaneous references, rejection of nonexistent targets, rejection of cross-organization targets, and the documented delete/archive behavior.
 
 **Status:** Owner-approved logical schema decision. Documentation only; no executable SQL, migration or application code is authorized by this decision.
+
+
+## Owner-approved decision — parallel high-risk approvals
+
+**Decision:** The two independent approvals required for high-risk approval-required actions are collected in parallel. Both eligible approvers receive the same request independently; neither approval is contingent on the other approver acting first.
+
+**Completion rule:** The request remains pending until two distinct, authorized and eligible approver memberships have approved it. The requester cannot approve their own request. The two approval decisions must come from different people, and delegation cannot allow one person to occupy both approval positions. A single approval is insufficient for a high-risk request.
+
+**Schema and evidence:** Preserve each decision as a separate approval-decision record linked to the same approval request, including approver membership, outcome, reason/comment and decision timestamp. Preserve the request's required approval count, risk classification and immutable policy snapshot. The request may transition to approved only when the required two affirmative decisions are recorded. Do not infer completion from notification delivery or assignment status.
+
+**Verification:** Test that both approvers can act independently; the first approval leaves the request pending; the second distinct eligible approval completes it; duplicate or self-approval is rejected; a rejection does not count as an approval; and concurrent decisions cannot over-count the required quorum.
+
+**Still open:** Define the exact rejection/resubmission lifecycle, including whether a rejected request is terminal or may be resubmitted as a new version/request. No migrations or application code are authorized by this decision.
