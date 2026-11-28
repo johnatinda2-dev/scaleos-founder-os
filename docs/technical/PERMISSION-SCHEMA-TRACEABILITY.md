@@ -625,3 +625,25 @@ Owner approval dated 2026-11-28 adds the following governance traceability requi
 | Classification inheritance | Evidence inherits the highest classification of linked subjects or stricter assigned classification; Confidential/Restricted access requires explicit scoped grants and audit. |
 
 Country-specific legal assessments and RPO/RTO remain open. Provider choices and physical FK details remain subject to separate review. This traceability update does not authorize implementation.
+
+
+## Final Physical Schema Reconciliation V1.1 — permission and integrity traceability
+
+The controlling field-level specification is [PHYSICAL-DATABASE-SCHEMA-REVIEW.md](PHYSICAL-DATABASE-SCHEMA-REVIEW.md).
+
+| Security/governance requirement | Physical enforcement design |
+|---|---|
+| Tenant isolation | Composite `(organization_id,id)` unique keys and composite tenant FKs on every tenant-owned relationship |
+| Actor identity | Every tenant actor/requester/approver/reviewer/owner/grant subject resolves through a same-organisation membership FK; global user IDs are not actor references |
+| Membership lifecycle | One current invited/active/suspended membership per user/organisation; ended memberships preserved; rejoin creates a new linked membership identity |
+| Sensitive access | `access_grants` with explicit scope and `access_grant_resources` typed target links; classification grants have an explicit ceiling and expiry; Confidential <=30 days and Restricted <=24 hours |
+| Evidence confidentiality | `compliance_evidence` classified by highest linked-subject classification; `compliance_evidence_links` has exactly one typed target FK per link row and same-tenant FK enforcement |
+| Approval integrity | One `approval_requests` workflow; exactly one typed subject FK from allow-list; one decision per approver/request; row-locked atomic quorum; no self-approval |
+| High-risk separation | Two distinct eligible approver memberships, both distinct from requester; delegated authority cannot fill two slots |
+| Emergency access | Four-hour maximum activation; independent final reviewer; append-only review sequence; 24-hour review alert/escalation; no automatic activation |
+| Legal hold | Typed hold-subject links plus normalized custodians/systems; hold-vs-disposal transaction lock and exact-scope blocking |
+| Audit immutability | Runtime role cannot mutate/delete audit rows or bypass controls; audit event subject descriptor is intentionally not a live FK; archive/verification evidence retained |
+| Audit disposal | Two distinct valid approvals from appointed Legal and Security Authorities; neither self-approves; no disposal while a hold applies |
+| Historical preservation | RESTRICT default; no cascading deletion across tenant, membership, approval, audit, legal, compliance, evidence or financial history |
+
+No implementation is authorized. This traceability update records the design proposal for separate physical-schema approval.
