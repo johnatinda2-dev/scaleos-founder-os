@@ -106,3 +106,26 @@ This traceability matrix is prepared for product-owner review. It does not imply
 **Verification:** Test one-approval completion; high-risk requests remaining pending after one approval; completion after two distinct eligible approvals; duplicate approver rejection; requester self-approval rejection; delegated self-approval rejection; and policy edits not changing requirements on already-submitted requests.
 
 **Open design details:** parallel versus sequential collection; rejection/resubmission rules; organization-specific financial thresholds and currency basis.
+
+
+## Owner-approved schema decision — typed review-entry references
+
+**Decision:** Review-entry references use typed nullable foreign-key columns with tenant-safe composite constraints. This supersedes earlier draft wording that described a generic polymorphic `reference_id` or left the choice open.
+
+**Allowed reference targets:** `objectives`, `decisions`, `risks`, `issues`, `initiatives`, and `metric_snapshots`.
+
+**Logical columns:** `objective_id UUID NULL`, `decision_id UUID NULL`, `risk_id UUID NULL`, `issue_id UUID NULL`, `initiative_id UUID NULL`, and `metric_snapshot_id UUID NULL`. Retain `organization_id UUID NOT NULL` on `review_entries`.
+
+**Integrity requirements:**
+- Each target table must expose `UNIQUE (organization_id, id)`.
+- Each populated reference uses a composite FK from `(organization_id, <target>_id)` to the corresponding target's `(organization_id, id)`.
+- A CHECK constraint enforces that no more than one of the six reference columns is non-NULL for a review entry. An entry may have no linked target.
+- Use explicit, restrictive deletion behavior so referenced business history cannot silently disappear.
+- Index each reference as justified by review and reporting query patterns.
+- Application validation must still enforce that the selected target is valid for the entry type and that the actor is authorized; database FKs enforce existence and tenant consistency, not business authorization.
+
+**Rationale:** Typed FKs provide database-enforced referential integrity and prevent cross-organization links. The wider table is accepted in exchange for stronger integrity and clearer schema relationships. Do not use a generic `reference_type/reference_id` pair for this relationship.
+
+**Verification before migration approval:** Test each of the six valid references, an entry with no reference, rejection of multiple simultaneous references, rejection of nonexistent targets, rejection of cross-organization targets, and the documented delete/archive behavior.
+
+**Status:** Owner-approved logical schema decision. Documentation only; no executable SQL, migration or application code is authorized by this decision.
