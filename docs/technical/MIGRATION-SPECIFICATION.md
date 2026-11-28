@@ -183,3 +183,13 @@ Authorization must ensure that delegated authority never exceeds the delegator's
 Enforce requester self-approval prevention and require two distinct people for high-risk approval requests even when one or both decisions are delegated. The initial policy disallows delegation chaining and re-delegation unless separately approved. Expiry or revocation must not rewrite completed historical decisions.
 
 **Verification:** Include scope, tenant isolation, time-window, revocation, self-approval, distinct-approver, attribution and historical-integrity tests. No migrations or application code are authorized.
+
+## Owner-approved emergency access review requirements
+
+Future schema and migration design must persist each emergency access event's reason, activating membership, approved scope, activation timestamp and automatic expiry timestamp. Emergency access must be temporary and must not create standing access. Expiry enforcement must terminate the emergency grant.
+
+Every event must be independently reviewed within 24 hours after activation. The reviewer must not be the activator and must hold the required review authority. Persist reviewer identity, review timestamp, outcome, findings and follow-up actions. A missed deadline must trigger an alert/escalation to the designated security authority without closing or erasing the outstanding review obligation.
+
+The audit model must preserve activation, use, expiry, revocation, review and escalation evidence. Verification must cover reviewer independence, deadline enforcement, overdue escalation, automatic expiry and historical audit integrity.
+
+Before implementation, define the maximum emergency-access duration and organization-specific escalation recipient/routing configuration. No migrations or application code are authorized.
