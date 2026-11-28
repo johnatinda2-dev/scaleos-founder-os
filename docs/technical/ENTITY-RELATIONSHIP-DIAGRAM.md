@@ -104,3 +104,17 @@ erDiagram
 ```
 
 Authorization for a Department Lead is limited to the union of active, explicitly assigned departments and remains subject to record classification, action permissions and sensitive-data grants. No implied organization-wide access is created. Assignment and revocation are audited.
+
+
+## Owner-approved decision — configurable approval cardinality
+
+Approval cardinality is configurable by action type and risk classification:
+
+- Standard approval-required action: one independent authorized approver.
+- High-risk approval-required action: two independent authorized approvers.
+- The requester is never an eligible approver. For a two-approval request, both approvers must be distinct from the requester and from each other.
+- Default high-risk classes are sensitive permission changes, administrator removal, critical security-setting changes, deletion/closure of designated critical records, bulk exports, and contractual/legal commitments. Additional high-risk classes may be configured through an authorized and audited process.
+- Financial commitments above the organization-defined threshold require at least one independent approver; a second approver is required if the configured risk classification also marks the action high-risk.
+- Approval request records must preserve the policy version/snapshot and required approval count in force when submitted. Approval is complete only when the required number of distinct eligible approvals is recorded.
+
+Parallel versus sequential collection of the two approvals, and rejection/resubmission behavior, remain open design details for owner review. No migration or application code is authorized.
