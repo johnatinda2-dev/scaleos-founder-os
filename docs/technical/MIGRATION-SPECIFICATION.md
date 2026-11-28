@@ -244,3 +244,15 @@ Authorization requirements:
 **Migration verification:** validate allowed classification values; explicit backfill of existing records; fail-closed behavior; all four levels across every access path; grant lifecycle and tenant isolation; role-only denial for Confidential/Restricted; downgrade controls; export inheritance; and Restricted-data monitoring/approval evidence.
 
 Before migration approval, finalize resource taxonomy, Restricted-data approval triggers, classification ownership and retention mapping. This is a logical migration requirement only; no executable SQL, migration or application code is authorized.
+
+## Owner-approved classification ownership migration requirements
+
+Represent the department-scoped designation of an authorized **Data Classification Owner** and preserve its assignment lifecycle and audit history. The creator may assign an initial classification only according to approved rules and cannot use creation rights to override classification policy. Classification Owners may review and raise sensitivity within their authorized scope.
+
+A downgrade from Confidential or Restricted must require an independent authorized approval under configured approval cardinality. The requester cannot approve their own downgrade. Preserve the existing higher classification until all required approvals are complete. Every classification change must record actor, reason, previous classification, new classification and timestamp in append-only audit evidence. Owner assignment and reassignment must also be authorized and audited.
+
+For records with missing or invalid classification, fail safe: treat them as Internal for access control and prohibit public disclosure until explicit approval. When ownership/classification is disputed, retain the more protective level pending review. Downgrades must not bypass grants, tenant isolation or ordinary role/action controls.
+
+**Migration verification:** owner assignment scope and lifecycle; creator assignment validation; owner review/upgrade; independent downgrade approval and self-approval rejection; unchanged level while approval is pending; complete audit history; missing/invalid classification handling; dispute escalation; and no access-control bypass through downgrade.
+
+Before migration approval, finalize the department owner designation workflow, dispute escalation owner and detailed role mapping. This is a logical migration requirement only; no executable SQL, migration or application code is authorized.
