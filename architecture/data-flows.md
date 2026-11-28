@@ -1,114 +1,155 @@
 # Data Flows Between Systems
 
-This document defines the major data movements across ScaleOS.  
-Goal: every important piece of information has a clear origin, destination, and owner.
+This document is the single source of truth for major data movements across ScaleOS.  
+It must match the handoff contracts and the commercial lifecycle.
+
+## End-to-End Flow
+
+```text
+Marketing
+   ↓ Sales Ready (with temperature)
+Sales CRM
+   ↓ Agreement Signed
+Finance → Invoice Issued
+   ↓ Deposit Paid / Cleared
+Finance / Founder → Delivery Authorized
+   ↓
+Operations / Delivery
+   ↓ Completion
+Customer Success
+   ↓ Feedback / Retention / Upsell
+Sales + Marketing (attribution loop)
+```
+
+---
 
 ## 1. Marketing → Sales
 
 **What moves**
 - Lead / opportunity record
 - Source & campaign attribution
-- Contact details (name, phone, WhatsApp, email, company)
-- Qualification notes or score
-- Context (what content or offer brought them in)
+- Contact details (name, WhatsApp, email, company)
+- Qualification notes
+- Lead temperature (Hot / Warm / Cold)
+- Handoff timestamp
 
-**Trigger**
-- Lead reaches "Sales Ready" status in Marketing system
+**Trigger**  
+Lead reaches **Sales Ready** in Marketing.
 
-**Primary system of record after handoff**
-- Sales CRM becomes the source of truth for the opportunity
+**Primary system of record after handoff**  
+Sales CRM.
 
-**Key fields that must travel**
-- Full name
-- WhatsApp number (critical)
-- Company / role
-- Source + campaign
-- Initial interest / offer
-- Any discovery notes already captured
+**SLA**  
+Hot: 5–15 min · Warm: 1 business day · Cold: scheduled nurture.
 
 ---
 
 ## 2. Sales → Finance
 
 **What moves**
-- Closed-won deal details
-- Final agreed price & payment terms
-- Customer billing information
-- Contract / proposal reference
-- Expected start / delivery date
+- Agreement details (amount, terms, billing contacts)
+- Proposal / contract reference
+- Deal owner
+- Expected start date
 
-**Trigger**
-- Deal marked "Closed Won" in Sales CRM
+**Trigger**  
+Deal reaches **Agreement Signed** (not “cash received”).
 
-**Primary system of record after handoff**
-- Finance system owns invoicing, receivables, and revenue recognition
+**Then Finance owns**
+- Invoice Issued
+- Deposit Paid tracking
+- Delivery Authorized signal (when deposit clears or Founder overrides)
+- Fully Paid status
 
-**Key fields that must travel**
-- Customer legal / trading name
-- Amount + currency
-- Payment terms (e.g. 50% upfront, M-Pesa, bank transfer)
-- Invoice contact & WhatsApp/email
-- Deal owner (for commission tracking if applicable)
+**Primary system of record after handoff**  
+Finance for invoicing, receivables, and payment status.
 
 ---
 
-## 3. Sales → Supply Chain / Ops
+## 3. Sales / Finance → Delivery (Ops)
 
 **What moves**
-- Customer details needed for delivery
-- Scope of work / package sold
-- Agreed start date or delivery window
-- Special requirements or notes from discovery
-- Success criteria / acceptance criteria
+- Customer and contact details
+- Scope of work / deliverables
+- Acceptance criteria
+- Start date / window
+- Payment authorization status (**Delivery Authorized**)
+- Proposal / contract link
+- Delivery owner
 
-**Trigger**
-- Deal marked "Closed Won" (same trigger as Finance, or immediately after)
+**Trigger**  
+Deal reaches **Delivery Authorized** (deposit paid or explicit Founder override).
 
-**Primary system of record after handoff**
-- Ops / Supply Chain owns delivery tracking and customer success handoff
+**Not** triggered by Agreement Signed alone, and **not** by an old “Closed Won” label without payment authorization.
+
+**Primary system of record after handoff**  
+Delivery / Operations for fulfilment tracking.
+
+Ops may reject an incomplete handoff.
 
 ---
 
-## 4. Finance → All Systems (Feedback Loop)
+## 4. Delivery → Customer Success
 
 **What moves**
-- Cash collected status
-- Outstanding receivables aging
-- Budget vs actual for key cost centres
-- Unit economics insights (CAC, LTV, contribution margin)
-- Runway and cash position summary
+- Completed delivery record
+- Acceptance / sign-off
+- Open issues or risks
+- Customer feedback captured at completion
 
-**Trigger**
-- Weekly or monthly finance review
+**Trigger**  
+Delivery marked complete / accepted.
 
-**Purpose**
-- Inform Sales capacity and discounting decisions
-- Inform Marketing spend decisions
-- Inform hiring / tool decisions (IT + Ops)
+**Primary system of record**  
+Customer Success for retention, expansion, and satisfaction.
 
 ---
 
-## 5. IT as the Supporting Platform
+## 5. Finance → All Systems (Feedback Loop)
 
-IT does not own business data, but it owns:
-- Access control (who can see/edit what)
-- Tool reliability and integrations
-- Backup and security of the systems that hold the data
-- Documentation of the technical stack
+**What moves**
+- Cash collected vs outstanding
+- Receivables aging
+- Runway / cash buffer
+- Unit economics (when available)
 
-**Critical principle**  
-Business data lives in Sales, Marketing, Finance, or Ops systems.  
-IT protects and connects those systems.
+**Trigger**  
+Weekly / monthly finance review.
+
+**Purpose**  
+Inform discounting, marketing spend, hiring, and capacity decisions.
+
+---
+
+## 6. Closed Loop: Sales → Marketing (Attribution)
+
+**What moves back to Marketing**
+- Contacted / not contacted
+- Qualified or rejected (+ reason)
+- Won / Lost (+ loss reason)
+- Revenue attributed
+- Conversion outcome
+
+**Purpose**  
+Marketing must see which sources and campaigns produce revenue, not only leads.
+
+---
+
+## 7. IT as Supporting Platform
+
+IT owns access control, tool reliability, integrations, backup, and security.  
+Business data lives in Marketing, Sales, Finance, Delivery, or Customer Success.
 
 ---
 
 ## Data Ownership Summary
 
-| Data Type                    | Primary Owner System | Can be read by          |
-|-----------------------------|----------------------|-------------------------|
-| Leads & Opportunities       | Sales                | Marketing, Finance, Ops |
-| Customer master (billing)   | Finance              | Sales, Ops              |
-| Delivery / Project status   | Supply Chain / Ops   | Sales, Finance          |
-| Campaign & content performance | Marketing         | Sales, Founder          |
-| Cash, invoices, runway      | Finance              | Founder, Sales lead     |
-| Tool access & security      | IT                   | All (read-only policies)|
+| Data Type | Primary Owner | Readable by |
+|-----------|---------------|-------------|
+| Leads & Opportunities | Sales | Marketing, Finance, Delivery |
+| Payment & invoice status | Finance | Sales, Delivery, Founder |
+| Delivery / project status | Delivery | Sales, Finance, CS |
+| Campaign performance + revenue attribution | Marketing (+ Sales outcomes) | Founder, Sales |
+| Cash, runway, receivables | Finance | Founder, Sales lead |
+| Customer health / retention | Customer Success | Sales, Marketing, Founder |
+| Access & security | IT | Policy-based |
