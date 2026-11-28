@@ -82,3 +82,14 @@ These entities are proposed logical design. The final field-level schema, constr
 This traceability matrix is prepared for product-owner review. It does not imply that any proposed entity, constraint, trigger, policy or test has been implemented.
 
 **No migrations have been generated or executed. No application code has been started. No changes have been made to `main`.**
+
+
+## Owner-approved decision — multiple department assignments
+
+**Decision:** A Department Lead may manage multiple explicitly assigned departments.
+
+**Schema support:** Add `membership_department_assignments`, a tenant-scoped join entity connecting an organization membership to a department. Store assignment start/end, revocation, assigning membership and optional reason. Composite tenant-safe FKs must prevent cross-organization assignments.
+
+**Enforcement:** Department Lead access is restricted to active assigned departments. Multiple assignments combine only as a union of those departments; they do not grant access to unassigned departments or override confidential-record grants, action permissions or approval rules. Assignment changes are audited and revocation is enforced promptly.
+
+**Verification:** Test a Lead assigned to two departments can access permitted records in both; cannot access a third unassigned department; loses access promptly when one assignment is revoked; and cannot bypass sensitive-data or approval controls through department assignment.
