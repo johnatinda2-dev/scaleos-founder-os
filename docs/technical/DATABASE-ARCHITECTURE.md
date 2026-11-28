@@ -737,3 +737,17 @@ Logical schema coverage must include department-scoped primary/backup assignment
 - ODPC guidance and directives applicable to the processing activity and deployment must be recorded in the jurisdiction register. Legal sources and their effective versions must be revalidated before release.
 
 **No migrations, SQL, ORM models or application code are authorized by this policy addendum.**
+
+## Owner-approved international compliance coverage model — V1.0
+
+**Approved:** 2026-11-28. This section records an approved logical data and governance requirement, not a physical schema or legal opinion.
+
+The database design must support a configurable, versioned jurisdiction register for each organisation. Kenya is the first jurisdiction selected for assessment and the initial legal baseline. Additional countries must be assessed and explicitly activated for the relevant processing before customer operations or personal-data processing begin there.
+
+The jurisdiction model must preserve applicable laws/regulators, assessment status, effective dates, review dates, accountable owner, approval evidence and version history. Country-specific obligations must be representable for privacy rights, breach notification, retention/deletion, data residency, cross-border transfers and controller/processor responsibilities. A new legal version must not mutate historical snapshots or past decisions.
+
+Uganda, Tanzania, Rwanda, Nigeria, South Africa and Ghana are suggested assessment priorities only; they are not assessed or activated by this approval. The schema must not hard-code this candidate list as the supported-country limit.
+
+Missing, expired or unresolved assessment/safeguard records must fail closed for affected processing. Storage location, remote access, subprocessors and onward transfers must be distinguishable.
+
+This is a logical architecture requirement only. Exact fields, constraints and relationships remain subject to field-level schema review. No migrations, SQL, ORM models or application code are authorized.
