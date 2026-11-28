@@ -332,3 +332,21 @@ Exact physical table/column types, indexes, uniqueness and check constraints; fi
 ## Physical Database Schema Reconciliation — review package V1.0
 
 The owner approved the seven reconciliation rules on 2026-11-28. The detailed proposed PostgreSQL field-level design, keys, constraints, indexes, deletion rules, compliance model, cross-cutting governance records, unresolved decisions and required validation evidence are maintained in [PHYSICAL-DATABASE-SCHEMA-REVIEW.md](PHYSICAL-DATABASE-SCHEMA-REVIEW.md). That document is the review source of truth for the separate physical-schema approval. It is documentation only; no executable SQL, migration, ORM model, application code or deployment is authorized.
+
+
+## Owner-approved Physical Schema Open Decisions V1.0 — technical requirements
+
+**Approved 2026-11-28.** The technical design must apply the 15 approved decisions and two explicit deferrals in [PHYSICAL-DATABASE-SCHEMA-REVIEW.md](PHYSICAL-DATABASE-SCHEMA-REVIEW.md). Key implementation-independent requirements are:
+
+- Global user identity with organisation-scoped membership attribution and one current membership per organisation/user, counting invited, active and suspended; rejoin creates a new linked membership identity.
+- Tenant-safe normalized evidence links and normalized child/junction relationships for relational collections.
+- One-way processing activity to retention schedule relationship; no circular FK.
+- Typed tenant-safe approval subjects, and atomic quorum evaluation under a locked approval-request row.
+- One authoritative approval decision ledger; legacy rows must be inspected and reconciled losslessly before any migration.
+- Immutable audit history, evidence-driven partitioning and separate Legal Authority plus Security Authority approval for audit disposal.
+- Private provider-independent export storage and provider-independent FX integration; actual providers remain unselected.
+- Evidence inherits the highest linked classification; JSONB must be bounded, versioned and validated.
+- PostgreSQL major version selected only after implementation-time support and compatibility checks.
+- Country-specific legal assessments and business-approved RPO/RTO remain open release prerequisites.
+
+These decisions do not constitute approval of the complete physical schema or authorize SQL, migrations, ORM models, application code or deployment.
