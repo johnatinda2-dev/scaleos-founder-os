@@ -493,3 +493,15 @@ Classification changes require an authorized actor, a recorded reason and an aud
 **Verification:** Test each level across reads, writes, exports and actions; missing/invalid classification; absent, expired and revoked grants; cross-tenant attempts; role-only access to Confidential/Restricted records; unauthorized classification changes; attempted downgrade bypass; and Restricted-data monitoring/approval evidence.
 
 **Status:** Owner-approved classification model and access policy. Exact resource taxonomy, Restricted-data approval triggers, classification ownership and retention mapping remain to be finalized before migration approval. No migrations or application code are authorized.
+
+## Owner-approved classification ownership and change policy
+
+Each department designates an authorized **Data Classification Owner** for the records and resources within its responsibility. The record creator assigns an initial classification using the approved classification rules; creation does not confer authority to override those rules. The designated Classification Owner may review a classification and raise its sensitivity where justified.
+
+Lowering a record from Confidential or Restricted requires an independent authorized approval under the configured approval policy. The requester cannot approve their own downgrade. Until approval is complete, the existing higher classification remains effective. A downgrade must never be used to bypass access grants, tenant isolation or other controls.
+
+Every classification change records the actor, reason, previous classification, new classification and timestamp in append-only audit evidence. Classification ownership assignments and changes are themselves authorized and audited. If a record has no valid classification, treat it as Internal for access control and deny public disclosure; it cannot be treated as Public until explicitly approved. Where classification is disputed or ownership is unclear, retain the more protective classification pending review.
+
+**Verification:** Test creator assignment against classification rules; owner review and upward classification; independent approval for Confidential/Restricted downgrades; requester self-approval denial; no downgrade before approval; audit completeness; owner assignment changes; unclassified-record fail-safe behavior; and dispute handling.
+
+**Status:** Owner-approved classification ownership and lifecycle policy. Department owner designation workflow, escalation owner for disputed classifications and detailed role mapping remain to be defined before migration approval. No migrations or application code are authorized.
