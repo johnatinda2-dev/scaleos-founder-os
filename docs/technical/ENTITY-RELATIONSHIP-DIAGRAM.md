@@ -271,3 +271,13 @@ Every change records actor, reason, previous level, new level and timestamp in a
 **Verification:** Validate creator assignment, owner review/upgrade, independent downgrade approval, self-approval denial, no premature downgrade, audit history, owner assignment lifecycle, unclassified fail-safe and dispute handling.
 
 **Status:** Owner-approved policy. Department owner designation workflow, escalation owner for disputes and detailed role mapping remain open before migration approval. No migrations or application code are authorized.
+
+## Owner-approved classification dispute resolution
+
+Classification disputes are reviewed first by the responsible department's Data Classification Owner. If unresolved, escalate to the designated Founder OS Security Authority, which makes the final internal classification decision under organization governance policy. The decision-maker must have explicitly assigned authority and should be independent of the disputed change/request; self-approval remains prohibited for approval-required actions. Founder or administrator status alone does not confer this designation.
+
+Until resolution, retain the more protective disputed classification. No downgrade, publication or access expansion may take effect while the dispute is open. Record the dispute, prior/proposed classifications, decision-maker, reasoning, timestamp and follow-up actions in append-only audit evidence. Designation and reassignment of the Security Authority are authorized and audited.
+
+**Verification:** Owner-first review; unresolved escalation; designated-authority validation; independence/self-approval; protective classification during dispute; no premature downgrade/publication/access expansion; decision audit trail; and authority reassignment.
+
+**Status:** Owner-approved process. Security Authority appointment/role, backup coverage, response deadline and external/legal appeal path remain open before migration approval. No migrations or application code are authorized.
