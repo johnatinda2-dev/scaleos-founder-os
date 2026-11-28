@@ -376,3 +376,29 @@ The already approved immediate / 24-hour / 48-hour escalation schedule for overd
 **Verification requirements:** test primary/backup/Founder emergency activation fallbacks and conflicts; requester/subject/activator/reviewer separation; four-hour expiry and 24-hour independent review; 24-hour FX freshness, blocked stale/missing rates, independently approved overrides and reproducible currency rounding; seven-/three-year retention with longer-rule precedence and legal holds; daily archive integrity verification and dual-authority disposal; action vocabulary and Restricted broad-scope two-person approval plus each receiving department owner's authorization; primary/backup department owner scope; two-business-day dispute escalation; one-year Security Authority appointment expiry, six-month reviews and no silent renewal; and complete append-only audit evidence. No migrations or application code are authorized.
 
 **Status:** Owner-approved consolidated governance decisions. These decisions complete the seven areas in this approval package; implementation-specific provider selection, technical archive product and other non-policy engineering choices remain subject to technical design review. No migrations or application code are authorized.
+
+## Comprehensive audit reconciliation — migration design decisions and prerequisites
+
+The approved decisions in the consolidated governance section supersede earlier pre-migration bullets that still describe the following as undecided: one-or-two approval cardinality and parallel high-risk approvals; rejection/resubmission; typed review-entry FKs; financial threshold/currency basis; emergency review deadline, activation authority and four-hour maximum; Confidential/Restricted grant durations and authorization; audit retention baseline, legal holds, daily archive verification and dual-authority disposal; action vocabulary; department Classification Owner primary/backup and dispute deadline; Security Authority primary/backup, one-year term, six-month reviews and overdue escalation.
+
+### Migration design must include these logical capabilities
+
+1. Department Classification Owner primary/backup appointment records, distinct from Department Lead assignments.
+2. Security Authority primary/backup appointment records, maximum one-year term, scope, backup activation, six-month/event-triggered reviews and history.
+3. Emergency request/activation records with requester, subject, activator, activation path, scope, four-hour maximum expiry, revocation and independent review due within 24 hours.
+4. Organization financial threshold policy and immutable request-time FX evidence; stale/missing rates block the workflow, manual override requires independent approval.
+5. Versioned audit retention policies, legal/investigation holds, daily archive verification events, and disposal workflow records requiring independent Legal and Security Authority approvals.
+6. Export job/artifact lifecycle records with private storage metadata, classification, expiry and download/access evidence.
+7. Approval request/decision relationships for all approval-required workflows, including sensitive grants, broad Restricted exceptions, appointment changes where required, FX overrides and audit disposal.
+
+All new tenant-owned records require tenant-safe composite keys/FKs, membership-scoped actors, appropriate indexes and deletion restrictions preserving evidence. These are logical requirements only; do not generate SQL or migration files under this approval.
+
+### Remaining release blockers
+
+- Legal Authority appointment policy is not yet approved. Audit disposal must remain disabled until a valid, independent Legal Authority and Security Authority appointment/decision path exists.
+- Department Classification Owner appointment authority and lifecycle workflow must be specified.
+- Complete jurisdiction/privacy/data-residency and retention review before production; longer legal/contractual requirements override the approved baseline.
+- Select the actual FX and external archive providers and validate their security, availability, data location and evidence capabilities.
+- Finalize export artifact retention/expiry and storage configuration.
+
+**Status:** Audit reconciliation of logical migration requirements and unresolved release blockers. This is not executable SQL and does not authorize migration generation or application code.
