@@ -414,3 +414,15 @@ Delegation must never permit a requester to approve their own request. For high-
 **Verification:** Test scope boundaries, start and expiry enforcement, immediate revocation, unauthorized scope expansion, self-approval prevention, distinct-approver enforcement under delegation, and audit attribution. Delegation changes must not retroactively alter completed decisions.
 
 **Status:** Owner-approved logical policy and schema requirement. No migrations or application code are authorized.
+
+## Owner-approved emergency access review deadline
+
+Every emergency access request must record a specific reason, the requested and approved scope, the activating membership, activation time, and an automatic expiry. Emergency access must be limited to the approved scope and duration; it must not become standing access.
+
+Every emergency access event must receive an independent review within 24 hours of activation. The reviewer must be distinct from the person who activated the emergency access and must have the appropriate review authority. The review records the reviewer, review time, outcome, findings and any required follow-up. Failure to complete the review within 24 hours triggers an alert to the designated security authority for escalation. The missed deadline does not erase the review obligation.
+
+Emergency access activation, use, expiry, revocation, review and escalation must be recorded in the protected audit trail. Review must assess whether the reason and scope were justified, whether access remained within scope and duration, and whether follow-up action is required.
+
+**Verification:** Test mandatory reason and scope, automatic expiry, access termination at expiry, reviewer independence, review completion within 24 hours, overdue alerting/escalation, and immutable audit evidence. The exact emergency access maximum duration and escalation recipient configuration remain separate configuration details to define before implementation.
+
+**Status:** Owner-approved logical policy and schema requirement. No migrations or application code are authorized.
