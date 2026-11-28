@@ -395,7 +395,7 @@ All new tenant-owned records require tenant-safe composite keys/FKs, membership-
 
 ### Remaining release blockers
 
-- Legal Authority appointment policy is not yet approved. Audit disposal must remain disabled until a valid, independent Legal Authority and Security Authority appointment/decision path exists.
+- Legal Authority and Department Classification Owner appointment policies are owner-approved. Audit disposal must remain disabled until valid, independent Legal Authority and Security Authority appointments and the required dual-approval decision path are operational.
 - Department Classification Owner appointment authority and lifecycle workflow must be specified.
 - Complete jurisdiction/privacy/data-residency and retention review before production; longer legal/contractual requirements override the approved baseline.
 - Select the actual FX and external archive providers and validate their security, availability, data location and evidence capabilities.
