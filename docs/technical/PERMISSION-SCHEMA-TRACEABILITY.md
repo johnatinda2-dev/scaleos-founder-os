@@ -526,3 +526,19 @@ No migrations or application code are authorized by this documentation approval.
 - ODPC guidance and directives applicable to the processing activity and deployment must be recorded in the jurisdiction register. Legal sources and their effective versions must be revalidated before release.
 
 **No migrations, SQL, ORM models or application code are authorized by this policy addendum.**
+
+## Owner-approved international compliance coverage model — V1.0 traceability
+
+**Approved:** 2026-11-28.
+
+| Approved requirement | Logical traceability requirement | Enforcement / evidence |
+|---|---|---|
+| Configurable international coverage | Organisation-scoped jurisdiction register; no hard-coded country allow-list | Multiple applicable jurisdictions can be recorded for one organisation and processing activity |
+| Kenya first | Kenya assessment/baseline record with legal sources, effective version, owner and review evidence | Revalidate official sources before production; no certification implied |
+| Assess before operating in another country | Jurisdiction assessment and activation lifecycle linked to processing activities | Affected processing remains blocked until required assessment and approval are recorded |
+| Country-specific obligations | Versioned obligations for rights, breaches, retention, residency, transfers and controller/processor duties | Apply effective jurisdiction rules; fail closed on missing or unresolved requirements |
+| Cross-border safeguards | Transfer records linked to origin/destination, recipient, processing, legal mechanism, safeguards and approval | Block missing, expired or invalid safeguards; include remote access, subprocessors and onward transfers |
+| Historical legal integrity | Immutable/effective-dated rule version references or snapshots on decisions | New legal versions do not silently rewrite prior decisions or records |
+| Assessment priorities | Candidate metadata only for Uganda, Tanzania, Rwanda, Nigeria, South Africa and Ghana | Candidates are not marked assessed or activated by this approval |
+
+This is traceability documentation, not a finalized physical schema. No migrations, SQL or application code are authorized.
