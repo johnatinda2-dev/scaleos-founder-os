@@ -211,3 +211,17 @@ The maximum emergency-access duration and escalation recipient/routing configura
 | Rejoining | Create a new membership identity linked to the prior membership; do not rewrite or reactivate the removed record. |
 
 All lifecycle transitions must be attributable and audited. No migrations or application code are authorized.
+
+## Owner-approved audit retention and tamper-evidence policy
+
+| Policy requirement | Schema / authorization traceability |
+|---|---|
+| Immutable audit history | Append-only audit events; application, Founder and administrative roles cannot update/delete; database-level protections and least-privilege runtime roles enforce this. |
+| Configurable retention | Authorized organization retention policy defines periods and is itself audited. |
+| Legal and investigation holds | Holds suspend disposal of affected evidence until formally released. |
+| Evidence preservation | Preserve records required by law, contract, policy or active hold before any authorized disposal. |
+| Controlled disposal | Disposal is narrowly scoped, attributable, authorized and itself audited; no silent deletion. |
+| External tamper evidence | Critical events are copied to a separately protected external archive with integrity verification. |
+| Archive lifecycle audit | Archive creation, verification, restoration, retention changes and disposal are recorded. |
+
+**Implementation prerequisites:** define retention periods by event class and jurisdiction, archive technology/provider, verification cadence and authorized disposal authority. No migrations or application code are authorized.
