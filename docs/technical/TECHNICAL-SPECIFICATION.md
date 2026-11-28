@@ -383,3 +383,10 @@ The six remaining Founder OS readiness workstreams are consolidated in [IMPLEMEN
 
 
 **Owner approval:** The product owner approved all six workstreams exactly as documented on 2026-11-28, preserving the open decisions and restrictions. See [IMPLEMENTATION-READINESS-REVIEW.md](IMPLEMENTATION-READINESS-REVIEW.md), “Owner Approval Record”.
+
+
+## Evidence Collection and Gate-Closure Plan V1.0 — Owner Approved
+
+The Product Owner approved [Evidence Collection and Gate-Closure Plan V1.0](EVIDENCE-COLLECTION-AND-GATE-CLOSURE-PLAN.md) on 2026-11-28. This document governs evidence collection for the six Founder OS readiness workstreams: database security and tenant isolation; approval and audit integrity; backup, restoration and disaster recovery; legacy data inventory and reconciliation; PostgreSQL and provider selection; and final readiness review.
+
+The approval is documentation/evidence-planning only. It does not establish that tests have passed, legacy data has been reconciled, recovery capability demonstrated, providers selected, legal compliance certified or implementation readiness achieved. Any source-system access requires separate authorization. No SQL, migrations, ORM models, application code, backfills, data transformations, procurement, deployment or production activation is authorized. A separate explicit implementation authorization remains required after mandatory gates close. The approved physical schema V1.1 remains frozen; `main` is not modified.
