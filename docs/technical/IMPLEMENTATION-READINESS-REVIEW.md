@@ -557,3 +557,12 @@ Approval will NOT:
 **Branch and change control:** Approval is recorded on `architecture/technical-spec-v1`. The frozen Physical Database Schema Reconciliation V1.1 remains unchanged; any schema change requires a separate versioned proposal and owner approval. The `main` branch is not modified.
 
 **Readiness status after approval:** The six workstream specifications are owner-approved. Evidence-dependent gates remain open; Founder OS is not yet implementation-ready and no implementation work is authorized.
+
+
+## Evidence Collection and Gate-Closure Plan V1.0 — Owner Approved
+
+The Product Owner approved [Evidence Collection and Gate-Closure Plan V1.0](EVIDENCE-COLLECTION-AND-GATE-CLOSURE-PLAN.md) on 2026-11-28. It establishes the six-workstream evidence sequence, accountable reviewers, evidence-register fields, mandatory stop conditions and final gate-closure decision process.
+
+**Status:** Documentation and evidence-governance baseline approved. The approval does not mean tests have passed, legacy data has been inspected or reconciled, recovery capability has been demonstrated, providers have been selected, legal compliance has been certified or Founder OS is implementation-ready. Any source-system access requires separate authorization and read-only least-privilege controls. A separate explicit implementation authorization remains mandatory after the readiness gates are evidenced and reviewed.
+
+**Restrictions:** No SQL, migrations, ORM models, application code, backfills, data transformations, provider procurement, deployment or production activation is authorized. The frozen Physical Database Schema Reconciliation V1.1 remains unchanged. The `main` branch is not modified.
