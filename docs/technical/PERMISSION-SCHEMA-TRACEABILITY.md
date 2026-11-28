@@ -197,3 +197,17 @@ Completed approval decisions remain attributable historical records; later expir
 | Review quality | Assess justification, scope and duration compliance, and remediation needs. |
 
 The maximum emergency-access duration and escalation recipient/routing configuration remain open implementation prerequisites. No migrations or application code are authorized.
+
+## Owner-approved membership suspension and removal lifecycle
+
+| Policy requirement | Schema / authorization traceability |
+|---|---|
+| Suspension is temporary | Preserve membership identity and history; record status transition, actor, reason and timestamp. |
+| Suspended members lose access | Revoke or invalidate sessions/tokens and block organization authorization while suspended. |
+| Authorized restoration | Record restoration as an explicit audited lifecycle transition. |
+| Removal ends active membership | Revoke sessions, tokens, credentials, access grants and cached authorization state. |
+| Preserve historical evidence | Retain membership, audit events, approvals, assignments and attributable work under retention/access policy. |
+| Sensitive removal approval | Enforce the existing independent approval workflow when the removal is classified as approval-required. |
+| Rejoining | Create a new membership identity linked to the prior membership; do not rewrite or reactivate the removed record. |
+
+All lifecycle transitions must be attributable and audited. No migrations or application code are authorized.
