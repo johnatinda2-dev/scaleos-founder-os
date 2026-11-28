@@ -408,7 +408,7 @@ The owner-approved governance decisions require the following additional logical
 
 All tenant-owned relationships use composite (organization_id,id) FKs and actor membership references. No cross-product database relationships are introduced.
 
-**Outstanding policy dependency:** the Legal Authority appointment process (appointing authority, primary/backup, scope, term, review, replacement and recusal) has not yet been approved. Although disposal is approved to require independent Legal Authority and Security Authority authorization, disposal must remain disabled until the Legal Authority is validly appointed. The detailed appointment workflow for department Classification Owners also remains to be specified. The technical FX provider and archive provider are implementation selections, not changes to the approved policy.
+**Reconciled governance status:** Legal Authority and Department Classification Owner appointment policies are owner-approved and documented, including primary/backup coverage, scope, maximum one-year terms, six-month reviews, independent appointment controls and no self-approval. Audit disposal remains disabled until valid Legal and Security Authority appointments and the required independent dual-approval path are operational. Jurisdiction-aware compliance requirements are owner-approved and documented. Additional customer-country assessments and FX/archive provider selections remain open deployment decisions, not unresolved policy approvals.
 
 **Status:** Audit reconciliation of logical ERD coverage. No physical schema, migration or application code is created or authorized.
 
