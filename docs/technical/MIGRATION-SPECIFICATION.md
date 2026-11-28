@@ -411,3 +411,12 @@ The logical migration design must represent a primary and separate backup Legal 
 Audit-disposal requests must link to two distinct approval decisions: one from an eligible appointed Legal Authority and one from an eligible appointed Security Authority. Neither authority may approve its own disposal request, and one person cannot satisfy both roles. If either authority is unavailable, conflicted, expired or ineligible, disposal remains pending and must not execute. Existing retention, legal-hold, preservation, append-only audit and disposal-evidence requirements remain in force.
 
 These are logical migration requirements only. This approval does not authorize SQL, migration files, application code or deployment.
+
+
+## Owner-approved Department Classification Owner appointment policy — migration design requirement
+
+The logical migration design must represent a primary and a separate backup Data Classification Owner for each department, appointed by the Founder. Each assignment must be tenant- and department-scoped and record the assigned membership, role, appointing actor, reason, start date, maximum one-year expiry, status and historical changes. Both appointments require review at least every six months. No silent renewal is permitted; expired appointments cannot authorize classification decisions.
+
+The backup may act only when the primary is unavailable, conflicted or ineligible, and only within the recorded departmental scope. Appointment, renewal, replacement, scope change and revocation require independent approval under the applicable approval policy and audit evidence. Neither owner may approve their own appointment or an approval-required classification downgrade they requested. Preserve the existing Confidential/Restricted downgrade controls and Security Authority dispute escalation.
+
+These are logical migration requirements only. This approval does not authorize SQL, migration files, application code or deployment.
