@@ -625,3 +625,31 @@ The already approved immediate / 24-hour / 48-hour escalation schedule for overd
 **Verification requirements:** test primary/backup/Founder emergency activation fallbacks and conflicts; requester/subject/activator/reviewer separation; four-hour expiry and 24-hour independent review; 24-hour FX freshness, blocked stale/missing rates, independently approved overrides and reproducible currency rounding; seven-/three-year retention with longer-rule precedence and legal holds; daily archive integrity verification and dual-authority disposal; action vocabulary and Restricted broad-scope two-person approval plus each receiving department owner's authorization; primary/backup department owner scope; two-business-day dispute escalation; one-year Security Authority appointment expiry, six-month reviews and no silent renewal; and complete append-only audit evidence. No migrations or application code are authorized.
 
 **Status:** Owner-approved consolidated governance decisions. These decisions complete the seven areas in this approval package; implementation-specific provider selection, technical archive product and other non-policy engineering choices remain subject to technical design review. No migrations or application code are authorized.
+
+## Comprehensive audit reconciliation — approved governance and remaining schema coverage
+
+This audit reconciliation supersedes earlier statements in this document that describe the now-approved financial FX age/fallback/rounding rules, audit retention durations/archive cadence/disposal authority, resource taxonomy/action vocabulary/grant durations, department Classification Owner coverage/dispute deadline, Security Authority appointment term/backup activation, emergency activation fallback, and appointment-review escalation schedule as unresolved. The later owner-approved sections in this document are authoritative for those policy decisions.
+
+### Logical schema coverage required before migration design is frozen
+
+The following logical records and relationships must be represented in the final field-level schema. Names below are proposed design names, not approved physical table names:
+
+- Department Classification Owner appointments: a department-scoped primary and backup assignment, with membership references, role (primary/backup), scope, effective start/end, appointment/revocation actor, reason and audit history. Do not reuse membership_department_assignments, which represents Department Lead department scope rather than classification-owner authority.
+- Security Authority appointments: explicit primary and backup appointment records with scope, start/expiry (maximum one year), appointing actor, current status, review dates/outcomes, activation conditions for backup and historical replacement/revocation. Six-month and event-triggered reviews must be represented.
+- Emergency-access activation: retain requester, subject, activator, activation authority path (primary, backup or Founder fallback), reason, incident context, approved resource/action scope, activation/expiry/revocation times and independent reviewer. Preserve the four-hour maximum and 24-hour review obligation.
+- Financial approval and FX evidence: organization-scoped threshold/default-currency policy and immutable per-request conversion evidence: original amount/currency, normalized amount/currency, rate, timestamp, provider/source, policy snapshot and deterministic currency precision/rounding rule. Manual override requires independent approval and attributable evidence. Missing/stale rates block the approval/commitment flow.
+- Audit retention and holds: versioned retention-policy records by event class, legal/investigation holds with scope and lifecycle, archive verification events, and controlled disposal requests/decisions/execution evidence. Critical event archive verification is at least daily. Disposal requires separate independent authorization by the designated Legal Authority and Security Authority.
+- Export evidence: a dedicated export-job/artifact lifecycle is required for generated files, including requester, organization, scope/classification, purpose, approval linkage where required, private storage metadata/checksum, expiry, access/download events and disposal. audit_events alone is not a sufficient artifact lifecycle model.
+- Approval links: approval requests and decisions must link to sensitive-grant approvals, Restricted broad-scope exceptions, manual FX overrides, Security/Classification Owner appointments where approval-required, and audit disposal. Preserve the required approval count and immutable policy snapshot.
+
+All new tenant-owned records must follow the composite tenant-safe key/FK pattern and membership-scoped actor references. Authorization must enforce the approved action vocabulary: read, create, update, delete, export, share, approve and administer; classification, scope, grant validity and separation of duties.
+
+### Remaining policy or implementation decisions — not silently assumed
+
+- A Legal Authority appointment policy is not yet approved: appointing authority, primary/backup coverage, term/review cadence, scope and replacement/recusal process must be decided before audit disposal can be enabled. Until then, disposal remains disabled; the approved dual-authorization requirement is not waived.
+- The appointing authority and detailed lifecycle for department Classification Owner assignments need a final designation workflow. Their primary/backup roles and scope are approved, but the appointment process must be explicitly mapped.
+- The exact FX provider remains a provider-selection decision. Whichever provider is selected must meet the approved 24-hour freshness rule and provide reproducible source evidence.
+- Jurisdiction-specific retention/privacy/data-residency obligations and any periods longer than the approved 7-year/3-year baseline require legal review before production.
+- Exact export artifact retention/expiry periods and the technical archive provider remain to be selected.
+
+**Status:** Comprehensive documentation audit addendum. It reconciles approved policy with logical schema coverage and records remaining decisions. No executable SQL, migrations or application code are authorized.
