@@ -484,3 +484,13 @@ These are logical migration requirements only. This approval does not authorize 
 - ODPC guidance and directives applicable to the processing activity and deployment must be recorded in the jurisdiction register. Legal sources and their effective versions must be revalidated before release.
 
 **No migrations, SQL, ORM models or application code are authorized by this policy addendum.**
+
+## Owner-approved international compliance coverage model — V1.0
+
+**Approved:** 2026-11-28. This records migration-planning constraints only; it does not authorize creating or running migrations.
+
+Any future migration plan must preserve a configurable, organisation-scoped jurisdiction register, effective-dated/versioned legal obligations, assessment and approval history, and links from processing activities to all applicable jurisdictions. It must preserve historical legal-rule snapshots so future regulatory changes do not rewrite prior approvals or obligations.
+
+Kenya is the first jurisdiction selected for assessment and initial baseline. Uganda, Tanzania, Rwanda, Nigeria, South Africa and Ghana are suggested assessment priorities only; they must not be seeded as legally assessed or activated. Do not encode a fixed supported-country list. A jurisdiction/processing activation gate must require documented assessment and approval before the affected operations begin.
+
+Physical data location, remote access, subprocessors and onward transfers must be separately representable. Exact field-level schema and migration ordering remain pending review. No SQL, migration files, ORM models or application code are authorized by this approval.
