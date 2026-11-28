@@ -244,3 +244,69 @@ Add the missing `issues` domain table because the technical specification explic
 **Constraints:** UNIQUE(organization_id,id); composite tenant-safe FKs to departments/objectives/risks/memberships; CHECK resolved_at is set only for resolved/closed states; indexes on (organization_id,status,severity), (organization_id,owner_user_id,status), (organization_id,due_date). Risk linkage is optional; an issue is not automatically a risk. Use append-only status history/audit events.
 
 **Review entry correction:** replace untyped `reference_id` with `reference_type` + `reference_id` and a strict server-side allow-list, or preferably typed nullable FKs for metric_snapshot, objective, decision, risk, issue and initiative. Never accept arbitrary table names from a client.
+
+
+## Step 3 reconciliation addendum — permission-supporting data model (design only)
+
+**Authority:** This addendum reconciles the schema with the product-owner-approved `PERMISSION-MATRIX.md` V1.0. Where earlier sections describe the Founder as having full control, the approved restricted-Founder policy in the permission matrix takes precedence. This addendum is a logical design proposal; it does not create or authorize executable migrations.
+
+### A. Organization-scoped access grants
+
+Add a logical `access_grants` entity to represent explicit access to sensitive records and resource scopes.
+
+**Proposed columns:** id UUID PK; organization_id UUID NOT NULL; subject_membership_id UUID NOT NULL; resource_type VARCHAR(100) NOT NULL; resource_id UUID NULL; classification VARCHAR(40) NULL; permitted_actions JSONB NOT NULL; granted_by_membership_id UUID NOT NULL; reason TEXT NOT NULL; status active|revoked|expired; starts_at TIMESTAMPTZ NOT NULL; expires_at TIMESTAMPTZ NULL; revoked_at TIMESTAMPTZ NULL; revoked_by_membership_id UUID NULL; created_at TIMESTAMPTZ NOT NULL.
+
+**Constraints and behavior:** UNIQUE(organization_id,id); composite tenant-safe FKs for all membership references; CHECK expires_at IS NULL OR expires_at > starts_at; revoked state requires revoked_at and revoker; indexes on (organization_id,subject_membership_id,status), (organization_id,resource_type,resource_id), and expiry for active grants. A grant is limited to its declared organization, subject, resource/classification, action set and validity window. Grant creation, change and revocation are audited. Access checks fail closed when the grant is absent, expired, revoked or out of scope. Do not accept arbitrary resource table names from clients.
+
+### B. General approval workflow
+
+The existing `decision_approvals` entity is decision-specific and is insufficient for all approval classes in the approved policy. Introduce a reusable logical approval model; retain `decision_approvals` only as a compatibility/read model if needed, with one authoritative approval outcome to avoid divergent records.
+
+**approval_requests proposed columns:** id UUID PK; organization_id UUID NOT NULL; action_type VARCHAR(120) NOT NULL; target_type VARCHAR(100) NOT NULL; target_id UUID NULL; requested_by_membership_id UUID NOT NULL; status pending|approved|rejected|cancelled|expired; payload JSONB NOT NULL (validated server-side and minimized); reason TEXT NOT NULL; requested_at TIMESTAMPTZ NOT NULL; due_at TIMESTAMPTZ NULL; resolved_at TIMESTAMPTZ NULL; idempotency_key VARCHAR(160) NULL.
+
+**approval_decisions proposed columns:** id UUID PK; organization_id UUID NOT NULL; approval_request_id UUID NOT NULL; approver_membership_id UUID NOT NULL; outcome approved|rejected; reason TEXT NOT NULL; decided_at TIMESTAMPTZ NOT NULL.
+
+**approval_delegations proposed columns:** id UUID PK; organization_id UUID NOT NULL; delegator_membership_id UUID NOT NULL; delegate_membership_id UUID NOT NULL; action_type VARCHAR(120) NOT NULL; scope_type VARCHAR(100) NULL; scope_id UUID NULL; limit_amount NUMERIC(20,4) NULL; currency CHAR(3) NULL; starts_at TIMESTAMPTZ NOT NULL; expires_at TIMESTAMPTZ NULL; revoked_at TIMESTAMPTZ NULL; created_at TIMESTAMPTZ NOT NULL.
+
+**Constraints and behavior:** all tenant-owned tables have UNIQUE(organization_id,id) and composite tenant-safe membership/parent FKs. Enforce requester membership != approver membership at the database boundary where practical and always in the transactional service authorization; one eligible decision per request/approver unless the workflow explicitly supports multi-stage approvals. Delegations are explicit, action-specific, scope-limited, time-bounded, revocable and audited. The requester cannot approve their own request, including through delegation or role elevation. If no eligible independent approver exists, the request remains pending. Financial thresholds require an organization-configured amount and currency basis before the workflow can be enabled.
+
+### C. Emergency access and recovery evidence
+
+Add logical `emergency_access_requests` and `emergency_access_reviews` entities.
+
+**emergency_access_requests proposed columns:** id UUID PK; organization_id UUID NOT NULL; requester_membership_id UUID NOT NULL; incident_reference VARCHAR(160) NULL; reason TEXT NOT NULL; verification_method VARCHAR(100) NOT NULL; status requested|granted|denied|expired|revoked|reviewed; requested_at TIMESTAMPTZ NOT NULL; granted_by_membership_id UUID NULL; granted_at TIMESTAMPTZ NULL; expires_at TIMESTAMPTZ NULL; revoked_at TIMESTAMPTZ NULL; scope JSONB NOT NULL; notification_status VARCHAR(40) NULL.
+
+**emergency_access_reviews proposed columns:** id UUID PK; organization_id UUID NOT NULL; emergency_access_request_id UUID NOT NULL; reviewer_membership_id UUID NOT NULL; outcome accepted|follow_up_required|rejected; findings TEXT NOT NULL; reviewed_at TIMESTAMPTZ NOT NULL; follow_up_due_at TIMESTAMPTZ NULL.
+
+**Constraints and behavior:** composite tenant-safe FKs; grant scope is least-privilege and time-limited; requester cannot be the independent reviewer; every request, grant, use, expiry, revocation and review creates audit evidence. The policy's proposed review target is within 24 hours, subject to confirmation before release. Emergency access never grants audit-history update/delete capability and cannot bypass tenant isolation.
+
+### D. Audit-event protection and integrity
+
+The existing `audit_events` table remains the event record, but its protection design must be strengthened:
+
+- Application database roles receive INSERT and narrowly scoped SELECT only; no UPDATE or DELETE privileges on audit history.
+- Add database-level rejection of UPDATE and DELETE for audit rows as defense in depth, owned by a separately controlled database role. Runtime application credentials must not own the table, disable triggers, or have schema-owner/superuser/BYPASSRLS privileges.
+- Restrict direct access to before/after payloads; redact credentials, tokens, secrets and unnecessary sensitive data. Record metadata sufficient for accountability without duplicating entire sensitive records.
+- Record actor membership, organization, action, target, outcome, request/correlation ID and UTC occurrence time. System actors must use explicit scoped service identities, not fabricated human users.
+- Consider a separately controlled tamper-evident export/checkpoint or external append-only archive for stronger protection against database-owner compromise. This is a security architecture decision to validate, not a claim that a trigger alone makes logs absolutely immutable.
+- Audit privileged reads, access-grant lifecycle, approvals, exports, membership changes and emergency-access lifecycle.
+
+### E. Membership and tenant authorization refinements
+
+The shared `memberships` entity remains the authority for organization role and membership status. Add or confirm fields for `suspended_at`, `suspended_by_membership_id`, `removed_at`, `removed_by_membership_id`, and `revocation_reason` (nullable where state does not apply), or an append-only membership lifecycle event entity if immutable lifecycle history is preferred. Do not physically delete membership rows that are referenced by historical records. Session/token revocation and authorization cache invalidation are runtime requirements; a database status change alone is insufficient unless every request re-checks membership or uses revocation-aware sessions.
+
+All user-attributed domain references must use tenant-scoped membership references, not bare global user IDs. Keep the established composite tenant key/FK pattern. Organization context must be derived from authenticated server identity, never trusted from client-supplied organization IDs.
+
+### F. Review-entry reference integrity
+
+Resolve the current polymorphic `review_entries.reference_id` design before migration. Preferred design: typed nullable composite FKs for the supported target entities (metric snapshot, objective, decision, risk, issue and initiative), with a CHECK constraint ensuring the selected reference matches `entry_type` and the supported-reference cardinality. If this produces excessive nullable columns, use `reference_type` plus `reference_id` with a strict server-side allow-list and explicit target-organization verification; document that this alternative is not protected by a conventional FK. Never accept arbitrary table names or unvalidated target IDs from clients.
+
+### G. Issues and domain reconciliation
+
+The `issues` entity from the prior domain correction is part of the authoritative logical model and must appear in the ERD and migration plan. It remains distinct from `risks`; optional risk linkage does not make an issue a risk. Keep append-only issue status history or equivalent audit evidence.
+
+### H. Schema-to-policy design obligations
+
+The database and service design must support every row in `PERMISSION-MATRIX.md`: role and scope checks, sensitive grants, approval requests and independent decisions, delegated approver authority, audit-only append behavior, emergency access/review, export evidence, membership revocation and cross-tenant rejection. See `PERMISSION-SCHEMA-TRACEABILITY.md` for the detailed mapping and unresolved release decisions.
+
+**Status:** Proposed reconciliation for product-owner review. No SQL, ORM migration, database mutation, or application code is included or authorized.
