@@ -1,66 +1,63 @@
 # Sales & Customer Lifecycle (Single Source of Truth)
 
-All Sales, Finance, and Delivery documents must use this lifecycle.
+**Canonical stage names — use these exact strings in CRM, SOPs, and handoffs.**  
+Do not invent synonyms as stage labels (e.g. do not use “Won - Awaiting Finance” as a CRM stage name).
 
-## Opportunity Lifecycle (one-time or first sale)
+## Opportunity lifecycle
 
 ```text
-NEW LEAD
-  ↓
-QUALIFIED
-  ↓
-DISCOVERY
-  ↓
-PROPOSAL
-  ↓
-NEGOTIATION
-  ↓
-AGREEMENT SIGNED
-  ↓
-INVOICE ISSUED
-  ↓
-DEPOSIT PAID
-  ↓
-DELIVERY AUTHORIZED
-  ↓
-DELIVERY IN PROGRESS
-  ↓
-DELIVERED
-  ↓
-FULLY PAID / CLOSED
+New Lead
+  → Qualified
+  → Discovery
+  → Proposal
+  → Negotiation
+  → Agreement Signed
+  → Invoice Issued
+  → Deposit Paid
+  → Delivery Authorized
+  → Delivery In Progress
+  → Delivered / Accepted
+  → Fully Paid
 ```
 
-**Closed Lost** is available at any point before the deal becomes active delivery, with a **mandatory loss reason**.
+**Closed Lost** — available any time before **Delivery Authorized**, with mandatory loss reason.
 
-### Stage ownership (summary)
+### Stage definitions (short)
 
-| Stage band | Primary owner |
-|------------|---------------|
+| Stage | Meaning |
+|-------|--------|
+| **New Lead** | Interest captured; not yet qualified |
+| **Qualified** | ICP fit enough for discovery |
+| **Discovery** | Needs and decision process understood |
+| **Proposal** | Written proposal sent |
+| **Negotiation** | Terms being resolved |
+| **Agreement Signed** | Binding commercial acceptance; **not** payment and **not** delivery clearance |
+| **Invoice Issued** | Invoice created and sent |
+| **Deposit Paid** | Contractual deposit (or full prepay) cleared — or contractual zero-deposit condition verified |
+| **Delivery Authorized** | Ops may start; recorded by **Finance** after standard conditions or after **Founder-approved** exception |
+| **Delivery In Progress** | Fulfilment underway |
+| **Delivered / Accepted** | Completion + customer acceptance (or documented dispute) |
+| **Fully Paid** | Full contractual amount settled |
+
+### Ownership
+
+| Stages | Primary owner of stage updates |
+|--------|--------------------------------|
 | New Lead → Negotiation | Sales |
-| Agreement Signed → Deposit Paid → Delivery Authorized | Sales + Finance |
-| Delivery In Progress → Delivered | Delivery / Ops |
-| Fully Paid / Closed | Finance + Sales |
+| Agreement Signed | Sales (then Finance notified) |
+| Invoice Issued → Deposit Paid → Delivery Authorized | **Finance** |
+| Delivery In Progress → Delivered / Accepted | Delivery |
+| Fully Paid | Finance |
 
-## Recurring / Subscription Customer Lifecycle
-
-After the first sale is active:
+## Recurring customer lifecycle
 
 ```text
-ACTIVE
-  ↓
-RENEWAL DUE
-  ↓
-RENEWED  or  CHURNED
+Active → Renewal Due → Renewed | Churned
 ```
-
-- **Active**: Customer is live and within term
-- **Renewal Due**: Approach end of term; success + sales motion
-- **Renewed**: New term agreed and commercial process repeated as needed
-- **Churned**: Not renewed; capture reason
 
 ## Rules
 
-1. Do not invent parallel pipelines that conflict with this lifecycle.
-2. “Won” in casual language means the commercial path has reached a clear paid/authorized state — prefer the explicit stage names in systems.
-3. Delivery work starts only at **Delivery Authorized**.
-4. Marketing attribution must be able to connect back to outcomes through these stages.
+1. One lifecycle — no parallel conflicting pipelines.
+2. Delivery starts only at **Delivery Authorized**.
+3. Founder **approves** deposit exceptions; Finance **records** Delivery Authorized and notifies Ops.
+4. All repos and CRM field lists must match these names.
