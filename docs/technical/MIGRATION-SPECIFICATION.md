@@ -227,3 +227,20 @@ Audit grant creation, changes, activation, protected access decisions, expiry an
 Before migration approval, finalize resource-class taxonomy, controlled action vocabulary, maximum grant duration and any exceptional broad-scope approval process.
 
 **Status:** Owner-approved logical migration requirement only. No executable SQL, migration or application code is authorized.
+
+## Owner-approved data classification migration requirements
+
+Implement a controlled classification value on protected resources with exactly these owner-approved levels: `public`, `internal`, `confidential` and `restricted`. Missing or invalid classifications must fail closed; migration/backfill planning must explicitly classify existing records rather than silently treating unknown data as Public.
+
+Authorization requirements:
+- Public: only explicitly approved for public disclosure; never bypass tenant isolation or publish records automatically.
+- Internal: require active organization membership, tenant scope and applicable role/action permission.
+- Confidential: require ordinary role/action permission and a matching active `access_grants` record for the subject, resource and requested action.
+- Restricted: require ordinary authorization and a narrowly scoped active grant, stronger monitoring and configured independent approval for designated access/grant actions.
+- Founder, administrator and Department Lead status alone do not override classification or substitute for a grant.
+- Enforce classification server-side on reads, writes, exports and actions. Exports inherit source classification and applicable export approvals/audit controls.
+- Classification changes require authorization, reason and audit evidence. Sensitive downgrades follow approval rules and preserve prior values in history.
+
+**Migration verification:** validate allowed classification values; explicit backfill of existing records; fail-closed behavior; all four levels across every access path; grant lifecycle and tenant isolation; role-only denial for Confidential/Restricted; downgrade controls; export inheritance; and Restricted-data monitoring/approval evidence.
+
+Before migration approval, finalize resource taxonomy, Restricted-data approval triggers, classification ownership and retention mapping. This is a logical migration requirement only; no executable SQL, migration or application code is authorized.
