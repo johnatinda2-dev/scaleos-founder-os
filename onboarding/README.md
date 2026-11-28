@@ -4,10 +4,6 @@ How to take the systems + this orchestration layer and install them inside a rea
 
 ## Documents
 
-- [installation-playbook.md](./installation-playbook.md) — Standard delivery process: Diagnostic → Process Mapping → Configuration → Installation → Team Training → Go-Live → 30-Day Review
-
-## Planned / future
-
-- phase-1-sales-first.md
-- common-failure-modes.md
-- full OS multi-system rollout guide
+- [installation-playbook.md](./installation-playbook.md) — Diagnostic → 30-Day Review with gates and sign-off
+- [pricing-architecture.md](./pricing-architecture.md) — Standalone, bundle, annual math, implementation fees
+- [full-os-rollout-roadmap.md](./full-os-rollout-roadmap.md) — Phased multi-system expansion
