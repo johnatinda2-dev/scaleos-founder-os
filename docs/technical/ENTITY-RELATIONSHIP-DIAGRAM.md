@@ -184,3 +184,13 @@ The original amount and currency remain authoritative transaction evidence; conv
 The exact exchange-rate provider, rate-age limit, fallback behavior, and rounding convention remain unresolved design details and must be settled before implementation.
 
 **Status:** Owner-approved logical policy and data requirement. No migrations or application code are authorized.
+
+## Owner-approved approval delegation policy
+
+Represent approval delegation as an explicit relationship between the delegating membership and delegate membership, scoped to the organization, permitted action types, and applicable resource or organizational scope. Store a validity start and expiry, creation reason, and revocation actor, time and reason. Enforce tenant-safe relationships and prevent duplicate/conflicting active delegations where appropriate.
+
+A delegation cannot grant more authority than the delegator possesses. It is effective only during its validity window; revocation takes effect immediately for future decisions. Expired or revoked delegations cannot authorize new approvals. Preserve the delegation identity/context on each approval decision for audit attribution.
+
+The authorization model must prohibit requester self-approval and must ensure two high-risk approval slots are filled by two distinct people, not one person acting directly and/or as a delegate. Delegation chaining or re-delegation is not permitted by the initial policy unless separately approved.
+
+**Status:** Owner-approved logical policy and relationship requirement. No migrations or application code are authorized.
