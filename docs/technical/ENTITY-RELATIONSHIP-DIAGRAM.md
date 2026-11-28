@@ -194,3 +194,15 @@ A delegation cannot grant more authority than the delegator possesses. It is eff
 The authorization model must prohibit requester self-approval and must ensure two high-risk approval slots are filled by two distinct people, not one person acting directly and/or as a delegate. Delegation chaining or re-delegation is not permitted by the initial policy unless separately approved.
 
 **Status:** Owner-approved logical policy and relationship requirement. No migrations or application code are authorized.
+
+## Owner-approved emergency access review deadline
+
+The emergency access data model must retain the activation reason, requested/approved scope, activating membership, activation time, and expiry time. Emergency access is temporary and must automatically expire; it cannot create standing permissions.
+
+Each emergency access event requires an independent review within 24 hours after activation. The reviewer must be a different membership from the activator and must hold the required review authority. Persist reviewer identity, review timestamp, outcome, findings and follow-up actions. If the deadline is missed, create an escalation/alert to the designated security authority while retaining the outstanding review obligation.
+
+Activation, use, expiry, revocation, review and escalation must be linked to protected audit evidence. Review must evaluate justification, scope compliance, duration compliance and required remediation.
+
+**Unresolved:** exact maximum emergency-access duration and the organization-specific escalation recipient/routing configuration must be specified before implementation.
+
+**Status:** Owner-approved logical policy and relationship requirement. No migrations or application code are authorized.
