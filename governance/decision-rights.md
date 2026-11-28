@@ -12,7 +12,7 @@ Required as soon as more than one person operates the business.
 | Hiring | Department owner | Founder | Only against approved headcount / budget |
 | Firing / serious performance action | Department owner | Founder | Always escalate |
 | Delivery exception / scope change | Delivery | Founder if high risk or margin impact | Written change + commercial impact |
-| Override “Deposit Paid” before delivery | Founder only | — | Must be recorded |
+| Authorize delivery without the standard deposit | Founder only | Finance must be informed | Record the reason, agreed payment terms, amount outstanding, and approval before Ops starts |
 | Access to customer data | System owner / IT | — | Least privilege; offboarding removes access |
 | Process change to a core ScaleOS workflow | System owner | Founder (material changes) | Document in decision log |
 | Pricing change to offers | Founder / Sales lead | Finance | Decision log entry |
