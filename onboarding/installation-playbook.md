@@ -9,146 +9,185 @@ It turns documentation into a repeatable product delivery mechanism.
 Diagnostic → Process Mapping → Configuration → Installation → Team Training → Go-Live → 30-Day Review
 ```
 
+**Diagnostic is mandatory at every tier.**  
+Basic clients may complete a **self-guided diagnostic** using a checklist. Growth and Premium use a live/facilitated diagnostic.
+
+---
+
+## Baseline Measurement (before or during Diagnostic)
+
+Record current state so improvement can be proven:
+
+- Leads per month
+- First response time
+- Conversion rates (lead → qualified → proposal → win)
+- Deals lost (count + common reasons if known)
+- Follow-up consistency (subjective or measured)
+- Revenue (last 30/90 days)
+- Cash collection pattern / receivables if known
+
+Store the baseline with the diagnostic summary.
+
+---
+
+## Phase Gate Table
+
+| Phase | Entry criteria | Exit criteria | Client sign-off |
+|-------|----------------|---------------|-----------------|
+| **1. Diagnostic** | Commercial agreement to install | Problem, scope, baseline, success measures documented | Yes |
+| **2. Process Mapping** | Diagnostic signed off | Target workflows approved | Yes |
+| **3. Configuration** | Maps approved | Tools and templates configured and tested | Yes |
+| **4. Installation** | Configuration accepted | Critical processes operational | Yes |
+| **5. Team Training** | Processes live in environment | Users pass practical execution check | Yes |
+| **6. Go-Live** | Training complete | Acceptance checklist completed | Yes |
+| **7. 30-Day Review** | Live for ~30 days | Performance measured; improvement plan approved | Yes |
+
+No phase is “done” without the exit criteria and sign-off.
+
 ---
 
 ## 1. Diagnostic
 
-**Purpose**: Understand the current reality before changing anything.
+**Purpose**: Understand current reality before changing anything.
 
 **Activities**
-- Interview founder / key operators
-- Review current sales, marketing, delivery, and cash processes (even if informal)
-- Identify what already works and what is broken
-- Confirm which systems will be installed first (usually Sales, then Marketing + Finance handoffs)
-- Agree success criteria for the engagement
+- Interview founder / key operators (or self-guided questionnaire on Basic)
+- Review current sales, marketing, delivery, and cash processes
+- Capture baseline metrics
+- Identify what works and what is broken
+- Confirm which systems install first (usually Sales, then Marketing + Finance handoffs)
+- Agree success criteria
 
 **Outputs**
-- Short diagnostic summary
-- Priority order of systems to install
+- Diagnostic summary + baseline
+- Priority order of systems
 - Agreed scope and timeline
-
-**Owner**: ScaleOS implementer + Founder
+- Client sign-off
 
 ---
 
 ## 2. Process Mapping
 
-**Purpose**: Make the current and target processes visible.
+**Purpose**: Make current and target processes visible.
 
 **Activities**
 - Map current lead → cash → delivery flow
-- Identify gaps against ScaleOS standard processes
-- Define target pipeline stages (including Agreement → Payment → Delivery Authorized)
-- Agree qualified lead definition between Marketing and Sales
-- List tools currently in use and what will be kept, replaced, or added
+- Gap analysis against ScaleOS standards
+- Define target lifecycle stages (including Agreement → Invoice → Deposit → Delivery Authorized)
+- Agree qualified lead definition (Marketing + Sales)
+- Tool decisions (keep / replace / add)
 
 **Outputs**
-- Simple current-state map
-- Target-state process map
-- Tool decisions
+- Current-state and target-state maps
+- Tool plan
+- Client sign-off on target workflows
 
 ---
 
 ## 3. Configuration
 
-**Purpose**: Prepare the systems and assets before training people.
+**Purpose**: Prepare systems and assets before training people.
 
 **Activities**
-- Configure CRM / pipeline stages and required fields
-- Load sequences, templates, and playbooks
-- Set up basic scorecard / tracking
+- Configure CRM / lifecycle stages and required fields
+- Load sequences, templates, playbooks
+- Set up scorecard / tracking
 - Configure handoff notifications where possible
-- Prepare training materials and access
+- Prepare access and training materials
 
 **Outputs**
-- Configured environment ready for use
-- Templates and sequences loaded
-- Access granted to relevant people
+- Configured, tested environment
+- Client sign-off that configuration matches agreed maps
 
 ---
 
 ## 4. Installation
 
-**Purpose**: Put the processes into live operation.
+**Purpose**: Put processes into live operation.
 
 **Activities**
-- Install the chosen system(s) phase by phase (see individual system installation guides)
-- Migrate or clean existing opportunities / data as needed
+- Install chosen system(s) phase by phase
+- Migrate or clean existing data as needed
 - Activate Marketing → Sales and Sales → Finance / Delivery handoffs
-- Switch on the weekly control cadence
+- Schedule weekly control cadence
 
 **Outputs**
-- Live pipeline and processes
-- Handoffs operating
-- Cadence scheduled
+- Live processes and handoffs
+- Cadence on the calendar
+- Client sign-off that critical paths work
 
 ---
 
 ## 5. Team Training
 
-**Purpose**: Ensure the people who will run the system can actually run it.
+**Purpose**: Ensure operators can run the system.
 
 **Activities**
-- Train on pipeline hygiene and next-action discipline
-- Train on discovery, sequences, and handoffs relevant to their role
-- Practice the weekly review once
-- Clarify ownership (who owns what)
+- Pipeline hygiene and next-action discipline
+- Role-relevant sequences, discovery, handoffs
+- Practice one weekly review
+- Confirm named owners in the ownership matrix
+
+**Exit check**  
+Users demonstrate the core workflows (practical test), not just attend a call.
 
 **Outputs**
-- Team can execute the core workflows without constant implementer presence
-- Ownership matrix updated with real names
+- Training complete + practical pass
+- Ownership matrix updated
+- Client sign-off
 
 ---
 
 ## 6. Go-Live
 
-**Purpose**: Officially switch from “setup” to “operating”.
+**Purpose**: Officially switch from setup to operating.
 
-**Activities**
-- Confirm all critical paths are live (lead capture → contact → agreement → invoice → delivery authorization)
-- Confirm scorecard is being updated
-- Confirm weekly review is on the calendar and will happen
-- Document any temporary workarounds
+**Acceptance checklist (minimum)**
+- [ ] Lead → contact path works with correct SLA by temperature
+- [ ] Agreement → Invoice → Deposit → Delivery Authorized path works
+- [ ] Scorecard is updating
+- [ ] Weekly review is scheduled and owned
+- [ ] Known workarounds documented
 
 **Outputs**
 - Go-live declaration
-- Known issues list (if any)
-- Support expectations for the next 30 days
+- Support expectations for next 30 days
+- Client sign-off
 
 ---
 
 ## 7. 30-Day Review
 
-**Purpose**: Measure whether the system is actually working and tighten it.
+**Purpose**: Prove impact and tighten the system.
 
 **Activities**
-- Review scorecard (pipeline, response times, cash, delivery)
+- Compare scorecard to baseline
 - Inspect compliance (next actions, follow-ups, loss reasons)
-- Capture what is still founder-dependent
-- Agree improvements and next system(s) to install or deepen
-- Decide on ongoing support level if applicable
+- List remaining founder bottlenecks
+- Agree improvements and next system(s)
+- Confirm ongoing support level if any
 
 **Outputs**
-- 30-day review notes
-- Action list with owners
-- Recommendation for next phase
+- Review notes + improvement plan
+- Client sign-off
 
 ---
 
 ## Implementation Notes by Tier
 
-| Client Tier | Typical depth |
-|-------------|---------------|
-| **Basic** | Mostly self-serve using docs; light diagnostic optional |
-| **Growth** | Guided through Diagnostic → Go-Live; implementer-led sessions |
-| **Premium** | Full playbook executed with high-touch support through 30-Day Review and optimisation |
+| Client Tier | Diagnostic | Depth |
+|-------------|------------|-------|
+| **Basic** | **Mandatory self-guided** diagnostic checklist | Mostly self-serve docs; async support |
+| **Growth** | Facilitated diagnostic | Guided Diagnostic → Go-Live |
+| **Premium** | Facilitated diagnostic | Full playbook through 30-Day Review + optimisation |
 
 ---
 
 ## Rules
 
-1. Do not skip Diagnostic. Installing the wrong process is expensive.
-2. Install fewer systems well rather than many systems poorly.
-3. Sales is usually the first system to make live.
-4. Handoffs are part of installation, not an afterthought.
-5. The weekly cadence is the glue — if it is not running, the installation is incomplete.
+1. **Do not skip Diagnostic** (self-guided still counts as Diagnostic).
+2. Install fewer systems well rather than many poorly.
+3. Sales is usually first to go live.
+4. Handoffs are part of installation.
+5. Weekly cadence not running = installation incomplete.
+6. Every major phase requires client sign-off before advancing.
