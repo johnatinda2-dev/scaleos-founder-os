@@ -31,7 +31,7 @@ Daily · Weekly · Monthly · Quarterly reviews
 |--------|-------------|------------|
 | **Marketing** | Generate qualified demand | [scaleos-marketing-system](https://github.com/johnatinda2-dev/scaleos-marketing-system) |
 | **Sales** | Turn opportunities into revenue | [scaleos-sales-system](https://github.com/johnatinda2-dev/scaleos-sales-system) |
-| **Delivery** (Operations & Delivery) | Fulfil what was sold | [scaleos-supply-chain-system](https://github.com/johnatinda2-dev/scaleos-supply-chain-system) *(evolving into Ops & Delivery)* |
+| **Delivery** (Operations & Delivery) | Fulfil what was sold | [scaleos-supply-chain-system](https://github.com/johnatinda2-dev/scaleos-supply-chain-system) |
 | **Customer Success** | Retain, expand, and gather feedback | [scaleos-customer-success-system](https://github.com/johnatinda2-dev/scaleos-customer-success-system) |
 
 ### Support Systems
@@ -39,117 +39,42 @@ Daily · Weekly · Monthly · Quarterly reviews
 | System | Primary Job | Repository |
 |--------|-------------|------------|
 | **Finance** | Cash, invoicing, receivables, reporting | [scaleos-finance-system](https://github.com/johnatinda2-dev/scaleos-finance-system) |
-| **Operations** | Internal ops beyond pure client delivery | Part of Delivery / supply-chain evolution |
+| **Operations** | Internal ops beyond pure client delivery | Part of Delivery evolution |
 | **People (HR)** | Hiring, onboarding, performance | [scaleos-people-system](https://github.com/johnatinda2-dev/scaleos-people-system) |
 | **IT** | Tools, access, security, reliability | [scaleos-it-system](https://github.com/johnatinda2-dev/scaleos-it-system) |
 | **Legal** | Contracts, compliance | [scaleos-legal-system](https://github.com/johnatinda2-dev/scaleos-legal-system) |
 
-### Intelligence & Control
+---
 
-- **Intelligence**: Shared KPIs, dashboards, forecasts (owned in this repo + Finance)
-- **Control**: Daily hygiene, weekly reviews, monthly reviews, quarterly planning (defined in `cadence/`)
+## Critical Handoffs
+
+1. Marketing → Sales (temperature SLA)
+2. Sales → Finance (Agreement → Invoice → Deposit → Delivery Authorized)
+3. Finance/Sales → Delivery (Delivery Authorized only)
+4. Delivery → Customer Success
+5. Sales → Marketing (attribution feedback)
+6. Finance → All · IT → All
+
+Contracts: `handoffs/`
 
 ---
 
-## How the Systems Connect
+## Commercial standard
 
-```text
-Marketing ──► Sales ──► Delivery ──► Customer Success
-                │            │
-                ▼            ▼
-             Finance ◄───────┘
-                │
-                ▼
-         Intelligence & Control
-                │
-                ▼
-               IT (supports all)
-```
-
-### Critical Handoffs
-
-1. **Marketing → Sales**: Qualified leads with temperature-based SLA (Hot: 5–15 min)
-2. **Sales → Finance**: Agreement Signed → Invoice → Deposit Paid → Delivery Authorized
-3. **Sales → Delivery**: Delivery Authorized → onboarding and fulfilment
-4. **Delivery → Customer Success**: Completed delivery → retention and feedback
-5. **Finance → All**: Cash position, runway, and unit economics that constrain decisions
-6. **IT → All**: Access, security, and tool reliability
-
-Detailed contracts live in `handoffs/`.
+**Basic · Growth · Premium** only. Basic from **$97/mo**. Annual = 10× monthly.  
+Canonical: `onboarding/pricing-architecture.md`
 
 ---
 
-## Standard Repository Structure
+## Operational layer
 
-Every ScaleOS system repository should follow this structure:
-
-```text
-system-name/
-├── README.md
-├── architecture/
-├── workflows/
-├── sops/
-├── templates/
-├── dashboards/
-├── metrics/
-├── integrations/
-├── handoffs/
-├── installation/
-├── troubleshooting/
-└── changelog.md
-```
-
-Existing repos may map current folders into this standard over time. New work should follow it.
-
----
-
-## Standard Process Document Template
-
-Every process / SOP document should include:
-
-- **Purpose** · **Scope** · **Trigger** · **Inputs** · **Step-by-step workflow** · **Decision rules** · **Responsible owner** · **Tools** · **Outputs** · **KPIs** · **Failure handling** · **Handoffs** · **Improvement process**
-
-See `standards/process-document-template.md`.
-
----
-
-## Pricing Standard (Single Systems)
-
-| Tier | Role |
-|------|------|
-| **Basic** | Ready-made system, templates, async support — starts at **$97/mo** |
-| **Growth** | Guided installation, customisation, monthly review |
-| **Premium** | Full implementation, advanced automation, ongoing optimisation |
-
-Implementation fees are charged separately on Growth and Premium. Full Business OS pricing is defined separately.
-
----
-
-## Core Principles
-
-1. **Systems over heroics** — Critical processes must run without the founder.
-2. **Single source of truth** — Each piece of data lives in one primary system.
-3. **Clear ownership** — Every process has a named owner.
-4. **WhatsApp-native where it matters** — Especially Sales and customer communication.
-5. **Africa-first** — Designed for real infrastructure, payments, and market conditions.
-6. **Installable** — Documentation must be usable to install the system into a real company.
-
----
-
-## This Repository Structure
-
-```text
-scaleos-founder-os/
-├── README.md                 # Canonical architecture
-├── architecture/             # System maps, data flows
-├── standards/                # Process template + repo standards
-├── cadence/                  # Daily / Weekly / Monthly / Quarterly
-├── governance/               # Ownership matrix, decision log
-├── handoffs/                 # Interface contracts
-├── metrics/                  # Company scorecard
-├── onboarding/               # Installation playbook
-└── assets/
-```
+| Asset | Location |
+|-------|----------|
+| CRM field spec + validation | `operations/crm-field-spec.md` |
+| Registers & templates checklist | `operations/registers-and-templates.md` |
+| E2E simulation script | `operations/e2e-simulation.md` |
+| Installation playbook | `onboarding/installation-playbook.md` |
+| Company scorecard | `metrics/company-scorecard.md` |
 
 ---
 
@@ -157,34 +82,31 @@ scaleos-founder-os/
 
 | Repo | Role |
 |------|------|
-| [scaleos-founder-os](https://github.com/johnatinda2-dev/scaleos-founder-os) | Master OS |
-| [scaleos-marketing-system](https://github.com/johnatinda2-dev/scaleos-marketing-system) | Core |
-| [scaleos-sales-system](https://github.com/johnatinda2-dev/scaleos-sales-system) | Core |
-| [scaleos-supply-chain-system](https://github.com/johnatinda2-dev/scaleos-supply-chain-system) | Core (Delivery) |
-| [scaleos-customer-success-system](https://github.com/johnatinda2-dev/scaleos-customer-success-system) | Core |
-| [scaleos-finance-system](https://github.com/johnatinda2-dev/scaleos-finance-system) | Support |
-| [scaleos-people-system](https://github.com/johnatinda2-dev/scaleos-people-system) | Support |
-| [scaleos-it-system](https://github.com/johnatinda2-dev/scaleos-it-system) | Support |
-| [scaleos-legal-system](https://github.com/johnatinda2-dev/scaleos-legal-system) | Support |
+| scaleos-founder-os | Master OS |
+| scaleos-marketing-system | Core |
+| scaleos-sales-system | Core |
+| scaleos-supply-chain-system | Core (Delivery) |
+| scaleos-customer-success-system | Core |
+| scaleos-finance-system | Support |
+| scaleos-people-system | Support |
+| scaleos-it-system | Support |
+| scaleos-legal-system | Support |
 
 ---
 
 ## Status
 
-- [x] Master repository created
-- [x] Canonical architecture defined
-- [x] All core and support system repositories created
-- [x] System map aligned with canonical architecture
-- [x] Standard repo structure defined
-- [x] Process document template published
-- [x] Control cadence documented
-- [x] Ownership matrix + decision rights
+- [x] Canonical architecture + all system repos
+- [x] Company-wide commercial architecture (Basic/Growth/Premium)
+- [x] Handoff contracts for full value chain + attribution loop
+- [x] Control cadence, ownership, decision rights
 - [x] Company scorecard
 - [x] Installation playbook + rollout roadmap
-- [x] Foundational operating manuals published for Finance, Delivery, Customer Success, People, IT and Legal
-- [x] Sales opportunity and commercial lifecycle mirrored in the Sales repository
-- [ ] Detailed system-specific SOPs, templates, dashboards, integrations and client pilots validated
-- [ ] Cross-system end-to-end acceptance tests completed
+- [x] CRM field spec, registers checklist, E2E simulation script
+- [x] README status honesty pass on major system repos
+- [ ] System-specific SOPs/templates depth (Finance, Delivery, CS, People, IT, Legal)
+- [ ] Live E2E simulation executed with real CRM evidence
+- [ ] Client pilot validation
 
 ---
 
