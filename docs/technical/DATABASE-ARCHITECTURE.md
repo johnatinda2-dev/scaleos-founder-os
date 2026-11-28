@@ -1,0 +1,204 @@
+# Founder OS — Database Architecture
+
+> Version 1.0-draft | Branch: `architecture/technical-spec-v1` | Status: Proposed schema for review
+
+## 1. Database purpose and boundaries
+
+This database supports the independent Founder OS SaaS application. It owns the records and workflows listed below. It does not share tables or runtime database connections with other ScaleOS products.
+
+
+# Database architecture — shared platform rules
+
+## Database engine and tenancy
+Use PostgreSQL. Each product has its own database and migration history. All tenant-owned tables include `organization_id UUID NOT NULL` referencing the product-local `organizations(id)`. Do not share a database across products. The only cross-product references are opaque external IDs plus source-system identifiers; never create cross-database foreign keys.
+
+## Shared foundation tables (required in every product database)
+- `organizations`: id UUID PK; legal_name/name; slug; status active|suspended|closed; default_currency CHAR(3) NULL; timezone VARCHAR(64) NOT NULL; country_code CHAR(2) NULL; created_at, updated_at TIMESTAMPTZ.
+- `users`: id UUID PK; email CITEXT UNIQUE NOT NULL; password_hash/auth_provider_subject managed by auth library; email_verified_at; status invited|active|suspended|closed; created_at, updated_at.
+- `memberships`: id UUID PK; organization_id FK; user_id FK; role_key VARCHAR(80); status invited|active|suspended; joined_at; created_at; UNIQUE(organization_id,user_id).
+- `invitations`: id UUID PK; organization_id FK; email CITEXT; role_key; token_hash; expires_at; accepted_at NULL; invited_by FK users; created_at.
+- `audit_events`: id UUID PK; organization_id FK; actor_user_id UUID NULL FK; action VARCHAR(120); entity_type VARCHAR(100); entity_id UUID NULL; before_data JSONB NULL; after_data JSONB NULL; request_id VARCHAR(100) NULL; occurred_at TIMESTAMPTZ NOT NULL. Append-only; redact secrets and unnecessary PII.
+- `idempotency_keys`: id UUID PK; organization_id FK; key VARCHAR(160); request_hash CHAR(64); response_status SMALLINT; response_body JSONB; expires_at; created_at; UNIQUE(organization_id,key).
+- `webhook_endpoints`: id UUID PK; organization_id FK; url TEXT; secret_reference TEXT (secret stored in secret manager, not plaintext); subscribed_events JSONB; active BOOLEAN; created_at, updated_at.
+- `webhook_deliveries`: id UUID PK; organization_id FK; endpoint_id FK; event_id UUID; attempt_count INTEGER; status pending|delivered|failed; next_attempt_at; delivered_at NULL; last_error TEXT NULL; created_at.
+
+## Required database conventions
+- UUID primary keys; foreign keys with explicit ON DELETE behavior; use RESTRICT for financial/legal/audit history and CASCADE only for disposable dependent rows where policy permits.
+- Store timestamps as TIMESTAMPTZ in UTC. Store organization timezone as IANA zone. Use DATE for calendar dates and local business dates.
+- Use NUMERIC/DECIMAL for money and quantities; never FLOAT/REAL for currency. Store ISO-4217 currency codes.
+- Use CITEXT or normalized lowercase indexes for email. Phone numbers use E.164 format when available.
+- Add `created_at` and `updated_at` to mutable business tables; immutable event/ledger tables use `occurred_at`/recorded timestamps and no in-place updates.
+- All uniqueness constraints involving tenant data include organization or a tenant-owned parent key. Add indexes for common tenant-scoped filters and foreign keys.
+- Use CHECK constraints for local invariants, FK/UNIQUE constraints for relational invariants, and transactions/row locks for aggregate invariants (e.g. payment allocation totals, balanced journals, overlapping capacity).
+- Use database Row Level Security as defense in depth where supported, but do not rely on RLS alone. Set tenant context safely per transaction; never trust organization_id supplied by an untrusted client.
+- Avoid storing raw secrets, payment card data, authentication tokens or full external message bodies unless a documented lawful purpose and approved secure design exist.
+- Use private object storage for files. Store storage keys, checksums, MIME type, byte size, uploader and retention metadata in DB; never public file URLs.
+- Define retention, legal hold, export and erasure policies before production. Audit records may require restricted retention rather than hard deletion.
+
+## ERD notation
+Each table below lists its proposed columns and types. `PK` is primary key; `FK` is foreign key; `NULL` means optional. All listed domain tables also include `organization_id UUID NOT NULL FK organizations(id)` unless explicitly noted. Mutable tables carry `created_at` and `updated_at`; event/snapshot tables carry their own immutable timestamp.
+
+## Schema status
+This is a detailed logical/physical design baseline, not an applied migration. Field-level design must be reviewed against product requirements, privacy rules and the chosen ORM before generating migrations. Do not begin application code until each product owner approves its schema and state transitions.
+
+
+## 2. Product-specific domain tables
+
+### 1. `departments`
+
+**Proposed columns:** id UUID PK; organization_id UUID FK; name VARCHAR(120) NOT NULL; code VARCHAR(40) NOT NULL; parent_department_id UUID NULL FK departments; status active|archived; created_by UUID FK users; created_at, updated_at TIMESTAMPTZ
+
+**Constraints and indexes:** UNIQUE(organization_id,code); INDEX(organization_id,status)
+
+**Purpose and relationships:** Department groups objectives, risks and metrics.
+
+### 2. `metric_definitions`
+
+**Proposed columns:** id UUID PK; organization_id UUID FK; department_id UUID NULL FK; name VARCHAR(160) NOT NULL; key VARCHAR(80) NOT NULL; description TEXT NULL; unit VARCHAR(40) NOT NULL; aggregation latest|sum|average|min|max|count; target_direction increase|decrease|range|informational; owner_user_id UUID FK; active BOOLEAN; created_at, updated_at
+
+**Constraints and indexes:** UNIQUE(organization_id,key); INDEX(organization_id,department_id,active)
+
+**Purpose and relationships:** Metric metadata; snapshots hold observations.
+
+### 3. `metric_snapshots`
+
+**Proposed columns:** id UUID PK; organization_id UUID FK; metric_definition_id UUID FK; period_start DATE NOT NULL; period_end DATE NOT NULL; numeric_value NUMERIC(20,6) NULL; text_value TEXT NULL; source_type manual|import|integration; source_reference VARCHAR(500) NULL; recorded_by UUID FK; recorded_at TIMESTAMPTZ; note TEXT NULL
+
+**Constraints and indexes:** CHECK(period_end>=period_start); CHECK(exactly one of numeric_value/text_value); INDEX(org,metric_definition_id,period_end DESC); UNIQUE(metric_definition_id,period_start,period_end,source_type)
+
+**Purpose and relationships:** Immutable dated measurement; correction creates a new superseding record.
+
+### 4. `objectives`
+
+**Proposed columns:** id UUID PK; organization_id UUID FK; department_id UUID NULL FK; title VARCHAR(200) NOT NULL; description TEXT NULL; period_start DATE NOT NULL; period_end DATE NOT NULL; status draft|active|at_risk|completed|cancelled; owner_user_id UUID FK; created_by UUID FK; created_at, updated_at
+
+**Constraints and indexes:** CHECK(period_end>=period_start); INDEX(org,status,period_end); INDEX(org,owner_user_id)
+
+**Purpose and relationships:** Objective parent for measurable key results.
+
+### 5. `key_results`
+
+**Proposed columns:** id UUID PK; organization_id UUID FK; objective_id UUID FK; title VARCHAR(200) NOT NULL; measurement_unit VARCHAR(40) NOT NULL; baseline NUMERIC(20,6) NOT NULL; target NUMERIC(20,6) NOT NULL; current_value NUMERIC(20,6) NULL; owner_user_id UUID FK; due_date DATE NOT NULL; status draft|active|at_risk|completed; created_at, updated_at
+
+**Constraints and indexes:** INDEX(org,objective_id); INDEX(org,owner_user_id,status)
+
+**Purpose and relationships:** Measured result attached to one objective.
+
+### 6. `initiatives`
+
+**Proposed columns:** id UUID PK; organization_id UUID FK; objective_id UUID NULL FK; title VARCHAR(200) NOT NULL; description TEXT NULL; owner_user_id UUID FK; start_date DATE NULL; due_date DATE NULL; status proposed|planned|active|blocked|completed|cancelled; budget_amount NUMERIC(18,2) NULL; currency CHAR(3) NULL; created_at, updated_at
+
+**Constraints and indexes:** INDEX(org,status,due_date); INDEX(org,objective_id)
+
+**Purpose and relationships:** Execution work supporting strategy.
+
+### 7. `decisions`
+
+**Proposed columns:** id UUID PK; organization_id UUID FK; title VARCHAR(200) NOT NULL; context TEXT NOT NULL; decision_text TEXT NULL; requested_by UUID FK; decision_owner_id UUID FK; status proposed|pending_approval|approved|rejected|implemented|superseded; decided_at TIMESTAMPTZ NULL; effective_at TIMESTAMPTZ NULL; created_at, updated_at
+
+**Constraints and indexes:** INDEX(org,status,created_at DESC); INDEX(org,decision_owner_id)
+
+**Purpose and relationships:** Decision record; approvals are separate rows.
+
+### 8. `decision_approvals`
+
+**Proposed columns:** id UUID PK; organization_id UUID FK; decision_id UUID FK; approver_user_id UUID FK; outcome approved|rejected; comment TEXT NULL; decided_at TIMESTAMPTZ NOT NULL
+
+**Constraints and indexes:** UNIQUE(decision_id,approver_user_id); INDEX(org,decision_id)
+
+**Purpose and relationships:** Enables separation-of-duties approval rules.
+
+### 9. `risks`
+
+**Proposed columns:** id UUID PK; organization_id UUID FK; title VARCHAR(200) NOT NULL; description TEXT; category VARCHAR(80); likelihood SMALLINT CHECK 1..5; impact SMALLINT CHECK 1..5; owner_user_id UUID FK; mitigation TEXT; status open|mitigating|accepted|closed; review_date DATE NULL; created_at, updated_at
+
+**Constraints and indexes:** INDEX(org,status,review_date); INDEX(org,owner_user_id)
+
+**Purpose and relationships:** Risk register with scored likelihood and impact.
+
+### 10. `review_cycles`
+
+**Proposed columns:** id UUID PK; organization_id UUID FK; cycle_type daily|weekly|monthly|quarterly; title VARCHAR(160); starts_on DATE; ends_on DATE; status planned|open|closed; facilitator_user_id UUID FK; closed_at TIMESTAMPTZ NULL; created_at
+
+**Constraints and indexes:** CHECK(ends_on>=starts_on); INDEX(org,cycle_type,starts_on DESC)
+
+**Purpose and relationships:** Review period; entries preserve decisions and discussion.
+
+### 11. `review_entries`
+
+**Proposed columns:** id UUID PK; organization_id UUID FK; review_cycle_id UUID FK; department_id UUID NULL FK; entry_type metric|win|blocker|decision|action|note; reference_id UUID NULL; body TEXT NOT NULL; owner_user_id UUID NULL FK; due_date DATE NULL; created_by UUID FK; created_at
+
+**Constraints and indexes:** INDEX(org,review_cycle_id,created_at); INDEX(org,owner_user_id,due_date)
+
+**Purpose and relationships:** Polymorphic reference must be validated by application service.
+
+## 3. Relationship map
+
+- `departments`: tenant-owned domain table; foreign keys shown in its proposed columns point to product-local records.
+- `metric_definitions`: tenant-owned domain table; foreign keys shown in its proposed columns point to product-local records.
+- `metric_snapshots`: tenant-owned domain table; foreign keys shown in its proposed columns point to product-local records.
+- `objectives`: tenant-owned domain table; foreign keys shown in its proposed columns point to product-local records.
+- `key_results`: tenant-owned domain table; foreign keys shown in its proposed columns point to product-local records.
+- `initiatives`: tenant-owned domain table; foreign keys shown in its proposed columns point to product-local records.
+- `decisions`: tenant-owned domain table; foreign keys shown in its proposed columns point to product-local records.
+- `decision_approvals`: tenant-owned domain table; foreign keys shown in its proposed columns point to product-local records.
+- `risks`: tenant-owned domain table; foreign keys shown in its proposed columns point to product-local records.
+- `review_cycles`: tenant-owned domain table; foreign keys shown in its proposed columns point to product-local records.
+- `review_entries`: tenant-owned domain table; foreign keys shown in its proposed columns point to product-local records.
+
+All domain tables reference `organizations`. User ownership/approval fields reference `users`. Keep deletion restrictive for financial, contractual, approval, audit and historical evidence records. Use explicit archival/status transitions instead of cascading deletion of business history.
+
+## 4. Mandatory integrity rules
+
+- Tenant-scoped reads and writes must always filter by authenticated organization membership.
+- Enforce the documented UNIQUE, CHECK and FK constraints in the database, not only in forms.
+- Execute multi-record state transitions in a single transaction.
+- Preserve history for approvals, stage changes, payment evidence, incident timelines, reviews and other material events.
+- Prevent cross-tenant references even if a client submits another tenant's UUID.
+- Index every high-volume foreign key and the common `(organization_id, status, created_at)` access patterns after validating actual query plans.
+- Add partial indexes for active/open records where supported and justified by query patterns.
+- Use optimistic concurrency/version columns for records edited by multiple users; use row locks for financial/stock/capacity aggregates.
+
+## 5. Data lifecycle and security classification
+
+- **Public:** approved marketing/publication content only.
+- **Internal:** ordinary operational metadata.
+- **Confidential:** customer, employee, commercial, financial and operational records.
+- **Restricted:** credentials (never stored), payment evidence, employee-sensitive data, privileged legal matters and security incident evidence. Restrict at service and storage layers; audit access where appropriate.
+
+Classifications are defaults; perform a field-level data inventory before production. Define retention and deletion rules per jurisdiction and contract.
+
+## 6. Migration and implementation plan
+
+1. Review this logical schema with the product owner and reconcile it with the business documentation.
+2. Produce an ER diagram and state-transition diagrams from the approved schema.
+3. Convert the approved design into ORM models and SQL migrations.
+4. Apply migrations to an empty disposable database and verify deterministic setup.
+5. Add seed data for a synthetic demo tenant only; never seed real customer or employee data.
+6. Add database tests for constraints, tenant isolation, transaction invariants and deletion behavior.
+7. Capture migration rollback/forward-repair strategy and backup/restore test evidence.
+8. Only then implement application services and UI.
+
+## 7. Decisions requiring explicit approval
+
+- Exact jurisdiction(s), privacy/data-residency and retention obligations.
+- Whether multiple legal entities are required within one customer organization.
+- Data import/export requirements and external system identifiers.
+- Required currencies, timezones, fiscal periods and localization.
+- High availability, backup RPO/RTO and expected data volume.
+- For integrations, authoritative source of each field and conflict-resolution rules.
+
+## 8. Schema review checklist
+
+- [ ] All entities map to an approved business process.
+- [ ] Required/optional fields and state enums approved.
+- [ ] Tenant-scoped FK and uniqueness constraints verified.
+- [ ] Sensitive data and retention classification reviewed.
+- [ ] Indexes aligned to screen/API query patterns.
+- [ ] Append-only history and audit requirements covered.
+- [ ] Transaction boundaries and concurrency risks tested.
+- [ ] Migration and restore plan approved.
+- [ ] Product owner sign-off recorded.
+
+---
+This document adds database design without replacing existing business documentation or the product technical specification. No database migrations or application code are created by this document.
