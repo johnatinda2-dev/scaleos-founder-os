@@ -36,3 +36,16 @@ erDiagram
 - Metric snapshots and closed review-period evidence are append-only; corrections create superseding records or audit events.
 - `review_entries.reference_id` is polymorphic in the current design. Add `reference_type` and validate allowed target types in the service layer, or replace it with typed nullable foreign keys.
 - The technical specification names an Issue entity and a Risks & Issues module, but the current database table list has `risks` and no `issues` table. Resolve this mismatch before migrations.
+
+## Phase 2 reconciliation — corrected issue and tenant relationships
+
+```mermaid
+erDiagram
+  ORGANIZATIONS ||--o{ ISSUES : owns
+  DEPARTMENTS o|--o{ ISSUES : groups
+  OBJECTIVES o|--o{ ISSUES : blocks_or_tracks
+  RISKS o|--o{ ISSUES : related_risk
+  USERS ||--o{ ISSUES : owns
+```
+
+`issues` is now an explicit domain entity matching the technical specification. Every relationship above is tenant-safe via composite organization-scoped FKs; user attribution resolves through active memberships. `review_entries` references must be typed and allow-listed (or use typed FKs), not an unqualified UUID.
