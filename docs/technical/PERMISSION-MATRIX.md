@@ -1,0 +1,224 @@
+# Founder OS Permission Matrix — V1.0
+
+**Status:** Product-owner approved; documentation baseline  
+**Version:** 1.0  
+**Repository:** `johnatinda2-dev/scaleos-founder-os`  
+**Branch:** `architecture/technical-spec-v1`  
+**Scope:** Authorization policy for Founder OS  
+**Implementation status:** Specification only. No migrations or application code are authorized by this document.
+
+## 1. Purpose and governing principles
+
+This matrix defines role-based access, record scope, sensitive-data restrictions, approval authority, audit requirements, emergency access, exports, and organization isolation for Founder OS.
+
+The implementation MUST enforce authorization on the server and at the data-access layer. Hiding controls in the user interface is not an authorization control.
+
+Core principles:
+
+1. **Restricted Founder access:** The Founder has organization-wide visibility of ordinary operational information. Access to confidential employee, financial, legal, and other specially classified records requires explicit authorization.
+2. **Least privilege:** Every role receives only the permissions required for its assigned responsibilities.
+3. **Separation of duties:** A requester cannot approve their own approval-required action.
+4. **Tenant isolation:** A user can access only organizations in which they have active membership, subject to permissions within that organization.
+5. **Immutable audit history:** No application role, including the Founder, may edit or delete historical audit entries.
+6. **Explicit sensitive access:** Seniority or a broad role does not automatically grant access to sensitive records.
+7. **Revocation:** Suspension or removal immediately revokes access; historical attribution is retained.
+8. **No silent emergency bypass:** Emergency access permits only necessary intervention and never permits alteration or erasure of audit history.
+
+## 2. Roles
+
+| Role | Responsibility | Default scope |
+|---|---|---|
+| Owner/Founder | Organization oversight and governance | Organization-wide ordinary operational information; sensitive records require explicit authorization |
+| Executive/Administrator | Workspace administration and delegated operations | Explicitly delegated administrative and operational scope |
+| Department Lead | Department management | Assigned department |
+| Contributor | Execution of assigned work | Own, assigned, or explicitly shared records |
+| Viewer/Advisor | Read-only stakeholder access | Explicitly shared or approved records |
+
+Role assignments are organization-specific. A role in one organization grants no authority in another organization.
+
+## 3. Permission legend
+
+- **Allowed:** Permitted within the role's stated scope and subject to applicable data classification.
+- **Conditional:** Requires an additional grant, delegated authority, confirmation, or approval workflow as specified.
+- **Limited:** Permitted only for own, assigned, department, or explicitly shared records.
+- **Denied:** Not permitted through ordinary role permissions.
+
+A conditional permission is not a standing grant. The server must verify the required conditions for each operation.
+
+## 4. General action matrix
+
+| Action | Owner/Founder | Executive/Administrator | Department Lead | Contributor | Viewer/Advisor |
+|---|---|---|---|---|---|
+| View ordinary organization records | Allowed, organization-wide | Limited to delegated scope | Limited to assigned department | Limited to own, assigned, or shared records | Limited to explicitly shared records |
+| View organization-wide dashboards | Allowed, subject to sensitive-data rules | Conditional, if delegated | Limited to department | Limited to assigned/shared summaries | Conditional, explicitly shared summaries |
+| Create ordinary records | Allowed | Conditional, within delegated scope | Allowed, within department | Limited, where assigned workflow permits | Denied |
+| Edit ordinary records | Conditional, based on record ownership, classification, and workflow | Conditional, within delegated scope | Limited to department and permitted records | Limited to own/assigned records and permitted fields | Denied |
+| Archive records | Conditional; approval where designated critical | Conditional; delegated authority and approval where required | Conditional; department scope and approval where required | Denied by default | Denied |
+| Permanently delete records | Denied through ordinary role permissions | Denied through ordinary role permissions | Denied | Denied | Denied |
+| Assign tasks | Allowed | Conditional, within delegated scope | Allowed, within department | Denied | Denied |
+| Submit progress updates | Allowed | Allowed | Allowed | Allowed, for assigned work | Denied |
+| Manage workspace settings | Conditional; sensitive changes require confirmation, authorization, and audit | Conditional; delegated settings only | Denied | Denied | Denied |
+| Invite members | Allowed | Conditional, if delegated | Denied | Denied | Denied |
+| Suspend members | Allowed | Conditional, if delegated | Denied | Denied | Denied |
+| Remove members | Allowed | Conditional, if delegated and subject to independent approval where required | Denied | Denied | Denied |
+| Change permissions | Conditional; sensitive permission changes require independent approval | Conditional; only within delegated authority and independent approval | Denied | Denied | Denied |
+| Approve own approval-required requests | Denied | Denied | Denied | Denied | Denied |
+| Approve another person's request | Conditional; only if designated and eligible | Conditional; only if explicitly delegated and eligible | Conditional; only within assigned department authority and eligibility | Denied | Denied |
+| View audit logs | Conditional; authorized read-only access | Conditional; authorized read-only access | Limited, authorized read-only access | Denied by default | Denied by default |
+| Modify or delete audit history | Denied | Denied | Denied | Denied | Denied |
+| Export organization data | Conditional; authorized and logged | Conditional; authorized and logged | Conditional; limited to authorized scope | Denied by default | Denied by default |
+
+**Interpretation:** The Founder is not an unrestricted superuser. Organization-wide visibility applies to ordinary operational information; sensitive data access is separately granted. No role can alter or delete historical audit records. Permanent deletion is denied through ordinary role permissions and must not be implemented as an ordinary CRUD permission.
+
+## 5. Record-category access matrix
+
+| Record category | Owner/Founder | Executive/Administrator | Department Lead | Contributor | Viewer/Advisor |
+|---|---|---|---|---|---|
+| General objectives | Organization-wide | Delegated scope | Assigned department | Assigned/shared | Explicitly shared |
+| Department reports | Organization-wide | Delegated scope | Assigned department | Assigned/shared | Explicitly shared |
+| Business risks | Organization-wide operational visibility | Delegated scope | Assigned department | Assigned/shared | Explicitly shared |
+| Confidential employee records | Explicit authorization | Explicit authorization | Explicit authorization | Denied by default | Denied by default |
+| Confidential financial records | Explicit authorization | Explicit authorization | Explicit authorization | Denied by default | Denied by default |
+| Confidential legal records | Explicit authorization | Explicit authorization | Explicit authorization | Denied by default | Denied by default |
+| Security incidents | Explicit authorization | Delegated scope | Assigned scope where authorized | Assigned scope where authorized | Denied by default |
+| Audit history | Authorized read-only | Authorized read-only | Authorized limited read-only | Denied by default | Denied by default |
+
+Access grants for sensitive records MUST identify the subject, organization, resource or classification, permitted actions, grantor, reason, and (where appropriate) expiry. Grants must be revocable and audited.
+
+## 6. Approval and separation-of-duties policy
+
+The following action classes require an approval workflow:
+
+| Action class | Required control |
+|---|---|
+| Financial commitment above an organization-defined threshold | Independent approval by an authorized approver |
+| Sensitive permission changes | Independent approval by a Founder-designated authorized approver |
+| Removal of an administrator | Independent approval |
+| Critical security-setting changes | Independent approval |
+| Deletion or closure of designated critical business records | Independent approval |
+| Contractual or legal commitments | Approval by an authorized independent approver |
+
+Approval workflow requirements:
+
+- The requester and approver MUST be different authenticated users.
+- The approver MUST have active membership and explicit authority for the organization and action.
+- Executive/Administrators may approve only actions explicitly delegated to them.
+- Department Leads may approve only matters within their assigned department and delegated authority.
+- Contributors and Viewers/Advisors cannot approve organizational control actions.
+- If no eligible independent approver exists, the request remains pending; there is no self-approval fallback.
+- Each request and decision records requester, approver, action, target, decision, timestamp, and reason.
+- Approval does not remove other authorization, validation, or audit requirements.
+
+## 7. Approval authority matrix
+
+| Role | Approval authority |
+|---|---|
+| Owner/Founder | May designate authorized approvers and approve eligible requests initiated by other users, subject to the no-self-approval rule and any applicable independent-control requirement |
+| Executive/Administrator | May approve only explicitly delegated action types and limits |
+| Department Lead | May approve only matters within assigned department authority and delegated limits |
+| Contributor | No organizational control approval authority |
+| Viewer/Advisor | No approval authority |
+
+An approver designation MUST be explicit, scoped, revocable, and audited. The designation process must not enable a requester to designate themselves as approver for their own pending request.
+
+## 8. Audit and accountability controls
+
+1. Record important create, update, archive, deletion-request, approval, rejection, permission-change, membership, export, and emergency-access events.
+2. Each event should identify the actor, organization, action, target, timestamp, outcome, and relevant before/after or change metadata, subject to sensitive-data minimization.
+3. Historical audit entries are append-only and tamper-resistant.
+4. No application role, including the Founder, may edit or delete historical audit entries.
+5. Audit-log read access is separately authorized and logged.
+6. Emergency access and subsequent review actions are audited.
+7. Retention periods are governed by an approved organizational retention schedule and applicable legal requirements; this document does not set a universal retention duration.
+
+## 9. Emergency access and account recovery
+
+Emergency access MUST:
+
+- Use strong identity verification.
+- Require a documented reason and incident or recovery context.
+- Grant only the minimum permissions necessary for the intervention.
+- Notify designated security contacts where configured and feasible.
+- Record all access and actions in the audit trail.
+- Require independent post-event review.
+- Never permit editing, deleting, disabling, or concealing historical audit records.
+
+The proposed operational review target is within 24 hours. This is a proposed implementation default and must be confirmed in the operational configuration before release.
+
+Account recovery must use a secure identity-verification process and record recovery events. Recovery must not silently grant broader permissions.
+
+## 10. Data export and information protection
+
+- Exports are disabled by default for ordinary users.
+- The Founder and explicitly authorized administrators may export only data within their permitted scope.
+- Sensitive employee, financial, and legal data exports require additional authorization.
+- Bulk exports require independent approval.
+- Every export records requester, organization, scope/data category, timestamp, purpose/reason, and outcome.
+- Exported files must be protected against unauthorized access and handled under the organization's retention and sharing policies.
+- Export grants can be revoked immediately.
+- Viewer/Advisor exports are disabled by default.
+
+## 11. Tenant isolation and membership lifecycle
+
+- Every organization is a distinct authorization boundary.
+- A user may access organization data only with active membership in that organization and the necessary role/grants.
+- All tenant-owned reads and writes MUST be scoped to the authenticated organization context.
+- Cross-organization access is prohibited, including for administrators.
+- Users with memberships in multiple organizations must explicitly select or switch the active workspace.
+- Suspending or removing a member immediately revokes access, including API access and active sessions/tokens according to the authentication/session design.
+- Removal or suspension does not erase historical activity, ownership attribution, or audit records.
+- Reinstatement requires an authorized, audited action.
+- Membership changes are logged.
+
+## 12. Implementation and enforcement requirements
+
+The implementation MUST:
+
+1. Enforce permissions in server-side services and data-access operations, not only in UI components.
+2. Resolve actors through active organization membership.
+3. Check organization scope on every tenant-owned operation.
+4. Apply explicit resource-level grants for sensitive records.
+5. Enforce approval workflow and requester/approver separation on the server.
+6. Make audit history append-only for application roles and protect it from ordinary update/delete paths.
+7. Re-check membership and authorization after suspension, removal, or grant revocation.
+8. Log denied sensitive operations and security-relevant authorization failures where appropriate.
+9. Test authorization using the actual application database role and tenant context, not only privileged database-owner credentials.
+10. Include positive and negative tests for every role, scope, sensitive-data boundary, approval rule, export restriction, and tenant-isolation rule.
+
+## 13. Configuration decisions still required before release
+
+The following values are intentionally configurable or unresolved; the V1.0 policy does not invent organization-specific values:
+
+| Decision | Proposed handling |
+|---|---|
+| Financial approval threshold | Configurable per organization; threshold and currency basis must be set before enabling the workflow |
+| Audit retention duration | Set by an approved retention schedule and applicable legal requirements |
+| Emergency access review target | Proposed target: within 24 hours; confirm before release |
+| Sensitive-record access | Explicit, scoped, revocable grants |
+| Bulk export approval | Independent approval |
+| Permanent deletion | Not available as ordinary role permission; any exceptional retention/deletion process requires separately approved policy, legal-hold checks, and auditable controls |
+| Viewer/Advisor expiry | Configurable expiry date; access remains limited to explicitly shared information |
+
+## 14. Acceptance criteria
+
+The permission system is not ready for release until tests demonstrate that:
+
+- Each role can perform only the actions allowed by this matrix and within its scope.
+- The Founder cannot access confidential records without an explicit grant.
+- No user can approve their own approval-required request.
+- Delegated approvers cannot approve outside their delegated scope.
+- No application role can update or delete historical audit entries.
+- Contributors cannot access unassigned or unshared records.
+- Viewers/Advisors cannot write data or export by default.
+- Suspended/removed members lose access promptly while historical attribution remains.
+- Cross-organization reads and writes are denied, including attempts using guessed or substituted identifiers.
+- Sensitive exports and bulk exports enforce authorization and audit requirements.
+- Emergency access is limited, logged, and reviewable without compromising audit history.
+
+## 15. Change control and status
+
+This matrix is the approved Founder OS V1.0 permission-policy baseline. Changes after approval must be documented, reviewed for impact on schema, authorization services, tests, and audit behavior, and approved before implementation.
+
+**Approval record:** The product owner approved the complete Founder OS Permission Matrix V1.0 in the conversation on 2026-11-28.
+
+**Scope boundary:** This document is a policy and implementation specification only. It does not authorize database migrations, schema changes, application code, deployment, or changes to the `main` branch.
