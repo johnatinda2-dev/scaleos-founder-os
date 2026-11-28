@@ -281,3 +281,13 @@ Until resolution, retain the more protective disputed classification. No downgra
 **Verification:** Owner-first review; unresolved escalation; designated-authority validation; independence/self-approval; protective classification during dispute; no premature downgrade/publication/access expansion; decision audit trail; and authority reassignment.
 
 **Status:** Owner-approved process. Security Authority appointment/role, backup coverage, response deadline and external/legal appeal path remain open before migration approval. No migrations or application code are authorized.
+
+## Owner-approved Security Authority appointment policy
+
+The Founder appoints the primary Founder OS Security Authority through an explicit, scoped and audited designation. A separate authorized backup must also be appointed for continuity. Record each appointment's scope, effective date and appointing actor; retain historical records after replacement or revocation. Backup status does not confer authority beyond the explicitly assigned scope and documented activation conditions.
+
+The primary and backup cannot approve their own approval-required actions. Appointment, replacement, scope change and revocation follow applicable independent approval requirements and must record actor, reason, effective time and audit evidence. The Founder cannot bypass required independent approval or conflict-of-interest controls.
+
+**Verification:** Explicit primary/backup assignment; scope and effective dates; authorized changes; independent approval; self-approval/conflict denial; backup activation/deactivation; no implicit authority escalation; and preserved history.
+
+**Status:** Owner-approved policy. Backup activation triggers, appointment review cadence and exact approval routing for appointment changes remain open before migration approval. No migrations or application code are authorized.
