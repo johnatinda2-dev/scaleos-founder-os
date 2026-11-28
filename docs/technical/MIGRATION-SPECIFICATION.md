@@ -559,3 +559,21 @@ Exact physical table/column types, indexes, uniqueness and check constraints; fi
 ## Physical Database Schema Reconciliation — review package V1.0
 
 The owner approved the seven reconciliation rules on 2026-11-28. The detailed proposed PostgreSQL field-level design, keys, constraints, indexes, deletion rules, compliance model, cross-cutting governance records, unresolved decisions and required validation evidence are maintained in [PHYSICAL-DATABASE-SCHEMA-REVIEW.md](PHYSICAL-DATABASE-SCHEMA-REVIEW.md). That document is the review source of truth for the separate physical-schema approval. It is documentation only; no executable SQL, migration, ORM model, application code or deployment is authorized.
+
+
+## Owner-approved Physical Schema Open Decisions V1.0 — migration planning constraints
+
+The owner approved the physical-schema design direction on 2026-11-28. Any future migration plan must respect these constraints:
+
+1. Preserve the global user identity and historical membership IDs. Enforce one current membership per organisation/user across invited, active and suspended states; rejoining after an ended membership creates a new linked membership.
+2. Use normalized evidence links and normalized child/junction tables for relational collections. Do not migrate relational arrays into opaque JSON or retain unchecked polymorphic evidence references.
+3. Remove the circular processing-activity/retention-schedule relationship by making the schedule point to its activity.
+4. Replace unchecked approval subject type/ID pairs with typed tenant-safe subject references.
+5. Keep `approval_decisions` as the only authoritative decision ledger. Before any legacy migration, inspect `decision_approvals` data and produce a lossless mapping/reconciliation report; do not assume the table is empty and do not drop history.
+6. Enforce approval quorum with transaction-level locking and atomic state transition; include concurrent approval, rejection and duplicate-decision tests.
+7. Preserve immutable audit history and dual-authority audit-disposal controls. Partitioning and external archive implementation depend on volume, provider, key-custody and recovery evidence.
+8. Keep export storage and FX providers behind adapters. Provider choices are not approved.
+9. Apply inherited evidence classification and explicit grants; JSONB fields require versioning, validation and approved size limits.
+10. Do not select PostgreSQL major version, partition interval, external providers, country legal rules or RPO/RTO from assumptions.
+
+Country-specific legal review and business-approved RPO/RTO remain release prerequisites. This approval is documentation/design direction only; it does not authorize executable SQL, migration files, data transformation, ORM models, application code or deployment. A separate implementation authorization is required after physical schema approval.
