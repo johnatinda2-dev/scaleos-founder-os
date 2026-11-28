@@ -1,6 +1,6 @@
 # Migration Specification — Founder OS
 
-> Version 1.0 | Branch: `architecture/technical-spec-v1` | Status: Prepared for technical review; not executable SQL and not approved for production.
+> Version 1.0 | Branch: `architecture/technical spec v1` | Status: Prepared for technical review; not executable SQL and not approved for production.
 
 ## 1. Scope
 This document translates the product database architecture into an ordered, product-local migration plan. It preserves original business documentation and does not create application code or run migrations. Each product owns its PostgreSQL database, migration history, deployment and release cadence. No cross-product database FK or mandatory runtime dependency is allowed.
@@ -147,3 +147,16 @@ Update the previous generic approval-cardinality pre-migration item to this appr
 **Verification:** Test that both approvers can act independently; the first approval leaves the request pending; the second distinct eligible approval completes it; duplicate or self-approval is rejected; a rejection does not count as an approval; and concurrent decisions cannot over-count the required quorum.
 
 **Still open:** Define the exact rejection/resubmission lifecycle, including whether a rejected request is terminal or may be resubmitted as a new version/request. No migrations or application code are authorized by this decision.
+
+
+## Owner-approved decision — rejection and resubmission lifecycle
+
+**Decision:** A rejection immediately places the approval request in the terminal `rejected` state. A rejected request cannot later transition to approved, even if another approver subsequently attempts to approve it. Rejection does not erase or overwrite earlier decisions.
+
+**Resubmission:** The requester may correct the proposal and submit a new approval request. The new request receives a new request identity and a fresh approval process, including a newly captured approval count, risk classification and immutable policy snapshot. The new request should link to the prior rejected request through an explicit `resubmits_approval_request_id` relationship (nullable, tenant-safe composite FK) so the history remains traceable. The prior request and all its decisions remain immutable historical evidence.
+
+**Concurrency and enforcement:** Once a rejection is accepted, the request must be terminal; concurrent or later approvals must not reopen it or count toward approval. State transitions must be transactionally guarded so only decisions valid for the current pending request can affect its status. A rejection must include an attributable approver and a recorded reason/comment according to the approval workflow policy.
+
+**Verification:** Test immediate rejection; prevention of later approval; rejection racing with an approval; resubmission creates a distinct request; the new request starts with zero decisions and the correct current policy snapshot; prior request and decisions remain readable and unchanged; and cross-organization resubmission links are rejected.
+
+**Status:** Owner-approved logical workflow and schema requirement. Exact UI wording and any appeal/escalation path are not defined by this decision. No migrations or application code are authorized.
