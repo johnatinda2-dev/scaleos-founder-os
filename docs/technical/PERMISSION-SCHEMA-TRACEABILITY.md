@@ -434,3 +434,16 @@ This addendum supersedes earlier traceability rows and caveats that label Depart
 **Outstanding policy dependencies:** Legal Authority appointment and department Classification Owner appointment workflow still require explicit governance decisions. Until Legal Authority is validly appointed, audit disposal is disabled. Jurisdiction-specific retention/privacy/data-residency review and exact export/archive provider choices remain production prerequisites.
 
 **Status:** Owner-approved policies are traceable to required logical structures above. This is design documentation only; no migrations or application code are authorized.
+
+
+## Owner-approved Legal Authority appointment policy — traceability
+
+| Approved requirement | Required logical schema support | Enforcement / test evidence |
+|---|---|---|
+| Founder appoints primary and separate backup Legal Authority | Organization-scoped appointment records with role, membership, scope, appointing actor, effective dates and history | Both roles are separately assigned; appointment actions audited |
+| Maximum one-year term and six-month reviews | Start/expiry fields and appointment review history | Expired appointments cannot authorize; reviews due at least every six months; no silent renewal |
+| Backup activation | Activation record with trigger, actor, time and scope | Backup acts only when primary unavailable, conflicted or ineligible and only within recorded scope |
+| Independent appointment changes | Approval request/decision relationship for appointment, renewal, replacement and scope changes | Appointee cannot approve own appointment/change; applicable approval cardinality and separation rules enforced |
+| Dual-authority audit disposal | Disposal request linked to two distinct decisions, one Legal Authority and one Security Authority | Both authorities independently eligible; neither approves own request; same person cannot fill both roles; if either unavailable/conflicted/expired/ineligible, disposal remains pending |
+
+The existing retention baseline, legal/investigation holds, longer-preservation precedence, append-only audit protections and disposal evidence rules remain unchanged. Legal Authority appointment and disposal are tenant-scoped and audited. No migrations or application code are authorized.
