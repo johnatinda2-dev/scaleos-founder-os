@@ -823,3 +823,20 @@ The owner approved the seven reconciliation rules on 2026-11-28. The detailed pr
 On 2026-11-28 the owner approved the 15 architectural decisions and two deferrals recorded in [PHYSICAL-DATABASE-SCHEMA-REVIEW.md](PHYSICAL-DATABASE-SCHEMA-REVIEW.md). The authoritative decisions cover: one current membership per user/organisation with suspended membership counted as current and new membership identity on rejoin; global user identity with tenant-scoped membership attribution; normalized compliance evidence links; normalized relational child/junction tables instead of arrays for relational links; one-way processing-activity-to-retention-schedule ownership; typed tenant-safe approval subjects; transaction-locked quorum enforcement; lossless inspection before legacy approval reconciliation; evidence-driven audit partitioning; provider-independent private export storage; provider-independent FX integration with the approved 24-hour freshness rule; jurisdiction-specific legal review; inherited evidence classification; bounded/versioned JSONB; PostgreSQL version selected only at implementation time; and dual Legal/Security Authority approval for audit disposal.
 
 Country-specific legal assessments and RPO/RTO selection remain open prerequisites. Provider selections, PostgreSQL major version, exact JSON limits and audit partition interval also remain unselected pending evidence. The physical schema is not thereby approved. No SQL, migrations, ORM models, application code or deployment are authorized.
+
+
+## Final Physical Schema Reconciliation V1.1
+
+The controlling field-level design is in [PHYSICAL-DATABASE-SCHEMA-REVIEW.md](PHYSICAL-DATABASE-SCHEMA-REVIEW.md). The final reconciliation closes the previously open database-structure decisions:
+
+- Global `users` identity with tenant-specific `memberships`; all tenant actor references use membership composite FKs.
+- Tenant-safe, typed `compliance_evidence_links` and typed approval-subject columns; no unchecked polymorphic subject IDs.
+- Typed `access_grant_resources`; explicit classification/resource/department scope.
+- Normalized recipient, data-subject type, region, request-system, incident, transfer, legal-hold custodian/system/subject relationships.
+- One-way retention ownership: `retention_schedules.processing_activity_id`; no reciprocal activity FK.
+- A single authoritative `approval_decisions` ledger with row-locked transactional quorum enforcement.
+- Explicit `financial_commitments` and linked FX evidence for threshold approval.
+- Hold-aware, dual-authority audit disposal and independently reviewed emergency access.
+- Restrictive deletion by default; no cascade across tenant, membership, approval, audit, legal, compliance, evidence or financial history.
+
+The physical design remains subject to separate owner approval. External providers, country-specific legal assessments, RPO/RTO, PostgreSQL major version, JSONB numeric limits and workload-dependent partition/index tuning remain evidence-based pre-implementation or affected-production release gates. No implementation is authorized.
