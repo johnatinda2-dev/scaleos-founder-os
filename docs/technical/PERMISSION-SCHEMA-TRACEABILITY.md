@@ -225,3 +225,20 @@ All lifecycle transitions must be attributable and audited. No migrations or app
 | Archive lifecycle audit | Archive creation, verification, restoration, retention changes and disposal are recorded. |
 
 **Implementation prerequisites:** define retention periods by event class and jurisdiction, archive technology/provider, verification cadence and authorized disposal authority. No migrations or application code are authorized.
+
+## Owner-approved sensitive-data access grant policy
+
+| Permission / control requirement | Required schema and enforcement trace |
+|---|---|
+| Explicit grant for sensitive/confidential records | `access_grants` records the subject membership, resource scope and permitted actions. |
+| Grant is attributable and justified | Store granting actor membership, mandatory reason and creation timestamp. |
+| Time-bounded access | Store `starts_at` and `expires_at`; reject access outside the effective window. |
+| Immediate revocation | Store revocation timestamp, revoking actor and reason; re-check grants on every protected request and invalidate relevant authorization caches. |
+| Least privilege | Match the grant to the exact resource/resource class and controlled action(s); no implied wildcard access. |
+| Role is not a substitute for a grant | Founder, administrator and Department Lead status/assignment alone does not authorize sensitive-data access. Enforce ordinary role/action permission AND a matching active grant. |
+| Tenant isolation | Use tenant-safe composite FKs for subject, grantor and revoker memberships; validate resource organization. |
+| Auditability | Append-only audit events for grant lifecycle, protected access decisions, expiry and revocation, including actor, subject, scope, action, decision and timestamp. |
+
+**Required negative and lifecycle tests:** no grant; scheduled grant before start; active grant within scope; action outside scope; resource outside scope; expired grant; revoked grant; cross-tenant subject/resource; unauthorized grant or revocation; stale cache after revocation; and missing audit event. All unauthorized cases must fail closed.
+
+**Status:** Owner-approved policy and schema traceability. Resource-class taxonomy, controlled action vocabulary, maximum grant duration and exceptional broad-scope rules remain open for pre-migration design. No migrations or application code are authorized.
