@@ -1,0 +1,59 @@
+# Migration Specification — Founder OS
+
+> Version 1.0 | Branch: `architecture/technical-spec-v1` | Status: Prepared for technical review; not executable SQL and not approved for production.
+
+## 1. Scope
+This document translates the product database architecture into an ordered, product-local migration plan. It preserves original business documentation and does not create application code or run migrations. Each product owns its PostgreSQL database, migration history, deployment and release cadence. No cross-product database FK or mandatory runtime dependency is allowed.
+
+## 2. Ordered migration groups
+001 foundation; 010 departments; 020 metric_definitions/objectives/decisions/risks/review_cycles; 030 metric_snapshots/key_results/initiatives/decision_approvals/issues/review_entries
+
+The platform foundation is repeated locally in this database: organizations, users, memberships, invitations, audit_events, idempotency_keys, webhook_endpoints and webhook_deliveries. Confirm PostgreSQL extension availability (e.g. CITEXT) before enabling it.
+
+## 3. Product-specific integrity requirements
+Add issues table with severity/status/owner and optional department/objective/risk refs. Review entries use typed references. Test founder-only approvals, issue lifecycle, immutable snapshots and review history.
+
+## 4. Role and permission matrix
+Owner/Founder full authority and reserved approvals; Executive/Admin workspace settings; Department Lead assigned department records; Contributor assigned updates; Viewer/Advisor explicitly granted read-only.
+
+All roles are organization-scoped through active memberships. Apply least privilege and deny by default. Sensitive fields and record assignment require additional policy checks; roles alone do not grant access to every record. Audit exports, privileged reads, approvals, downloads and material state changes.
+
+## 5. Shared database implementation standards
+## Tenant and relational integrity
+- Every tenant-owned table has UUID PK, organization_id NOT NULL and UNIQUE(organization_id,id).
+- Every FK between tenant-owned tables is composite: (organization_id,parent_id) → parent(organization_id,id).
+- Every actor/owner/approver FK is membership-scoped: (organization_id,user_id) → memberships(organization_id,user_id); require active membership at authorization time.
+- Tenant-scoped unique constraints include organization_id or the appropriate tenant-owned parent scope.
+- Use RESTRICT for audit, financial, legal, approval and evidence history. CASCADE only for disposable children after retention review.
+- RLS is defense-in-depth; set tenant context from authenticated server identity and test with the non-owner application DB role.
+
+## Permission baseline
+All permissions are enforced server-side with deny-by-default policies. UI hiding is never authorization. Authorize reads, creates, edits, transitions, exports, attachment downloads, privileged reads, role changes, approvals and webhook actions independently. Verify organization, active membership, role, assignment and restricted-field access. Background jobs use scoped service identities and idempotency keys.
+
+## Migration conventions
+Use immutable ordered names: `YYYYMMDDHHMMSS_<sequence>_<description>`. Build deterministically from an empty database. For populated environments use expand → backfill → validate → contract. Never edit an applied migration. Each migration needs preconditions, postconditions, lock/availability assessment and a tested rollback where safe, otherwise a forward-repair plan. Backfills must be resumable, batched and idempotent. No real customer data in seeds.
+
+## Validation and tests
+- Empty-database migration and repeat-run drift check.
+- Verify every FK, composite tenant FK, UNIQUE, CHECK and index.
+- Cross-tenant parent and membership references rejected by PostgreSQL.
+- Suspended membership and role downgrade denied by service authorization.
+- RLS tested with application DB role, not superuser.
+- Product-specific aggregate concurrency, approval and immutable-history tests.
+- Backup restore and migration replay validated.
+- Record schema diff, migration logs, test report and reviewer approval.
+
+## 6. Rollout and rollback
+For a new pilot database, use a deterministic baseline followed by feature migrations. For a populated database, use expand/backfill/validate/contract and avoid destructive changes until all application instances are compatible. Roll back only where data loss is impossible; otherwise use a forward-fix migration. Take and verify a backup before high-risk transformations.
+
+## 7. Sign-off checklist
+- [ ] Original business-documentation traceability reviewed.
+- [ ] Technical specification and ERD match migration order.
+- [ ] Field types, nullability, defaults and enums approved.
+- [ ] Composite tenant FKs and membership references approved.
+- [ ] Role/permission matrix and restricted fields approved.
+- [ ] Retention, legal hold, export and erasure rules approved.
+- [ ] Migration plan tested on empty and upgrade databases.
+- [ ] Product owner and technical reviewer sign-off recorded.
+
+**Status:** Migration specification prepared. Executable SQL/ORM migrations remain intentionally uncreated pending sign-off.
