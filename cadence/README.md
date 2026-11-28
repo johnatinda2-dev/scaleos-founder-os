@@ -1,9 +1,12 @@
-# Operating Cadence
+# Cadence
 
-The weekly, monthly, and quarterly rhythms that keep all five systems aligned and improving.
+The control rhythm of the business.
 
-## Planned contents
-- weekly-rhythm.md
-- monthly-reviews.md
-- quarterly-planning.md
+## Documents
+
+- [control-cadence.md](./control-cadence.md) — Daily, Weekly, Monthly, and Quarterly operating rhythm
+
+## Planned / future
+
 - founder-time-allocation.md
+- detailed weekly agenda variants by company stage
