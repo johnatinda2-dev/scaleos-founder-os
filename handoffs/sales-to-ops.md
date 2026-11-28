@@ -1,66 +1,27 @@
 # Handoff: Sales → Delivery / Ops
 
 **Purpose**  
-Ensure what was sold is clearly understood and can be delivered only after commercial authorization — without the founder having to re-explain the deal.
+Start fulfilment only after **Delivery Authorized**, with complete scope.
 
 ## Trigger
 
-Deal reaches **Delivery Authorized** in the commercial workflow.
+**Delivery Authorized** on the deal.
 
-This means one of:
+Normally follows: Agreement Signed → Invoice Issued → **Payment Condition Met** → Delivery Authorized.
 
-1. **Standard path:** Agreement Signed → Invoice Issued → **Deposit Paid** (contractual conditions met) → Finance marks **Delivery Authorized**, or  
-2. **Exception path:** Founder approves delivery **without** the standard deposit → Finance **records** the exception (reason, terms, amount outstanding) → Finance informs Ops → status **Delivery Authorized**
+- **Standard:** Finance verified payment condition (deposit, full prepay, or zero-deposit contract).
+- **Exception:** Founder approval record + Finance verification record exist; authorization type = Founder exception.
 
-**Do not** start delivery on Agreement Signed alone.
+## Mandatory payload
 
-### Role clarity
-
-| Action | Who |
-|--------|-----|
-| Confirm standard deposit / payment condition met | Finance |
-| Mark Delivery Authorized (standard path) | Finance |
-| Approve exception (no / partial deposit) | **Founder only** |
-| Record exception and notify Ops | Finance |
-| Accept or reject handoff completeness | Delivery / Ops |
-
-## Required Payload (Mandatory)
-
-| Field | Required | Notes |
-|-------|----------|-------|
-| Customer name & key contacts | Yes | |
-| WhatsApp number(s) | Yes | Primary communication channel |
-| Payment authorization status | Yes | Must show Delivery Authorized |
-| Authorization type | Yes | Standard (deposit met) or Founder exception |
-| Package / Offer sold | Yes | Exact name |
-| Scope of work / Deliverables | Yes | What is included and excluded |
-| Acceptance criteria | Yes | How we know delivery is complete |
-| Agreed start date or window | Yes | |
-| Customer expectations / notes | Preferred | From discovery |
-| Proposal / Contract link | Yes | |
-| Delivery owner | Yes | Named person or role |
+Customer contacts (WhatsApp), authorization status + type, condition type summary, package/scope, acceptance criteria, start window, delivery owner, contract link.
 
 ## Process
 
-1. Finance marks **Delivery Authorized** when standard rules are met, **or** after recording a Founder exception.
-2. Sales ensures all mandatory delivery fields are complete.
-3. Ops is notified.
-4. Ops reviews the handoff within 24–48 hours.
-5. **Ops may reject** an incomplete or unclear handoff and return it to Sales with specific gaps.
-6. Once accepted, Ops creates the delivery / project / onboarding record.
-7. Customer is contacted for kickoff / onboarding.
-8. Sales stays informed of major milestones but does not own delivery.
+1. Finance records Delivery Authorized and notifies Ops.
+2. Ops reviews within 24–48 hours; **may reject** incomplete handoffs.
+3. On accept: delivery board record → kickoff → execute → acceptance → CS handoff.
 
-## Definition of Done
+## Rules
 
-- Delivery Authorized status is confirmed (standard or documented exception)
-- Ops has accepted the job (or formally rejected with reasons)
-- Delivery record exists
-- Customer has been contacted for onboarding / kickoff
-
-## Critical Rules
-
-1. **No Delivery Authorized = no delivery work starts.**
-2. **Sales sells. Ops delivers.**
-3. Incomplete handoffs must be rejected, not “worked around”.
-4. If scope was over-promised, resolve between Sales and Ops (Founder if needed) before work begins.
+No Delivery Authorized = no delivery work. Sales sells; Ops delivers.
