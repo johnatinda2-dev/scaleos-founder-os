@@ -731,3 +731,15 @@ erDiagram
 - Relational recipient, category, jurisdiction, system, custodian, region and request-system associations are child/junction rows, not JSON arrays.
 - `AUDIT_EVENTS.entity_type/entity_id` is an immutable event-envelope descriptor rather than a live FK, so historical audit evidence survives target archival/disposal. Hold and disposal scopes use typed links/manifests.
 - The physical schema review is the source of truth for the exact field, constraint, index, nullability and deletion specifications.
+
+
+### Evidence-link lifecycle and organisation-level approvals
+
+```mermaid
+erDiagram
+  COMPLIANCE_EVIDENCE_LINKS ||--o{ COMPLIANCE_EVIDENCE_LINK_EVENTS : lifecycle
+  MEMBERSHIPS ||--o{ COMPLIANCE_EVIDENCE_LINK_EVENTS : attributes
+  ORGANIZATIONS ||--o{ APPROVAL_REQUESTS : scopes
+```
+
+Each evidence link has one typed target FK in the controlling physical schema. Attachment and revocation are separate append-only lifecycle events; the link row is not rewritten or deleted. An organisation-wide approval uses the explicit `organization_subject_id` FK rather than an untyped subject descriptor.
