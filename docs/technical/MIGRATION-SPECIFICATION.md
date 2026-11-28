@@ -97,3 +97,8 @@ This section updates the design order to account for the approved Founder OS Per
 - Tests run using the non-owner application DB role and verify tenant context does not leak across pooled connections or background jobs.
 
 **Current status:** These steps are proposed for review only. No migration files have been generated or executed; no application code has been started.
+
+
+## Owner-approved schema decision — department assignment model
+
+The approved schema must include `membership_department_assignments` before migration planning is finalized. It provides an explicit many-to-many assignment between active organization memberships and departments, with tenant-safe composite FKs, effective dates, revocation metadata and audit events. A Department Lead's authorization scope is the union of active assigned departments, subject to record classification, action permissions and sensitive grants. Assignment revocation must be tested for prompt enforcement. This is a design requirement only; no migration is authorized.
