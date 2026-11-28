@@ -256,3 +256,13 @@ For records with missing or invalid classification, fail safe: treat them as Int
 **Migration verification:** owner assignment scope and lifecycle; creator assignment validation; owner review/upgrade; independent downgrade approval and self-approval rejection; unchanged level while approval is pending; complete audit history; missing/invalid classification handling; dispute escalation; and no access-control bypass through downgrade.
 
 Before migration approval, finalize the department owner designation workflow, dispute escalation owner and detailed role mapping. This is a logical migration requirement only; no executable SQL, migration or application code is authorized.
+
+## Owner-approved classification dispute resolution migration requirements
+
+Support a dispute workflow that routes a classification dispute first to the authorized Data Classification Owner for the responsible department. If unresolved, escalate to the explicitly designated Founder OS Security Authority, who makes the final internal classification decision under organization governance policy. Validate the decision-maker's assigned authority; Founder or administrator status alone is not sufficient. Preserve independence and prohibit self-approval for approval-required actions.
+
+While a dispute is open, retain the more protective disputed classification. Block downgrade, publication and access expansion until the dispute is resolved. Store append-only evidence of the dispute, prior and proposed classifications, decision-maker, reasoning, decision timestamp and follow-up actions. Security Authority appointment and reassignment must be authorized and audited.
+
+**Migration verification:** owner-first routing; escalation; designated-authority validation; independence/self-approval; protective classification enforcement; blocked premature downgrade/publication/access expansion; complete decision audit evidence; and appointment/reassignment history.
+
+Before migration approval, finalize the Security Authority role/appointment and backup coverage, response deadline, and external/legal appeal path. This is a logical migration requirement only; no executable SQL, migration or application code is authorized.
