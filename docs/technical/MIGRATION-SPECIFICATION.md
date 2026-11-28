@@ -173,3 +173,13 @@ Approval enforcement must require one independent approver for an above-threshol
 Before migration implementation, finalize the authoritative FX source, acceptable rate age, missing/stale-rate fallback behavior, and numeric precision/rounding convention. Missing conversion data must never silently suppress a required approval.
 
 **Status:** Owner-approved logical migration requirement only. No migrations or application code are authorized.
+
+## Owner-approved approval delegation requirements
+
+Future schema and migration design must persist explicit organization-scoped approval delegations with delegator and delegate memberships, permitted action types, resource or organizational scope, creation reason, validity start and expiry, and revocation metadata. Tenant-safe foreign keys and appropriate indexes/uniqueness protections are required.
+
+Authorization must ensure that delegated authority never exceeds the delegator's effective permissions or scope. A delegation is valid only within its time window. Revocation must immediately prevent authorization of future decisions, and expired or revoked delegations must not authorize new approvals. Approval decisions made under delegation must preserve the actual decision-maker and delegation context for audit purposes.
+
+Enforce requester self-approval prevention and require two distinct people for high-risk approval requests even when one or both decisions are delegated. The initial policy disallows delegation chaining and re-delegation unless separately approved. Expiry or revocation must not rewrite completed historical decisions.
+
+**Verification:** Include scope, tenant isolation, time-window, revocation, self-approval, distinct-approver, attribution and historical-integrity tests. No migrations or application code are authorized.
