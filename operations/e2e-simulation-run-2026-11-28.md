@@ -40,7 +40,7 @@
 |------|-----|--------|
 | Invoice from Agreement Signed | `finance/.../invoicing-and-receivables.md` + `templates/invoice-template.md` | **PASS** |
 | Invoice Issued timing ≤ 1 day | SOP KPI | **PASS** (standard set) |
-| Deposit Paid → Delivery Authorized | SOP + decision-rights | **PASS** |
+| **Payment Condition Met** → Delivery Authorized | SOP + decision-rights | **PASS** |
 | Founder exception path documented | sales-to-ops + decision-rights | **PASS** |
 | No delivery before authorization | Delivery SOP hard rule | **PASS** |
 
@@ -113,6 +113,8 @@
 | **Live system E2E** | **NOT YET** — requires CRM pilot |
 
 **Conclusion:** The written OS can carry Amina from inquiry to CS without contradictory gates. Production readiness still depends on installing CRM fields, registers, and running one real deal with evidence artifacts (invoice PDF, acceptance message, CS note).
+
+**Canonical terminology used in this simulation:** Payment Condition Met (not Deposit).
 
 **Next pilot checklist**
 1. Create CRM stages + required fields from field spec  
