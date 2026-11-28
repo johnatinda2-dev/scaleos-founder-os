@@ -635,3 +635,18 @@ erDiagram
 - `APPROVAL_REQUESTS` subject references require a typed subject FK strategy or allow-listed subject registry; a bare type/UUID pair is not database-enforced.
 - Avoid a circular processing-activity/retention-schedule FK. Select one canonical ownership direction in the final field-level reconciliation.
 - This ERD does not imply that any table exists in a live database. The physical schema review remains subject to separate owner approval; migrations and implementation are not authorized.
+
+
+## Physical Schema Open Decisions V1.0 — ERD amendments and deferred cardinalities
+
+Owner approval on 2026-11-28 establishes the following relationship requirements for the next ERD revision:
+
+- `users` is global; one user can have multiple organisation-scoped `memberships`. Each organisation permits at most one current membership for a user across invited, active and suspended states. Rejoining after ended membership creates a new membership row linked to the prior row.
+- A processing activity has zero or more applicable retention schedules; each schedule points to its processing activity where activity-specific. There is no reciprocal retention-schedule FK on processing activities.
+- Replace relational UUID arrays with normalized tenant-safe junction/child relationships: transfer/data category; incident/jurisdiction, incident/category, incident/system; legal hold/custodian and legal hold/system; recipient/subprocessor.
+- Compliance evidence uses a normalized evidence-link relationship supporting multiple linked subjects. Its exact FK enforcement pattern is a physical-schema freeze blocker and must not remain a generic unchecked type/ID pair.
+- Approval requests use typed nullable tenant-safe subject references for the supported subject inventory; generic unchecked `subject_type/subject_id` is not accepted.
+- Approval decisions belong to one authoritative `approval_decisions` ledger. Quorum is evaluated atomically under a lock on the parent request.
+- Audit disposal is related to retention/hold state and requires separate valid Legal Authority and Security Authority decisions.
+
+The complete table/column cardinalities and exact FK strategy for evidence links and approval subjects remain to be drawn and reviewed before physical-schema approval. Country-specific legal review and RPO/RTO selection remain open. This ERD addendum records requirements, not a completed or approved physical ERD. No implementation is authorized.
