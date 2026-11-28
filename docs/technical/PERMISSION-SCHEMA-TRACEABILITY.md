@@ -1,0 +1,84 @@
+# Founder OS — Permission-to-Schema Traceability V1.0
+
+**Status:** Proposed reconciliation for product-owner review  
+**Policy source:** `PERMISSION-MATRIX.md` V1.0 (approved)  
+**Branch:** `architecture/technical-spec-v1`  
+**Scope:** Logical schema and enforcement traceability only  
+**Implementation boundary:** No migrations, SQL, ORM models, application code, or database changes are authorized.
+
+## 1. Purpose
+
+This document maps each approved permission-policy obligation to the logical data structures and enforcement responsibilities needed to implement it. It is a design traceability aid, not a claim that the proposed entities already exist in a database.
+
+## 2. Traceability matrix
+
+| Approved policy requirement | Logical schema support | Enforcement responsibility | Verification evidence |
+|---|---|---|---|
+| Five organization-specific roles | `memberships.role_key` and membership status | Resolve role from active membership; deny by default | Role-by-action positive and negative tests |
+| Restricted Founder access | Membership role plus `access_grants` | Organization-wide ordinary operational visibility; sensitive records require explicit grant | Founder denied confidential record without grant; allowed within grant |
+| Executive delegated administration | `memberships`; `approval_delegations` where approval authority is delegated | Check explicit admin capability, scope, action and expiry | Admin cannot perform undelegated admin or sensitive action |
+| Department Lead scope | `departments`; department references on domain records; membership-to-department assignment model (must be finalized) | Enforce assigned department on every read/write | Cross-department access denied |
+| Contributor assigned/shared scope | Domain owner/assignee references; explicit sharing/access grants | Enforce own/assigned/shared record scope | Unassigned and unshared records denied |
+| Viewer/Advisor read-only scope | `access_grants` or explicit share grants | Permit only read actions for explicitly shared resources; expiry/revocation enforced | Writes and default exports denied |
+| Sensitive employee/financial/legal access | `access_grants` | Validate subject, organization, resource/classification, actions, validity and revocation | Missing, expired, revoked or mismatched grants denied |
+| Approval-required actions | `approval_requests`, `approval_decisions` | Server-side state machine and eligible approver validation | No action completes before required approval |
+| No self-approval | Requester/approver membership references | Compare stable membership identities in transactional approval path; delegation cannot bypass | Self-approval denied, including role elevation/delegation cases |
+| Delegated approver authority | `approval_delegations` | Enforce action, scope, limit, validity and revocation | Out-of-scope/expired delegation denied |
+| Immutable audit history | `audit_events` | Runtime DB role INSERT/SELECT only; DB-level UPDATE/DELETE rejection; tightly controlled ownership | Runtime role cannot update/delete or disable protection |
+| Audit read restrictions | `memberships` plus permission policy | Authorize audit reads separately and audit privileged reads | Unauthorized audit access denied and recorded |
+| Emergency access | `emergency_access_requests`, `emergency_access_reviews` | Strong verification, minimum scope, expiry, notifications and independent review | Emergency access limited, logged and reviewable |
+| Data exports | `audit_events`; export job/evidence record (specific entity decision remains open) | Check export scope; sensitive and bulk export approval; protect generated artifacts | Export records actor, scope, purpose, timestamp and outcome |
+| Tenant isolation | `organization_id`; composite tenant-scoped unique keys/FKs; RLS | Derive tenant from authenticated server context; validate active membership on every operation | Cross-tenant FK, API, background job and RLS tests fail closed |
+| Suspension/removal | `memberships.status` plus lifecycle fields or append-only lifecycle events | Revoke sessions/tokens and authorization caches; preserve historical actor attribution | Suspended/removed user denied promptly; history retained |
+| No ordinary permanent deletion | Status/archive lifecycle and audit evidence | Deny hard delete in application roles; exceptional erasure governed separately | Delete requests cannot bypass retention/legal hold controls |
+| Issues and risk distinction | `issues`, `risks`, optional issue-to-risk relationship | Keep separate workflows and histories | Issue can exist without risk; linkage remains tenant-safe |
+| Review-entry references | Typed nullable FKs preferred, or strict allow-listed type/ID | Verify target type and same-organization ownership | Invalid type, missing target and cross-tenant target rejected |
+
+## 3. Proposed logical entities and purpose
+
+| Entity | Purpose | Key design notes |
+|---|---|---|
+| `access_grants` | Explicit sensitive-record/resource access | Subject and grantor memberships; resource/classification; action set; reason; start/expiry/revocation |
+| `approval_requests` | Reusable approval workflow for different action types | Requester membership, action/target, reason, status, timestamps and validated payload |
+| `approval_decisions` | Approver outcomes | Approver membership, outcome, reason and timestamp; requester must differ |
+| `approval_delegations` | Explicit delegated approval authority | Action/scope/limit, start/expiry/revocation; no self-approval loophole |
+| `emergency_access_requests` | Emergency access request/grant lifecycle | Identity verification, reason, incident context, minimum scope, grantor, expiry/revocation |
+| `emergency_access_reviews` | Independent post-event review | Reviewer membership, findings, outcome and review timestamp |
+| `audit_events` (hardened) | Append-only accountability record | Runtime insert-only privilege; update/delete rejection; optional external tamper-evidence |
+| `issues` | Risks & Issues workflow entity | Distinct from risks; optional tenant-safe relationship |
+| Membership lifecycle fields or event entity | Suspension/removal/reinstatement evidence | Preserve actor attribution; revoke active sessions/tokens |
+
+These entities are proposed logical design. The final field-level schema, constraints, indexes, deletion behavior and ORM representation require review before migration generation.
+
+## 4. Important design caveats and unresolved decisions
+
+1. **Department assignment:** The current schema references departments on business records but does not fully define how a membership is assigned to one or more departments. Decide whether to add a membership-department join entity with effective dates and a primary department indicator.
+2. **Approval cardinality:** Decide whether each action type requires one approver, a quorum, sequential stages, or conditional combinations. The proposed `approval_decisions` structure must enforce the selected cardinality.
+3. **Decision approvals:** Decide how existing `decision_approvals` rows map to the general approval workflow. There must be one authoritative approval outcome, not competing records.
+4. **Export evidence:** Decide whether exports need a dedicated `export_jobs`/artifact record in addition to audit events. Generated files require private storage, expiry and access controls.
+5. **Audit threat model:** Database triggers and runtime privilege restrictions protect against application-role tampering, not an unrestricted database owner/superuser. Decide whether external append-only archival or cryptographic checkpoints are required.
+6. **Membership revocation:** Decide between lifecycle columns and a dedicated append-only membership event table. Either approach must invalidate active sessions/tokens and authorization caches.
+7. **Review-entry references:** Prefer typed composite FKs. If an allow-listed type/ID pair is chosen, document the absence of a conventional FK and enforce same-tenant target validation in services.
+8. **Financial threshold:** Configure threshold and currency basis per organization before enabling the workflow.
+9. **Emergency review deadline:** The permission matrix proposes a 24-hour target; confirm or change before release.
+10. **Retention and erasure:** Define jurisdiction-aware retention, legal hold, privacy erasure and audit retention policy before production.
+
+## 5. Required security and data-integrity tests
+
+- Every role/action combination is tested for both permitted and forbidden cases.
+- Founder sensitive-data access without an explicit active grant is denied.
+- Department, assignment and explicit-share boundaries are enforced on reads and writes.
+- Suspended membership cannot read, mutate, approve, export or download attachments.
+- Requester cannot approve their own request, including via delegation or membership/role changes.
+- Delegated approver cannot exceed action, scope, limit or validity.
+- Runtime DB role cannot UPDATE or DELETE audit rows and cannot disable audit protections.
+- Cross-organization references are rejected by composite foreign keys and service authorization.
+- Emergency grants expire, revoke and require independent review; audit history remains protected.
+- Sensitive and bulk exports require correct authorization and generate evidence.
+- Tests use the non-owner application DB role and validate RLS/tenant context across pooled connections and background jobs.
+
+## 6. Review status
+
+This traceability matrix is prepared for product-owner review. It does not imply that any proposed entity, constraint, trigger, policy or test has been implemented.
+
+**No migrations have been generated or executed. No application code has been started. No changes have been made to `main`.**
