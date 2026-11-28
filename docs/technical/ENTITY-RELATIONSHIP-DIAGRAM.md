@@ -426,3 +426,12 @@ Represent the approved Legal Authority model in the logical ERD:
 The Founder appoints the primary and backup, but appointment changes require independent approval under the applicable approval policy. A Legal Authority cannot approve their own appointment/change or their own disposal request. The same person cannot satisfy both disposal authority approvals. If either authority is unavailable, conflicted, expired or ineligible, disposal remains pending. No appointment silently renews. All tenant-owned relationships use organization-safe composite foreign keys and preserve historical appointment evidence.
 
 This policy adds logical ERD requirements only; it does not create physical tables or migrations.
+
+
+## Owner-approved Department Classification Owner appointment policy
+
+Represent the approved policy in the logical ERD with department-scoped primary and backup Classification Owner appointments, each linked to an organization, department and eligible membership. Record appointment role, scope, appointing Founder membership, reason, effective dates, maximum one-year expiry, status, review history, backup activation trigger and replacement/revocation history.
+
+The Founder appoints both roles for each department. Appointment, renewal, replacement and scope changes require independent approval and audit evidence. Both appointments are reviewed at least every six months; no silent renewal is permitted. The backup acts only when the primary is unavailable, conflicted or ineligible and only within the recorded department scope. Neither owner may approve their own appointment or an approval-required classification downgrade they requested. Preserve existing independent approval for Confidential/Restricted downgrades and existing Security Authority dispute escalation. All tenant-owned relationships use organization-safe composite foreign keys.
+
+This is a logical ERD requirement only; it does not create physical tables or migrations.
