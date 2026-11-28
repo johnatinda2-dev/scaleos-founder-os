@@ -201,3 +201,13 @@ Future schema and migration design must represent suspension and removal as dist
 Removal ends active membership and must revoke active sessions, tokens, credentials, access grants and cached authorization state. Removal must preserve the membership record and historical audit events, approvals, assignments and attributable work according to retention/access policy. Persist the actor, reason and timestamp for suspension, restoration and removal. Enforce the existing independent approval workflow for removals classified as sensitive or approval-required.
 
 A returning person must receive a new membership identity linked to the prior membership through a tenant-safe relationship. Do not reactivate or rewrite the removed membership record. Verification must cover access revocation, restoration authorization, sensitive-removal approval, historical preservation and linked rejoining. No migrations or application code are authorized.
+
+## Owner-approved audit retention and tamper-evidence requirements
+
+Future schema and migration design must preserve audit events as append-only, immutable records. Application, Founder and administrative runtime roles must not update or delete historical events. Enforce restrictions through database grants and database-level mutation guards; ensure runtime roles do not own audit tables and cannot bypass protections. Preserve event attribution, timestamp, tenant scope and integrity metadata.
+
+Support authorized, auditable organization retention policies with periods that comply with applicable legal, regulatory and contractual obligations. Model legal/investigation holds so scheduled disposal is suspended for affected evidence. Any authorized disposal must first preserve evidence required by law, contract, policy or active hold; disposal must be controlled, scoped, attributable and audited.
+
+Critical audit events must be copied to a separately protected external tamper-evident archive that supports integrity verification. Record archive creation, verification, restoration, retention changes and authorized disposal in audit evidence. External archive controls supplement primary database immutability.
+
+Verification must cover mutation denial, role privilege boundaries, retention changes, legal holds, preservation-before-disposal, archive integrity and audit of archive/disposal operations. Before implementation, define event-class retention schedules, jurisdiction rules, archive technology/provider, verification cadence and disposal authority. No migrations or application code are authorized.
