@@ -337,7 +337,7 @@ This is a logical schema decision only; no migration or application code is crea
 
 **Separation of duties:** Every approver must be an active member with explicit authority for that action and scope. Neither approval slot may be filled by the requester. Two approvals must come from two distinct people/memberships; delegation cannot cause one person to satisfy both approval slots. A requester cannot approve through a delegated identity or by changing roles after submission. If the required number of eligible independent approvers is unavailable, the request remains pending.
 
-**Still to decide before release:** whether two high-risk approvals are collected in parallel or in sequential stages; exact action-specific rejection/resubmission behavior; and the organization-specific financial thresholds/currency basis. This decision does not authorize migrations or application code.
+**Still to decide before release:** exact action-specific rejection/resubmission behavior and organization-specific financial thresholds/currency basis. High-risk approvals are owner-approved to run in parallel. This decision does not authorize migrations or application code.
 
 
 ## Owner-approved schema decision — typed review-entry references
@@ -361,3 +361,16 @@ This is a logical schema decision only; no migration or application code is crea
 **Verification before migration approval:** Test each of the six valid references, an entry with no reference, rejection of multiple simultaneous references, rejection of nonexistent targets, rejection of cross-organization targets, and the documented delete/archive behavior.
 
 **Status:** Owner-approved logical schema decision. Documentation only; no executable SQL, migration or application code is authorized by this decision.
+
+
+## Owner-approved decision — parallel high-risk approvals
+
+**Decision:** The two independent approvals required for high-risk approval-required actions are collected in parallel. Both eligible approvers receive the same request independently; neither approval is contingent on the other approver acting first.
+
+**Completion rule:** The request remains pending until two distinct, authorized and eligible approver memberships have approved it. The requester cannot approve their own request. The two approval decisions must come from different people, and delegation cannot allow one person to occupy both approval positions. A single approval is insufficient for a high-risk request.
+
+**Schema and evidence:** Preserve each decision as a separate approval-decision record linked to the same approval request, including approver membership, outcome, reason/comment and decision timestamp. Preserve the request's required approval count, risk classification and immutable policy snapshot. The request may transition to approved only when the required two affirmative decisions are recorded. Do not infer completion from notification delivery or assignment status.
+
+**Verification:** Test that both approvers can act independently; the first approval leaves the request pending; the second distinct eligible approval completes it; duplicate or self-approval is rejected; a rejection does not count as an approval; and concurrent decisions cannot over-count the required quorum.
+
+**Still open:** Define the exact rejection/resubmission lifecycle, including whether a rejected request is terminal or may be resubmitted as a new version/request. No migrations or application code are authorized by this decision.
