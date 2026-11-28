@@ -1,42 +1,55 @@
-# Handoff: Sales → Supply Chain / Ops
+# Handoff: Sales → Delivery / Ops
 
 **Purpose**  
-Ensure what was sold is clearly understood and can be delivered without the founder having to re-explain the deal.
+Ensure what was sold is clearly understood and can be delivered only after commercial authorization — without the founder having to re-explain the deal.
 
 ## Trigger
 
-Deal is marked **Closed Won** in the Sales CRM (usually the same moment as the Finance handoff).
+Deal reaches **Delivery Authorized** in the commercial workflow.
 
-## Required Payload
+This normally means:
+- Agreement Signed, **and**
+- Invoice Issued, **and**
+- Deposit Paid (or explicit Founder override recorded)
 
-| Field                          | Required | Notes |
-|--------------------------------|----------|-------|
-| Customer name & key contacts   | Yes      | |
-| WhatsApp number(s)             | Yes      | Primary communication channel |
-| Package / Offer sold           | Yes      | Exact name and scope |
-| Scope of work / Deliverables   | Yes      | What is included and what is not |
-| Success / Acceptance criteria  | Preferred| How we know delivery is complete |
-| Agreed start date or window    | Yes      | |
-| Special requirements or notes  | Preferred| Anything discovered in sales process |
-| Proposal / Contract link       | Yes      | |
-| Deposit / Payment status       | Preferred| Linked to Finance status |
+**Do not** start delivery on Agreement Signed alone.
+
+## Required Payload (Mandatory)
+
+| Field | Required | Notes |
+|-------|----------|-------|
+| Customer name & key contacts | Yes | |
+| WhatsApp number(s) | Yes | Primary communication channel |
+| Payment authorization status | Yes | Must show Delivery Authorized |
+| Package / Offer sold | Yes | Exact name |
+| Scope of work / Deliverables | Yes | What is included and excluded |
+| Acceptance criteria | Yes | How we know delivery is complete |
+| Agreed start date or window | Yes | |
+| Customer expectations / notes | Preferred | From discovery |
+| Proposal / Contract link | Yes | |
+| Delivery owner | Yes | Named person or role |
 
 ## Process
 
-1. Sales completes the delivery-related fields when marking Closed Won.
-2. Ops is notified.
-3. Ops creates the delivery / project / onboarding record.
-4. Ops confirms understanding of scope within 24–48 hours (or raises questions back to Sales).
-5. Customer is onboarded according to the Ops process.
-6. Sales stays lightly informed of major delivery milestones but does not own delivery.
+1. Finance (or Founder) marks **Delivery Authorized** once deposit rules are met.
+2. Sales ensures all mandatory delivery fields are complete.
+3. Ops is notified.
+4. Ops reviews the handoff within 24–48 hours.
+5. **Ops may reject** an incomplete or unclear handoff and return it to Sales with specific gaps.
+6. Once accepted, Ops creates the delivery / project / onboarding record.
+7. Customer is contacted for kickoff / onboarding.
+8. Sales stays informed of major milestones but does not own delivery.
 
 ## Definition of Done
 
-- Ops has accepted the job.
-- Delivery record exists.
-- Customer has been contacted for onboarding / kickoff.
+- Delivery Authorized status is confirmed
+- Ops has accepted the job (or formally rejected with reasons)
+- Delivery record exists
+- Customer has been contacted for onboarding / kickoff
 
-## Critical Rule
+## Critical Rules
 
-**Sales sells. Ops delivers.**  
-If scope was unclear or over-promised, it must be resolved between Sales and Ops (with Founder if needed) before delivery begins. Do not let the customer become the messenger of internal misalignment.
+1. **No Delivery Authorized = no delivery work starts.**
+2. **Sales sells. Ops delivers.**
+3. Incomplete handoffs must be rejected, not “worked around”.
+4. If scope was over-promised, resolve between Sales and Ops (Founder if needed) before work begins. Do not make the customer the messenger of internal misalignment.
