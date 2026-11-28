@@ -170,7 +170,7 @@ The API contract must cover sensitive access grants and revocation; department/a
 
 Add tests for all approved approval cardinality and rejection rules; sensitive-grant duration/renewal/revocation; emergency activation fallback and independent review; stale/missing FX blocking and override approval; retention/hold/archive/disposal controls; classification-owner scope and dispute escalation; Security Authority appointment expiry/review; export artifact protection; and tenant isolation across every new governance record.
 
-**Status:** Technical specification reconciliation only. Legal Authority appointment and department Classification Owner appointment workflow remain governance dependencies. No migrations or application code are authorized.
+**Status:** Technical specification reconciliation only. Legal Authority and Department Classification Owner appointment policies and the jurisdiction-aware compliance policy are owner-approved and documented. Country-specific legal assessments and provider selections remain production prerequisites. No migrations or application code are authorized.
 
 
 ## Owner-approved Legal Authority governance capability
