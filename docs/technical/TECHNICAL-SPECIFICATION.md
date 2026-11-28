@@ -175,7 +175,7 @@ Add tests for all approved approval cardinality and rejection rules; sensitive-g
 
 ## Owner-approved Legal Authority governance capability
 
-Founder OS must support a Founder-appointed primary and separate backup Legal Authority. Each appointment has explicit scope, a maximum one-year term, six-month review cadence, appointing actor, effective dates, backup activation conditions and historical replacement/revocation evidence. Appointment changes require independent approval under the applicable approval policy; the appointee cannot approve their own appointment or change. No silent renewal is permitted.
+Founder OS must support a primary and separate backup Legal Authority appointed by the Founder. Each appointment has explicit scope, a maximum one-year term, six-month review cadence, appointing actor, effective dates, backup activation conditions and historical replacement/revocation evidence. Appointment changes require independent approval under the applicable approval policy; the appointee cannot approve their own appointment or change. No silent renewal is permitted.
 
 The audit-disposal workflow must require two distinct, independent, currently eligible approvals: one from the Legal Authority and one from the Security Authority. Neither authority may approve its own disposal request, and one person cannot fill both roles. If either authority is unavailable, conflicted, expired or ineligible, disposal remains pending. Existing retention, legal-hold, preservation and append-only audit controls remain mandatory.
 
