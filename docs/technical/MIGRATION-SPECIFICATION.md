@@ -577,3 +577,21 @@ The owner approved the physical-schema design direction on 2026-11-28. Any futur
 10. Do not select PostgreSQL major version, partition interval, external providers, country legal rules or RPO/RTO from assumptions.
 
 Country-specific legal review and business-approved RPO/RTO remain release prerequisites. This approval is documentation/design direction only; it does not authorize executable SQL, migration files, data transformation, ORM models, application code or deployment. A separate implementation authorization is required after physical schema approval.
+
+
+## Physical schema reconciliation V1.1 — migration safety requirements
+
+The controlling proposed physical model is documented in [PHYSICAL-DATABASE-SCHEMA-REVIEW.md](PHYSICAL-DATABASE-SCHEMA-REVIEW.md). No migration is authorized by this documentation update.
+
+Before any future migration proposal:
+
+1. Inventory every source environment, database, backup and deployed schema that may contain legacy `decision_approvals` rows. Repository code-search results alone do not prove that source data is absent.
+2. Produce source counts and a row-level reconciliation manifest covering organisation, actor membership, outcome, timestamp, reason/evidence, duplicate/orphan/ambiguous rows and exact target `approval_decisions` mapping.
+3. Do not discard or fabricate approval history. Preserve unresolved rows in a restricted immutable archive and block cutover until disposition is approved.
+4. Plan tenant-safe composite keys and typed FK creation order, including pending-subject → approval-request → subject approval-reference transaction sequencing where necessary.
+5. Backfill normalized evidence, recipient, data-subject, region, transfer, incident and legal-hold junctions with pre/post counts, duplicate checks and tenant-integrity validation.
+6. Verify retention schedules are linked only from schedule to processing activity; remove any draft reciprocal FK before schema approval.
+7. Test approval quorum, rejection races, legal-hold/disposal locking, active-membership checks, and append-only audit controls using non-owner runtime credentials.
+8. Validate restore, RPO/RTO and archive integrity before production cutover; these objectives remain unselected pending business approval.
+
+This is a migration planning constraint only. It does not authorize executable SQL, migrations, backfill, ORM models, application code or deployment.
