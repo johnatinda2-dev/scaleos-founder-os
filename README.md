@@ -68,9 +68,9 @@ Marketing ──► Sales ──► Delivery ──► Customer Success
 
 ### Critical Handoffs
 
-1. **Marketing → Sales**: Qualified leads with agreed definition, source, and context
-2. **Sales → Finance**: Agreement / Won deals → invoicing and collection
-3. **Sales → Delivery**: Won deals → onboarding and fulfilment
+1. **Marketing → Sales**: Qualified leads with temperature-based SLA (Hot: 5–15 min)
+2. **Sales → Finance**: Agreement Signed → Invoice → Deposit Paid → Delivery Authorized
+3. **Sales → Delivery**: Delivery Authorized → onboarding and fulfilment
 4. **Delivery → Customer Success**: Completed delivery → retention and feedback
 5. **Finance → All**: Cash position, runway, and unit economics that constrain decisions
 6. **IT → All**: Access, security, and tool reliability
@@ -107,27 +107,13 @@ Existing repos may map current folders into this standard over time. New work sh
 
 Every process / SOP document should include:
 
-- **Purpose**
-- **Scope**
-- **Trigger**
-- **Inputs**
-- **Step-by-step workflow**
-- **Decision rules**
-- **Responsible owner**
-- **Tools**
-- **Outputs**
-- **KPIs**
-- **Failure handling**
-- **Handoffs**
-- **Improvement process**
+- **Purpose** · **Scope** · **Trigger** · **Inputs** · **Step-by-step workflow** · **Decision rules** · **Responsible owner** · **Tools** · **Outputs** · **KPIs** · **Failure handling** · **Handoffs** · **Improvement process**
 
 See `standards/process-document-template.md`.
 
 ---
 
 ## Pricing Standard (Single Systems)
-
-When a system is sold standalone:
 
 | Tier | Role |
 |------|------|
@@ -154,14 +140,14 @@ Implementation fees are charged separately on Growth and Premium. Full Business 
 
 ```text
 scaleos-founder-os/
-├── README.md                 # This file — canonical architecture
-├── architecture/             # System maps, data flows, ownership
-├── standards/                # Repo structure + process templates
+├── README.md                 # Canonical architecture
+├── architecture/             # System maps, data flows
+├── standards/                # Process template + repo standards
 ├── cadence/                  # Daily / Weekly / Monthly / Quarterly
-├── governance/               # Roles, decision rights, decision log
-├── handoffs/                 # Interface contracts between systems
-├── metrics/                  # Company-level dashboards & north-star metrics
-├── onboarding/               # How to install ScaleOS in a real business
+├── governance/               # Ownership matrix, decision log
+├── handoffs/                 # Interface contracts
+├── metrics/                  # Company scorecard
+├── onboarding/               # Installation playbook
 └── assets/
 ```
 
@@ -171,15 +157,18 @@ scaleos-founder-os/
 
 - [x] Master repository created
 - [x] Canonical architecture defined
-- [x] Links to existing system repositories
+- [x] System map aligned with canonical architecture
 - [x] Standard repo structure defined
-- [ ] Process document template published
-- [ ] Cadence (Daily / Weekly / Monthly / Quarterly) fully documented
-- [ ] Ownership matrix complete
-- [ ] Company dashboard definition
-- [ ] Decision log template
-- [ ] All handoff contracts verified and consistent
-- [ ] Installation playbook for full OS
+- [x] Process document template published
+- [x] Control cadence (Daily / Weekly / Monthly / Quarterly) documented
+- [x] Ownership matrix complete
+- [x] Decision log template
+- [x] Company scorecard (measurable KPIs)
+- [x] Marketing → Sales SLA by temperature
+- [x] Sales → Finance commercial stage sequence
+- [x] Installation playbook (Diagnostic → 30-Day Review)
+- [ ] Remaining handoff contracts fully verified
+- [ ] Multi-system rollout phases detailed
 
 ---
 
