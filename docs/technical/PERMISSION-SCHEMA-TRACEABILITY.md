@@ -291,3 +291,18 @@ All lifecycle transitions must be attributable and audited. No migrations or app
 **Required tests:** owner-first routing; unresolved escalation; unauthorized decision rejection; independence/self-approval; protective classification during dispute; blocked downgrade/publication/access expansion; complete decision evidence; and designation/reassignment audit history.
 
 **Open before migration approval:** Security Authority appointment/role and backup coverage, response deadline, and external/legal appeal path. No migrations or application code are authorized.
+
+## Owner-approved Security Authority appointment policy
+
+| Owner-approved rule | Schema / authorization consequence |
+|---|---|
+| Founder appoints primary Security Authority | Store explicit designation, scope, effective date and appointing actor; audit appointment. |
+| Separate authorized backup is required | Preserve distinct primary and backup assignments, scopes and documented activation conditions. |
+| Backup authority is limited | Backup status grants no authority beyond explicitly assigned scope and active conditions. |
+| Primary and backup cannot approve their own approval-required actions | Apply requester/approver independence checks to appointment and approval workflows. |
+| Appointment lifecycle is controlled | Appointment, replacement, scope change and revocation follow applicable independent approval requirements and retain actor, reason, effective time and immutable history. |
+| Founder cannot bypass governance controls | Founder appointment power remains subject to required independent approval and conflict-of-interest rules. |
+
+**Required tests:** primary/backup distinction; scope/effective dates; authorized appointment changes; independent approval; self-approval/conflict denial; backup activation/deactivation; no implicit authority escalation; and retained historical attribution.
+
+**Open before migration approval:** backup activation triggers, appointment review cadence and exact approval routing for appointment changes. No migrations or application code are authorized.
