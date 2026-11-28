@@ -202,3 +202,45 @@ Classifications are defaults; perform a field-level data inventory before produc
 
 ---
 This document adds database design without replacing existing business documentation or the product technical specification. No database migrations or application code are created by this document.
+
+
+## Phase 2 correction — tenant-safe relationships and authorization baseline
+
+This section supersedes any earlier ambiguous wording in this document where a plain FK is described as sufficient for tenant isolation.
+
+### Tenant-safe key and FK pattern
+- Every tenant-owned parent table MUST declare `UNIQUE (organization_id, id)` in addition to its UUID primary key.
+- Every FK from one tenant-owned table to another tenant-owned table MUST include both columns: `FOREIGN KEY (organization_id, parent_id) REFERENCES parent_table (organization_id, id)`. A child may not reference a parent from another organization.
+- Every user-attributed field on a tenant-owned row (owner, assignee, creator, approver, reviewer, actor) MUST resolve through the product-local `memberships` row using `FOREIGN KEY (organization_id, user_id) REFERENCES memberships (organization_id, user_id)`, with membership status checked as active at authorization time. Add nullable semantics only where the workflow permits it.
+- `memberships` retains `UNIQUE (organization_id,user_id)`; add `UNIQUE (organization_id,id)`. `users` remain product-local identities, not cross-product identities.
+- Tenant-scoped unique constraints use organization scope or the appropriate tenant-owned parent scope. Never use a globally unique business number unless explicitly required.
+- RLS is defense in depth. Set tenant context only from authenticated server-side identity within each transaction; clear it safely on pooled connections. Service policies must still verify membership and role.
+
+### Permission enforcement baseline
+- Define permissions as actions on resource types, not UI visibility. Every read, create, update, transition, export, attachment download and webhook action is authorized server-side.
+- Resolve role from the active organization membership; deny by default. Validate object organization, membership status, resource assignment and restricted-field policy before returning data.
+- Privileged actions (role changes, approvals, exports, deletion, finance posting, legal privileged access, IT grants) require explicit permission and append-only audit evidence. Apply separation of duties where stated by product rules.
+- Background jobs and webhook handlers use narrowly scoped service identities, organization context and idempotency keys; never bypass tenant constraints.
+- Use soft archive/status for business records. Hard deletion is restricted by retention, legal hold, ledger, audit and evidence requirements.
+
+### Required database and authorization tests
+- Cross-tenant parent FK insertion is rejected by PostgreSQL.
+- Cross-tenant user/membership assignment is rejected.
+- Suspended membership cannot read or mutate tenant records.
+- Every protected endpoint rejects missing/invalid organization context and unauthorized roles.
+- RLS tests run with non-owner application DB role (not superuser/bypassrls).
+- Tenant context does not leak across pooled connections or background jobs.
+- Export/download and privileged-read audit events are recorded.
+
+### Migration naming and execution convention
+Use ordered, product-local, immutable migration files: `YYYYMMDDHHMMSS_<sequence>_<short_description>`. Never edit a migration already applied to a shared environment. Prefer expand → backfill → validate → contract for non-empty production databases. Each migration must have a tested rollback where safe, or a documented forward-repair plan for irreversible data transformations. Generate migrations only after field-level owner sign-off.
+
+
+## Phase 2 domain correction — issues
+Add the missing `issues` domain table because the technical specification explicitly includes an Issue entity and a Risk, Issue & Exception workflow.
+
+**issues proposed columns:** id UUID PK; organization_id UUID NOT NULL; title VARCHAR(200) NOT NULL; description TEXT NULL; severity low|medium|high|critical; status open|triaged|in_progress|blocked|resolved|closed; department_id UUID NULL; objective_id UUID NULL; risk_id UUID NULL; owner_user_id UUID NOT NULL; due_date DATE NULL; resolution TEXT NULL; created_by UUID NOT NULL; resolved_at TIMESTAMPTZ NULL; created_at, updated_at TIMESTAMPTZ.
+
+**Constraints:** UNIQUE(organization_id,id); composite tenant-safe FKs to departments/objectives/risks/memberships; CHECK resolved_at is set only for resolved/closed states; indexes on (organization_id,status,severity), (organization_id,owner_user_id,status), (organization_id,due_date). Risk linkage is optional; an issue is not automatically a risk. Use append-only status history/audit events.
+
+**Review entry correction:** replace untyped `reference_id` with `reference_type` + `reference_id` and a strict server-side allow-list, or preferably typed nullable FKs for metric_snapshot, objective, decision, risk, issue and initiative. Never accept arbitrary table names from a client.
