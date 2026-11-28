@@ -402,3 +402,15 @@ The organization-specific threshold and default currency must be maintained as c
 **Unresolved configuration details:** the approved model does not select an exchange-rate provider or prescribe the permitted age of a rate. Define the authoritative rate source, fallback behavior, and stale/missing-rate handling before implementation. A commitment must not silently bypass approval because a conversion rate is unavailable.
 
 **Status:** Owner-approved logical policy and schema requirement. No migrations or application code are authorized.
+
+## Owner-approved approval delegation policy
+
+Approval delegations must be explicit, scoped, time-limited and auditable. Each delegation records the delegator, delegate, organization, permitted action types, applicable resource or organizational scope, start time, expiry time, creation reason and revocation metadata. A delegation cannot grant authority that the delegator does not hold and cannot expand the delegator's own scope.
+
+Delegations become effective only within their stated validity window. They may be revoked immediately by an authorized actor; revocation must be audited and must prevent the delegation from authorizing subsequent decisions. Expired or revoked delegations cannot authorize new approvals. Existing approval decisions remain attributable to the person who actually made them and retain the delegation context used at decision time.
+
+Delegation must never permit a requester to approve their own request. For high-risk actions requiring two distinct independent approvers, one person cannot fill both approval slots, whether acting directly or through delegation. Delegation cannot be chained or re-delegated unless a separate policy explicitly authorizes that behavior; the initial implementation must not assume such permission.
+
+**Verification:** Test scope boundaries, start and expiry enforcement, immediate revocation, unauthorized scope expansion, self-approval prevention, distinct-approver enforcement under delegation, and audit attribution. Delegation changes must not retroactively alter completed decisions.
+
+**Status:** Owner-approved logical policy and schema requirement. No migrations or application code are authorized.
