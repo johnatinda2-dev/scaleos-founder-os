@@ -266,3 +266,13 @@ While a dispute is open, retain the more protective disputed classification. Blo
 **Migration verification:** owner-first routing; escalation; designated-authority validation; independence/self-approval; protective classification enforcement; blocked premature downgrade/publication/access expansion; complete decision audit evidence; and appointment/reassignment history.
 
 Before migration approval, finalize the Security Authority role/appointment and backup coverage, response deadline, and external/legal appeal path. This is a logical migration requirement only; no executable SQL, migration or application code is authorized.
+
+## Owner-approved Security Authority appointment migration requirements
+
+Support an explicit designation of a primary Founder OS Security Authority appointed by the Founder and a separate authorized backup. Persist each designation's scope, effective date, appointing actor and lifecycle status; retain historical appointment evidence after replacement or revocation. Document backup activation conditions and enforce only the backup's expressly assigned scope when active.
+
+Appointment, replacement, scope changes and revocation must follow applicable independent approval requirements and be attributable, reasoned and audited. Neither primary nor backup may approve their own approval-required actions. Founder appointment authority does not bypass required independent approval or conflict-of-interest controls.
+
+**Migration verification:** primary/backup distinction; designation scope and effective dates; authorized appointment lifecycle; independent approval; self-approval/conflict denial; backup activation/deactivation; least-privilege enforcement; and historical appointment audit preservation.
+
+Before migration approval, finalize backup activation triggers, appointment review cadence and exact approval routing for appointment changes. This is a logical migration requirement only; no executable SQL, migration or application code is authorized.
