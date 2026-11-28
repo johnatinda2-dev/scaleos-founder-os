@@ -387,3 +387,18 @@ This is a logical schema decision only; no migration or application code is crea
 **Verification:** Test immediate rejection; prevention of later approval; rejection racing with an approval; resubmission creates a distinct request; the new request starts with zero decisions and the correct current policy snapshot; prior request and decisions remain readable and unchanged; and cross-organization resubmission links are rejected.
 
 **Status:** Owner-approved logical workflow and schema requirement. Exact UI wording and any appeal/escalation path are not defined by this decision. No migrations or application code are authorized.
+
+
+## Owner-approved financial approval threshold model
+
+Each organization configures its own financial commitment approval threshold. The threshold is denominated in the organization's configured default currency.
+
+For a commitment denominated in the organization's default currency, compare its amount directly with the configured threshold. For a commitment in another currency, normalize the amount into the organization's default currency using an exchange rate recorded for that commitment at the time it is made. Retain the original amount and currency, the normalized amount and currency, the exchange rate used, the rate timestamp, and the rate source/evidence so the decision can be reconstructed during audit. Do not overwrite the original transaction amount with the converted value.
+
+A commitment above the configured threshold requires at least one independent authorized approver. If the commitment is also classified as high-risk, the existing two-distinct-approver rule applies. The requester cannot approve their own commitment. The applicable approval count and policy snapshot must be captured on the approval request when submitted.
+
+The organization-specific threshold and default currency must be maintained as controlled configuration, with changes authorized and audited. Comparisons must use a documented precision/rounding rule; the exact rounding convention remains a technical specification item.
+
+**Unresolved configuration details:** the approved model does not select an exchange-rate provider or prescribe the permitted age of a rate. Define the authoritative rate source, fallback behavior, and stale/missing-rate handling before implementation. A commitment must not silently bypass approval because a conversion rate is unavailable.
+
+**Status:** Owner-approved logical policy and schema requirement. No migrations or application code are authorized.
