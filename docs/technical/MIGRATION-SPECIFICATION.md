@@ -286,3 +286,13 @@ Expired or revoked appointments must not authorize decisions or approvals; do no
 **Migration verification:** six-month due-date calculation; event-triggered reviews; expiry/revocation enforcement; no implicit extension; review history and audit evidence; overdue escalation; and controlled replacement/scope changes.
 
 Before migration approval, finalize the overdue escalation recipient and grace/escalation timing. This is a logical migration requirement only; no executable SQL, migration or application code is authorized.
+
+## Owner-approved Security Authority overdue-review escalation migration requirements
+
+The migration design must support the owner-approved overdue escalation schedule for primary and backup Security Authority appointment reviews. When a review becomes overdue, notify the primary Security Authority immediately. If the review remains incomplete 24 hours after becoming overdue, notify the backup. If it remains incomplete 48 hours after becoming overdue, escalate to the Founder. All intervals are measured from the overdue timestamp, not from the time a prior notification is delivered.
+
+Persist sufficient review/escalation state to identify the appointment under review, due/overdue timestamp, current completion status and escalation stage. Preserve each notification/escalation as attributable append-only evidence, including recipient, stage, timestamp and delivery/result status. The review obligation must remain open until the review is completed and recorded; neither notification nor escalation closes it. Later escalation stages must not be issued once the review is completed.
+
+**Migration verification:** due-to-overdue transition; immediate primary notification; 24-hour backup notification; 48-hour Founder escalation; completion before a threshold suppresses later stages; notification failure does not close the review; open obligation persists until completion; escalation events are attributable and duplicate-safe; and audit history cannot be altered or deleted.
+
+**Status:** Owner-approved logical migration requirement only. No executable SQL, migration or application code is authorized.
