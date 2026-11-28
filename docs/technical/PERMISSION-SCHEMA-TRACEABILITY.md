@@ -276,3 +276,18 @@ All lifecycle transitions must be attributable and audited. No migrations or app
 **Required tests:** creator classification validation; owner assignment and reassignment; authorized review/upgrade; independent Confidential/Restricted downgrade approval; self-approval rejection; unchanged classification while pending; audit completeness; missing/invalid classification; dispute escalation; and attempted access-control bypass by downgrade.
 
 **Open before migration approval:** department owner designation workflow, dispute escalation owner and detailed role mapping. No migrations or application code are authorized.
+
+## Owner-approved classification dispute resolution
+
+| Owner-approved rule | Schema / authorization consequence |
+|---|---|
+| Department Classification Owner reviews first | Route dispute to the authorized owner for the affected department/resource. |
+| Unresolved dispute escalates to Founder OS Security Authority | Maintain an explicitly designated, authorized Security Authority role/assignment; Founder/admin status alone is insufficient. |
+| Security Authority makes final internal decision | Validate assigned authority and preserve decision attribution; independence is expected and self-approval remains prohibited for approval-required actions. |
+| More protective classification remains while dispute is open | Block downgrade, publication and access expansion until resolution. |
+| Decision is permanently auditable | Append-only record includes dispute, prior/proposed levels, decision-maker, reasoning, timestamp and follow-up actions. |
+| Authority appointment/reassignment is controlled | Authorize and audit designation changes and preserve historical attribution. |
+
+**Required tests:** owner-first routing; unresolved escalation; unauthorized decision rejection; independence/self-approval; protective classification during dispute; blocked downgrade/publication/access expansion; complete decision evidence; and designation/reassignment audit history.
+
+**Open before migration approval:** Security Authority appointment/role and backup coverage, response deadline, and external/legal appeal path. No migrations or application code are authorized.
