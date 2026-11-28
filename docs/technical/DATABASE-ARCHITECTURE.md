@@ -476,3 +476,20 @@ Authorized revocation takes effect immediately for subsequent authorization chec
 **Verification:** Test absent, scheduled, active, expired and revoked grants; exact resource/action scope; least-privilege denial; cross-tenant references; unauthorized grant creation/revocation; immediate revocation including caches/sessions where relevant; and audit coverage for grant lifecycle and protected access decisions.
 
 **Status:** Owner-approved logical schema and authorization policy. Resource-class taxonomy, action vocabulary, maximum grant duration and any exceptional broad-scope process remain implementation details to define before migration approval. No migrations or application code are authorized.
+
+## Owner-approved data classification policy
+
+Founder OS uses four organization-wide data classification levels:
+
+1. **Public** — information explicitly approved for public disclosure. Access may be public where the organization has authorized publication; classification alone does not publish information.
+2. **Internal** — ordinary non-public operational information available only to authenticated, active organization members with the applicable role/action permission and tenant scope.
+3. **Confidential** — sensitive business or personal information, including financial reports, employee records and contracts. Access requires ordinary role/action authorization **and** an explicit active `access_grants` record covering the subject, resource and requested action.
+4. **Restricted** — the highest-sensitivity information, such as security credentials, critical legal evidence and highly sensitive personal data. Access requires ordinary authorization and an explicit, narrowly scoped active grant, with stronger monitoring and approval controls. Granting access to Restricted data must itself follow the configured independent approval policy where designated by the organization; access and administrative changes must be audited.
+
+Classification is attached to records/resources and must be enforced server-side on every read, export and action. Access is denied by default when classification is missing or invalid, the actor lacks ordinary permission, the grant is absent/expired/revoked/out of scope, or tenant validation fails. A person's Founder, administrator or Department Lead status does not by itself override classification or create a grant. Public classification does not bypass tenant isolation or authorize access to unpublished/private tenant records.
+
+Classification changes require an authorized actor, a recorded reason and an audit event. Downgrading a classification must not be used to bypass access controls; apply the organization's approval rules to sensitive downgrades and preserve the prior classification in audit history. Exports inherit the source classification and remain subject to export permissions, approvals and audit requirements. Do not place secrets or unnecessary sensitive payloads in audit logs.
+
+**Verification:** Test each level across reads, writes, exports and actions; missing/invalid classification; absent, expired and revoked grants; cross-tenant attempts; role-only access to Confidential/Restricted records; unauthorized classification changes; attempted downgrade bypass; and Restricted-data monitoring/approval evidence.
+
+**Status:** Owner-approved classification model and access policy. Exact resource taxonomy, Restricted-data approval triggers, classification ownership and retention mapping remain to be finalized before migration approval. No migrations or application code are authorized.
