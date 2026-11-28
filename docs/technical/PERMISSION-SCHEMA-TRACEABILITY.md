@@ -259,3 +259,20 @@ All lifecycle transitions must be attributable and audited. No migrations or app
 **Required tests:** all four levels across read/write/export/action paths; missing or invalid classification; absent/expired/revoked/out-of-scope grants; role-only access attempts; cross-tenant attempts; unauthorized classification changes and downgrade bypass; Restricted-data monitoring and approval; and export classification inheritance.
 
 **Open before migration approval:** resource taxonomy, Restricted-data approval triggers, classification ownership and retention mapping. No migrations or application code are authorized.
+
+## Owner-approved classification ownership and change policy
+
+| Owner-approved rule | Schema / authorization consequence |
+|---|---|
+| Each department designates a Data Classification Owner | Maintain an authorized owner assignment scoped to the department/resources; changes are audited. |
+| Creator assigns initial classification using approved rules | Creation does not authorize arbitrary classification or override. |
+| Classification Owner may review and raise sensitivity | Owner action must be authorized and attributable. |
+| Confidential/Restricted downgrade requires independent approval | Apply configured approval cardinality; requester cannot approve their own downgrade; retain old higher level until approval completes. |
+| Every change preserves history | Append-only audit evidence stores actor, reason, previous level, new level and timestamp. |
+| Unclassified/invalid records fail safe | Treat as Internal for access control and never Public; explicit approval is required before public disclosure. |
+| Disputed/unclear classification | Retain the more protective level pending authorized review. |
+| Downgrade cannot bypass controls | Continue enforcing grants, tenant isolation and ordinary role/action authorization. |
+
+**Required tests:** creator classification validation; owner assignment and reassignment; authorized review/upgrade; independent Confidential/Restricted downgrade approval; self-approval rejection; unchanged classification while pending; audit completeness; missing/invalid classification; dispute escalation; and attempted access-control bypass by downgrade.
+
+**Open before migration approval:** department owner designation workflow, dispute escalation owner and detailed role mapping. No migrations or application code are authorized.
