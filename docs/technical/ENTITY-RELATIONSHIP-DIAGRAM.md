@@ -246,3 +246,18 @@ Grant creation, changes, activation, protected access decisions, expiry and revo
 **Verification:** Diagram and schema review must show organization, subject, grantor and revoker relationships; tenant-safe constraints; resource/action scope; validity and revocation lifecycle; and audit-event relationships. Test least privilege, absent/expired/revoked grants, cross-tenant references and immediate revocation.
 
 **Status:** Owner-approved logical relationship and authorization policy. Resource taxonomy, controlled action vocabulary, maximum grant duration and exceptional broad-scope rules remain to be finalized before migration approval. No migrations or application code are authorized.
+
+## Owner-approved data classification policy
+
+The relationship model assigns each protected resource a classification from this controlled set:
+
+- **Public:** explicitly approved for public disclosure; classification does not itself publish a record.
+- **Internal:** authenticated active organization members may access only within tenant scope and applicable role/action permissions.
+- **Confidential:** sensitive business or personal records (for example, financial reports, employee records and contracts); requires ordinary role/action authorization plus an explicit active `access_grants` record for the subject, resource and action.
+- **Restricted:** highest-sensitivity records (for example, security credentials, critical legal evidence and highly sensitive personal data); requires ordinary authorization plus a narrowly scoped active grant, stronger monitoring and configured independent approval for designated grant/access actions.
+
+Enforce classification server-side for reads, writes, exports and actions. Missing or invalid classification fails closed. Founder, administrator or Department Lead status alone never overrides classification or substitutes for a grant. Public classification does not bypass tenant isolation or publish private records. Classification changes require authorization, reason and append-only audit evidence; sensitive downgrades follow approval rules and preserve prior values in history. Exports inherit source classification and applicable controls.
+
+**Verification:** Confirm classification is represented in the resource model and enforced at each access path; test all four levels, missing/invalid values, grant lifecycle, tenant boundaries, unauthorized downgrades, export inheritance and Restricted-data monitoring/approval.
+
+**Status:** Owner-approved classification model. Resource taxonomy, Restricted-data approval triggers, classification ownership and retention mapping remain open before migration approval. No migrations or application code are authorized.
