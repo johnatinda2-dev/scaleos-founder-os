@@ -184,3 +184,16 @@ This traceability matrix is prepared for product-owner review. It does not imply
 | No implicit delegation chain | Delegation chaining/re-delegation is disallowed unless separately authorized by a future policy. |
 
 Completed approval decisions remain attributable historical records; later expiry or revocation does not rewrite them. No migrations or application code are authorized.
+
+## Owner-approved emergency access review deadline
+
+| Policy requirement | Schema / authorization traceability |
+|---|---|
+| Justified, limited emergency access | Persist reason, activating membership, approved scope, activation time and expiry. |
+| Automatic expiry | Enforce expiry and terminate emergency access when the approved duration ends. |
+| Independent review within 24 hours | Record a reviewer distinct from the activator, review time, outcome, findings and follow-up. |
+| Overdue review escalation | Alert the designated security authority when the 24-hour deadline is missed; keep the review obligation open. |
+| Auditability | Preserve activation, access use, expiry, revocation, review and escalation in the protected audit trail. |
+| Review quality | Assess justification, scope and duration compliance, and remediation needs. |
+
+The maximum emergency-access duration and escalation recipient/routing configuration remain open implementation prerequisites. No migrations or application code are authorized.
