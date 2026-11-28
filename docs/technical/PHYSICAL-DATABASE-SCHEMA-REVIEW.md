@@ -372,3 +372,52 @@ A repository code-search for `decision_approvals` did not return indexed matches
 ### 12. Separate approval boundary
 
 The owner is asked to review and approve this complete proposed physical schema as documentation/design only. Such approval will not authorize SQL, migrations, ORM models, application code, data backfill, provider procurement, deployment or legal-compliance certification. Those require separate explicit approvals and evidence.
+
+
+### 13. Exact typed column definitions for normalized junctions
+
+The following types are normative proposals for the normalized child tables in Sections 2–5. Each tenant-owned table also has `PRIMARY KEY (id)` and `UNIQUE (organization_id,id)`; every listed target FK is composite on `(organization_id,target_id)`. Actor columns reference `memberships(organization_id,id)`.
+
+| Table | Exact proposed columns |
+|---|---|
+| `cross_border_transfer_data_categories` | `id UUID`, `organization_id UUID NOT NULL`, `cross_border_transfer_id UUID NOT NULL`, `processing_data_category_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL` |
+| `breach_incident_jurisdictions` | `id UUID`, `organization_id UUID NOT NULL`, `breach_incident_id UUID NOT NULL`, `jurisdiction_id UUID NOT NULL`, `applicability_reason TEXT NOT NULL`, `created_at TIMESTAMPTZ NOT NULL` |
+| `breach_incident_data_categories` | `id UUID`, `organization_id UUID NOT NULL`, `breach_incident_id UUID NOT NULL`, `processing_data_category_id UUID NOT NULL`, `affected_subject_estimate BIGINT NULL`, `created_at TIMESTAMPTZ NOT NULL` |
+| `breach_incident_systems` | `id UUID`, `organization_id UUID NOT NULL`, `breach_incident_id UUID NOT NULL`, `system_reference VARCHAR(160) NOT NULL`, `system_name VARCHAR(200) NOT NULL`, `scope_notes TEXT NULL`, `created_at TIMESTAMPTZ NOT NULL` |
+| `processing_activity_recipients` | `id UUID`, `organization_id UUID NOT NULL`, `processing_activity_id UUID NOT NULL`, `recipient_name VARCHAR(200) NOT NULL`, `recipient_type VARCHAR(40) NOT NULL`, `country_code CHAR(2) NULL`, `is_subprocessor BOOLEAN NOT NULL`, `contract_reference TEXT NULL`, `starts_at TIMESTAMPTZ NOT NULL`, `ends_at TIMESTAMPTZ NULL`, `created_at TIMESTAMPTZ NOT NULL` |
+| `processing_activity_data_subject_types` | `id UUID`, `organization_id UUID NOT NULL`, `processing_activity_id UUID NOT NULL`, `subject_type_code VARCHAR(80) NOT NULL`, `created_at TIMESTAMPTZ NOT NULL` |
+| `data_residency_policy_regions` | `id UUID`, `organization_id UUID NOT NULL`, `data_residency_policy_id UUID NOT NULL`, `region_role VARCHAR(30) NOT NULL`, `region_code VARCHAR(100) NOT NULL`, `created_at TIMESTAMPTZ NOT NULL` |
+| `data_subject_request_systems` | `id UUID`, `organization_id UUID NOT NULL`, `data_subject_request_id UUID NOT NULL`, `system_reference VARCHAR(160) NOT NULL`, `system_name VARCHAR(200) NOT NULL`, `action_status VARCHAR(30) NOT NULL`, `completed_at TIMESTAMPTZ NULL`, `created_at TIMESTAMPTZ NOT NULL` |
+| `data_subject_request_recipients` | `id UUID`, `organization_id UUID NOT NULL`, `data_subject_request_id UUID NOT NULL`, `processing_activity_recipient_id UUID NOT NULL`, `contacted_at TIMESTAMPTZ NULL`, `response_status VARCHAR(30) NOT NULL`, `created_at TIMESTAMPTZ NOT NULL` |
+| `legal_hold_custodians` | `id UUID`, `organization_id UUID NOT NULL`, `legal_hold_id UUID NOT NULL`, `membership_id UUID NULL`, `custodian_reference VARCHAR(200) NOT NULL`, `scope_notes TEXT NULL`, `created_at TIMESTAMPTZ NOT NULL` |
+| `legal_hold_systems` | `id UUID`, `organization_id UUID NOT NULL`, `legal_hold_id UUID NOT NULL`, `system_reference VARCHAR(160) NOT NULL`, `system_name VARCHAR(200) NOT NULL`, `scope_notes TEXT NULL`, `created_at TIMESTAMPTZ NOT NULL` |
+| `legal_hold_subjects` | `id UUID`, `organization_id UUID NOT NULL`, `legal_hold_id UUID NOT NULL`; nullable UUID target columns `decision_id`, `approval_request_id`, `audit_event_id`, `membership_id`, `department_id`, `objective_id`, `issue_id`, `risk_id`, `initiative_id`, `processing_activity_id`, `compliance_evidence_id`, `data_subject_request_id`, `breach_incident_id`, `deletion_job_id`, `export_job_id`; `from_at TIMESTAMPTZ NULL`, `through_at TIMESTAMPTZ NULL`, `scope_notes TEXT NULL`, `created_at TIMESTAMPTZ NOT NULL` |
+| `compliance_evidence_links` | `id UUID`, `organization_id UUID NOT NULL`, `compliance_evidence_id UUID NOT NULL`; nullable UUID target columns `jurisdiction_id`, `jurisdiction_assessment_id`, `compliance_obligation_id`, `processing_activity_id`, `processing_activity_jurisdiction_id`, `processing_data_category_id`, `data_residency_policy_id`, `cross_border_transfer_id`, `data_subject_request_id`, `breach_incident_id`, `breach_notification_id`, `retention_schedule_id`, `deletion_job_id`, `legal_hold_id`, `compliance_review_id`; `created_by_membership_id UUID NOT NULL`, `created_at TIMESTAMPTZ NOT NULL` |
+| `compliance_evidence_link_events` | `id UUID`, `organization_id UUID NOT NULL`, `compliance_evidence_link_id UUID NOT NULL`, `event_type VARCHAR(20) NOT NULL`, `actor_membership_id UUID NOT NULL`, `reason TEXT NOT NULL`, `occurred_at TIMESTAMPTZ NOT NULL` |
+| `access_grant_resources` | `id UUID`, `organization_id UUID NOT NULL`, `access_grant_id UUID NOT NULL`; nullable UUID target columns `department_id`, `objective_id`, `key_result_id`, `initiative_id`, `decision_id`, `risk_id`, `issue_id`, `metric_definition_id`, `metric_snapshot_id`, `processing_activity_id`, `processing_data_category_id`, `compliance_evidence_id`, `legal_hold_id`, `export_job_id`; `scope_notes TEXT NULL`, `created_at TIMESTAMPTZ NOT NULL` |
+
+**Mandatory junction constraints and indexes**
+
+- `cross_border_transfer_data_categories`: composite FKs to transfer and data category; unique `(organization_id,cross_border_transfer_id,processing_data_category_id)`; indexes in both traversal directions.
+- `breach_incident_jurisdictions`, `breach_incident_data_categories`, and `breach_incident_systems`: composite FKs; unique incident/target pair; non-negative affected-subject estimate; indexes by incident and target.
+- `processing_activity_recipients`: composite activity FK; controlled recipient type; `ends_at IS NULL OR ends_at > starts_at`; index by activity and effective dates. Request-recipient junction has composite FKs and unique request/recipient pair.
+- `processing_activity_data_subject_types`: composite activity FK; unique activity/type pair.
+- `data_residency_policy_regions`: composite policy FK; CHECK region_role in primary/replica/backup/disaster_recovery; unique policy/role/region.
+- `data_subject_request_systems`: composite request FK; unique request/system; controlled action status. `data_subject_request_recipients`: composite request/recipient FKs and unique pair.
+- `legal_hold_custodians`: composite hold and optional membership FKs; if membership_id is NULL, custodian_reference is required and identifies an external custodian. `legal_hold_systems`: composite hold FK and unique hold/system.
+- `legal_hold_subjects`: composite hold FK and composite FK for every typed target; CHECK exactly one target is populated; CHECK `through_at IS NULL OR from_at IS NULL OR through_at >= from_at`; unique hold/target pair per target type; indexes on hold and each target.
+- `compliance_evidence_links`: composite evidence, actor and all 15 typed-target FKs; CHECK exactly one target is populated; unique evidence/target pair for each target type; indexes on evidence and each target.
+- `compliance_evidence_link_events`: composite link and actor FKs; CHECK event_type in attached/revoked; index `(organization_id,compliance_evidence_link_id,occurred_at)`; append-only.
+- `access_grant_resources`: composite grant and all 14 typed-target FKs; CHECK exactly one target is populated; unique grant/target pair for each target type; indexes on grant and each target.
+- For each exactly-one constraint, use a deterministic sum of boolean non-NULL tests equal to one. Do not rely on application-only validation.
+- All referenced targets must declare `UNIQUE(organization_id,id)`. All FKs use RESTRICT by default; junction history is not cascade-deleted.
+
+### Typed approval-subject column definition
+
+`approval_requests` has these nullable UUID subject columns, each with a tenant-safe composite FK except the explicit organisation root FK: `organization_subject_id`, `decision_id`, `membership_id`, `department_id`, `access_grant_id`, `emergency_access_request_id`, `export_job_id`, `financial_commitment_id`, `department_classification_owner_assignment_id`, `security_authority_appointment_id`, `legal_authority_appointment_id`, `audit_disposal_request_id`, `financial_approval_policy_id`, `compliance_jurisdiction_id`, `jurisdiction_assessment_id`, `data_residency_policy_id`, `cross_border_transfer_id`, `data_subject_request_id`, `breach_notification_id`, `deletion_job_id`, and `compliance_review_id`. The CHECK requires exactly one populated subject column. `organization_subject_id` references `organizations(id)` and is reserved for organisation-wide actions. The other 20 targets are tenant-safe composite FKs. Unique and lookup indexes are tenant-leading and added for each populated target column.
+
+### Additional exact lifecycle constraints
+
+- `emergency_access_reviews`: add `review_sequence INTEGER NOT NULL`, `is_final BOOLEAN NOT NULL DEFAULT FALSE`; unique `(organization_id,emergency_access_request_id,review_sequence)`; partial unique one final review per request; reviewer is distinct from requester, subject and activator.
+- `compliance_evidence_links` is immutable after insertion; its event table records attachment/revocation. `access_grant_resources` is immutable after grant approval; changes require a new grant version or a separately audited grant update/revocation workflow.
+- `financial_commitments`: amounts are `NUMERIC(20,4)`, currency is `CHAR(3)`, rate evidence is `NUMERIC(24,12)`; immutable approval snapshot includes policy version, threshold, original/normalized amounts, FX source/time and rounding rule.
