@@ -242,3 +242,20 @@ All lifecycle transitions must be attributable and audited. No migrations or app
 **Required negative and lifecycle tests:** no grant; scheduled grant before start; active grant within scope; action outside scope; resource outside scope; expired grant; revoked grant; cross-tenant subject/resource; unauthorized grant or revocation; stale cache after revocation; and missing audit event. All unauthorized cases must fail closed.
 
 **Status:** Owner-approved policy and schema traceability. Resource-class taxonomy, controlled action vocabulary, maximum grant duration and exceptional broad-scope rules remain open for pre-migration design. No migrations or application code are authorized.
+
+## Owner-approved data classification policy
+
+| Owner-approved rule | Schema / authorization consequence |
+|---|---|
+| Four controlled levels: Public, Internal, Confidential, Restricted | Resource records carry a validated classification; unknown or missing values fail closed. |
+| Public means explicitly approved for public disclosure | Public classification does not itself publish a record or bypass tenant isolation. |
+| Internal is organization-only | Require active membership, tenant scope and applicable role/action permission. |
+| Confidential requires explicit access | Require ordinary role/action authorization AND an active `access_grants` record matching subject, resource and action. |
+| Restricted receives strongest controls | Require ordinary authorization and narrowly scoped active grant; apply stronger monitoring and configured independent approval for designated access/grant actions. |
+| Role is not a classification override | Founder, administrator and Department Lead status alone do not grant Confidential or Restricted access. |
+| Classification changes are controlled | Require authorized actor, reason and append-only audit evidence; sensitive downgrades follow approval rules and preserve history. |
+| Exports inherit classification | Apply source classification, export permissions, required approvals and audit controls to exported data. |
+
+**Required tests:** all four levels across read/write/export/action paths; missing or invalid classification; absent/expired/revoked/out-of-scope grants; role-only access attempts; cross-tenant attempts; unauthorized classification changes and downgrade bypass; Restricted-data monitoring and approval; and export classification inheritance.
+
+**Open before migration approval:** resource taxonomy, Restricted-data approval triggers, classification ownership and retention mapping. No migrations or application code are authorized.
