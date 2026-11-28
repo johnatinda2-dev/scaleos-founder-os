@@ -1,0 +1,36 @@
+name: Notify profile stats updater
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify dispatch token is configured
+        env:
+          GH_TOKEN: \${{ secrets.GH_STATS_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Add the GH_STATS_TOKEN repository secret to this repository."
+            exit 1
+          fi
+
+      - name: Request profile stats refresh
+        uses: actions/github-script@v7
+        with:
+          github-token: \${{ secrets.GH_STATS_TOKEN }}
+          script: |
+            await github.rest.repos.createDispatchEvent({
+              owner: "johnatinda2-dev",
+              repo: "johnatinda2-dev",
+              event_type: "repo-push",
+              client_payload: {
+                source_repository: context.repo.owner + "/" + context.repo.repo,
+                source_ref: context.ref,
+                source_sha: context.sha
+              }
+            });
