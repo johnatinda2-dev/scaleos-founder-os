@@ -14,7 +14,7 @@ The platform foundation is repeated locally in this database: organizations, use
 Add issues table with severity/status/owner and optional department/objective/risk refs. Review entries use typed references. Test founder-only approvals, issue lifecycle, immutable snapshots and review history.
 
 ## 4. Role and permission matrix
-Owner/Founder full authority and reserved approvals; Executive/Admin workspace settings; Department Lead assigned department records; Contributor assigned updates; Viewer/Advisor explicitly granted read-only.
+Owner/Founder organization-wide visibility of ordinary operational information with explicit grants for confidential employee, financial, legal and other restricted records; Executive/Administrator restricted to delegated administrative scope; Department Lead limited to explicitly assigned departments (including multiple assignments); Contributor limited to own, assigned or explicitly shared work; Viewer/Advisor explicitly granted read-only access.
 
 All roles are organization-scoped through active memberships. Apply least privilege and deny by default. Sensitive fields and record assignment require additional policy checks; roles alone do not grant access to every record. Audit exports, privileged reads, approvals, downloads and material state changes.
 
@@ -78,7 +78,7 @@ This section updates the design order to account for the approved Founder OS Per
 
 - Choose typed nullable FKs versus allow-listed `reference_type/reference_id` for review entries; document integrity trade-offs.
 - Define sensitive-resource grant granularity (resource instance, resource class, or both), allowed action vocabulary, grant expiry and revocation behavior.
-- Define approval cardinality: one approver, quorum, sequential stages, or combinations by action type. Define delegation limits and expiry.
+- Implement the approved configurable approval cardinality: one independent approver for standard approval-required actions and two distinct independent approvers for high-risk actions. Decide whether the two approvals are parallel or sequential, define rejection/resubmission behavior, and configure delegation limits and expiry.
 - Define organization-specific financial approval threshold and currency basis before enabling financial approval workflows.
 - Confirm the proposed 24-hour emergency review target or set another owner-approved target.
 - Decide membership lifecycle fields versus a dedicated append-only lifecycle event entity.
@@ -102,3 +102,12 @@ This section updates the design order to account for the approved Founder OS Per
 ## Owner-approved schema decision — department assignment model
 
 The approved schema must include `membership_department_assignments` before migration planning is finalized. It provides an explicit many-to-many assignment between active organization memberships and departments, with tenant-safe composite FKs, effective dates, revocation metadata and audit events. A Department Lead's authorization scope is the union of active assigned departments, subject to record classification, action permissions and sensitive grants. Assignment revocation must be tested for prompt enforcement. This is a design requirement only; no migration is authorized.
+
+
+## Owner-approved decision — configurable approval cardinality
+
+The migration design must preserve approval policy at request time. Add request-level required approval count (1 or 2), risk classification and immutable approval-policy version/snapshot. Standard approval-required actions require one independent approver; high-risk actions require two distinct independent approvers. Neither approver may be the requester, and the two approvers must be distinct from one another. The request may transition to approved only after the required count of eligible decisions exists.
+
+Default high-risk classes: sensitive permission changes, administrator removal, critical security-setting changes, deletion/closure of designated critical records, bulk exports and contractual/legal commitments. Additional high-risk classes require authorized, audited configuration. Financial commitments above the configured threshold require at least one independent approver; two are required when the action is also classified high-risk.
+
+Update the previous generic approval-cardinality pre-migration item to this approved one-or-two rule. Parallel/sequential collection and rejection/resubmission behavior remain unresolved. No executable migration is authorized.
