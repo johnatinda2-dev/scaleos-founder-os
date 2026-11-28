@@ -211,3 +211,19 @@ Support authorized, auditable organization retention policies with periods that 
 Critical audit events must be copied to a separately protected external tamper-evident archive that supports integrity verification. Record archive creation, verification, restoration, retention changes and authorized disposal in audit evidence. External archive controls supplement primary database immutability.
 
 Verification must cover mutation denial, role privilege boundaries, retention changes, legal holds, preservation-before-disposal, archive integrity and audit of archive/disposal operations. Before implementation, define event-class retention schedules, jurisdiction rules, archive technology/provider, verification cadence and disposal authority. No migrations or application code are authorized.
+
+## Owner-approved sensitive-data access grant policy
+
+The migration design must include the `access_grants` entity before sensitive-data authorization is implemented. The logical record must include organization, subject membership, resource type and scope, permitted action(s), granting actor membership, mandatory reason, creation timestamp, start and expiry timestamps, and revocation timestamp, revoking actor and reason.
+
+Use tenant-safe composite foreign keys for organization and membership relationships. Add appropriate indexes for active grants by organization, subject membership, resource scope and expiry. Enforce valid time windows and prevent invalid or duplicate active grants where appropriate. Resource identifiers must be tenant-validated; use concrete composite foreign keys when the resource table supports them.
+
+Application authorization must require both ordinary role/action permission and a matching active grant for every protected sensitive/confidential read or action. Founder, administrator or Department Lead status alone must never imply a grant. Grant scope is limited to the minimum resource and action set required. Missing, future, expired, revoked, mismatched or cross-tenant grants fail closed. Revocation must immediately affect subsequent checks and invalidate relevant authorization caches.
+
+Audit grant creation, changes, activation, protected access decisions, expiry and revocation through append-only audit events. Preserve attribution, scope, action, decision, reason where applicable and timestamps. Do not store unnecessary sensitive payloads in audit records.
+
+**Migration verification:** Test tenant-safe constraints; grant creation and attribution; start/expiry behavior; least-privilege resource/action matching; denial without a grant; expiry and immediate revocation; stale-cache invalidation; unauthorized grant administration; and complete audit evidence.
+
+Before migration approval, finalize resource-class taxonomy, controlled action vocabulary, maximum grant duration and any exceptional broad-scope approval process.
+
+**Status:** Owner-approved logical migration requirement only. No executable SQL, migration or application code is authorized.
