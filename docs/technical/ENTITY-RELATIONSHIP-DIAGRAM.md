@@ -214,3 +214,15 @@ Membership lifecycle must distinguish `suspended` from `removed` (or equivalent 
 Persist the actor, reason and timestamp for suspension, restoration and removal. Apply the existing independent approval workflow to removals designated sensitive or approval-required. A returning person receives a new membership identity linked to the prior membership through a tenant-safe relationship; the removed membership and its historical records are not reactivated or rewritten.
 
 **Status:** Owner-approved logical lifecycle and relationship requirement. No migrations or application code are authorized.
+
+## Owner-approved audit retention and tamper-evidence policy
+
+The audit-event store must be append-only and immutable. Application and administrative roles, including Founder roles, cannot update or delete historical events. Enforce this through database privileges and database-level mutation guards; runtime roles must not own the audit tables or hold bypass privileges. Retain event attribution, timestamp, organization scope and integrity metadata.
+
+Retention periods are configurable through authorized, audited organization policy and must meet applicable legal, regulatory and contractual requirements. Legal or investigation holds suspend disposal for affected evidence. Before any authorized disposal, preserve evidence required by law, contract, policy or an active hold. Disposal must be controlled, scoped, attributable and audited.
+
+Critical audit events must also be copied to a separately protected external tamper-evident archive that supports integrity verification. Archive creation, verification, restoration, retention changes and authorized disposal must be audited. External archiving supplements rather than replaces primary database immutability.
+
+Exact retention schedules, archive technology, verification cadence and disposal authority remain implementation prerequisites.
+
+**Status:** Owner-approved logical policy and data requirement. No migrations or application code are authorized.
