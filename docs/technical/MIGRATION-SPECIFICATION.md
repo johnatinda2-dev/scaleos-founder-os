@@ -325,3 +325,17 @@ Every grant creation, authorization decision, activation, renewal, access decisi
 **Verification:** Test Confidential grants cannot exceed 30 days; Restricted grants cannot exceed 24 hours; automatic expiry; no access after expiry; fresh authorization and new justification for renewal; early revocation; prompt invalidation of sessions/caches or other authorization state; no role-based bypass; and complete immutable evidence for grant lifecycle and access decisions. No migrations or application code are authorized.
 
 **Status:** Owner-approved maximum access-grant durations: 30 days for Confidential and 24 hours for Restricted. Renewal requires fresh authorization. No migrations or application code are authorized.
+
+
+## Owner-approved sensitive access-grant authorization model
+
+Sensitive access grants must be authorized according to classification, departmental scope and separation of duties:
+
+- A Department Classification Owner may authorize grants only within the department(s) and authority explicitly assigned to that owner. The owner may also submit or sponsor a grant request; authorization must still satisfy the independence rules below.
+- Every **Restricted**-data grant requires approval by an independent, authorized Founder OS Security Authority. The requester and grant subject cannot approve their own request. The Security Authority must also be distinct from the requester; if the assigned authority is conflicted or unavailable, the request remains pending until an eligible independent authority can decide it.
+- A grant spanning departments requires authorization from the Classification Owner of each receiving department, limited to that department's data and scope. Approval by one department owner does not authorize access to another department's records.
+- All grants remain subject to the approved maximum durations (30 days for Confidential and 24 hours for Restricted), least-privilege scope, reason, effective dates, immediate revocation and complete append-only audit evidence. A grant cannot exceed the authorizer's own authority or bypass tenant, role/action, classification or approval controls.
+
+**Verification:** Test department-owner authority is limited to assigned departments; Restricted grants require independent Security Authority approval; requester self-approval is rejected; conflicted/unavailable authorities do not cause automatic approval; cross-department grants require each receiving department owner's authorization; no approval expands the scope beyond the approving owner's authority; and duration, revocation and audit controls remain enforced. No migrations or application code are authorized.
+
+**Status:** Owner-approved sensitive access-grant authorization model. No migrations or application code are authorized.
