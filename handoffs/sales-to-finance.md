@@ -1,69 +1,67 @@
 # Handoff: Sales → Finance
 
 **Purpose**  
-Turn a commercial agreement into clean invoicing, cash collection, and accurate revenue tracking — without assuming cash has already been received.
+Turn a commercial agreement into invoicing, collection, and delivery clearance — without treating a signature as cash or as permission to deliver.
 
-## Commercial Stage Sequence
-
-Sales and Finance must use these stages precisely:
+## Canonical stages (Finance band)
 
 ```text
-Agreement Signed → Invoice Issued → Deposit Paid → Delivery Authorized → Fully Paid → Closed/Won Active
+Agreement Signed → Invoice Issued → Deposit Paid → Delivery Authorized → … → Fully Paid
 ```
 
-| Stage | Meaning | Who owns the update |
-|-------|---------|---------------------|
-| **Agreement Signed** | Customer has accepted the commercial terms (proposal/contract signed or clearly accepted) | Sales |
-| **Invoice Issued** | Formal invoice has been created and sent | Finance |
-| **Deposit Paid** | Agreed deposit (or full payment if 100% upfront) has cleared | Finance |
-| **Delivery Authorized** | Delivery/Ops is cleared to start work | Finance (or Founder override) |
-| **Fully Paid** | All outstanding amounts collected | Finance |
-| **Won / Active** | Commercial relationship is live and paid per terms | Sales + Finance |
+| Stage | Meaning | Who updates |
+|-------|---------|-------------|
+| **Agreement Signed** | Commercial terms accepted | Sales |
+| **Invoice Issued** | Invoice created and sent | Finance |
+| **Deposit Paid** | Deposit/full prepay cleared (or zero-deposit condition verified) | Finance |
+| **Delivery Authorized** | Ops cleared to start | **Finance records** (see below) |
+| **Fully Paid** | Full amount settled | Finance |
 
-**Closed Lost** remains available at any point before full completion, with a mandatory loss reason.
+## Delivery Authorized — accountability split
 
-## Trigger for Finance Involvement
+| Path | Who decides | Who records in CRM/register |
+|------|-------------|------------------------------|
+| **Standard** — contractual payment conditions met | Finance verifies evidence | **Finance** marks Delivery Authorized (type: Standard) |
+| **Exception** — start without standard deposit | **Founder only approves** | **Finance records** exception (approver, reason, outstanding amount, terms) then marks Delivery Authorized (type: Founder exception) and notifies Ops |
 
-Primary trigger: Deal reaches **Agreement Signed**.
+Finance never “invents” an exception. Founder never silently skips the record — Finance keeps the audit trail.
 
-Finance then drives Invoice Issued → payment tracking → Delivery Authorized.
+## Trigger
 
-## Required Payload (at Agreement Signed)
+Deal reaches **Agreement Signed** with complete commercial payload.
 
-| Field | Required | Notes |
-|-------|----------|-------|
-| Customer legal / trading name | Yes | |
-| Billing contact name | Yes | |
-| Billing WhatsApp / Email | Yes | Prefer WhatsApp where possible |
-| Final agreed amount | Yes | Currency + number |
-| Payment terms | Yes | e.g. 100% upfront, 50/50, Net 15 |
-| Deposit amount (if any) | Yes | |
-| Payment method preference | Preferred | M-Pesa, bank transfer, card, etc. |
-| Proposal / Contract reference | Yes | Link or file |
-| Deal owner | Yes | |
-| Expected start / delivery date | Preferred | |
-| Special commercial notes | Preferred | Discounts, payment plans, etc. |
+## Required payload
+
+| Field | Required |
+|-------|----------|
+| Customer legal / trading name | Yes |
+| Billing contact + WhatsApp/email | Yes |
+| Final amount + currency | Yes |
+| Payment terms + deposit amount | Yes |
+| Proposal/contract reference | Yes |
+| Deal owner | Yes |
+| Payment method preference | Preferred |
+| Expected start date | Preferred |
+| Special commercial notes | Preferred |
 
 ## Process
 
-1. Sales moves deal to **Agreement Signed** and completes commercial fields.
-2. Finance is notified (automation or manual).
-3. Finance creates and sends the invoice (**Invoice Issued**) — target: same day or next business day.
-4. Finance tracks payment.
-5. When the agreed deposit (or full amount) clears → **Deposit Paid**.
-6. Finance (or Founder) marks **Delivery Authorized** so Ops can start.
-7. Remaining balance is collected until **Fully Paid**.
+1. Sales → **Agreement Signed** + complete fields; notify Finance.
+2. Finance → create/send invoice → **Invoice Issued** (≤ 1 business day target).
+3. Finance tracks payment evidence.
+4. On cleared deposit (or verified zero-deposit terms) → **Deposit Paid** → Finance marks **Delivery Authorized** (Standard).
+5. If Founder approves exception → Finance **records** exception details → **Delivery Authorized** (Founder exception) → notify Ops.
+6. Collect balance through **Fully Paid**.
 
-## Definition of Done (for the handoff into active delivery)
+## Definition of done (for delivery clearance)
 
-- Agreement is recorded
-- Invoice has been issued and received by the customer
-- Required deposit is paid (or explicit Founder override exists)
-- Delivery is authorized and visible to Ops
+- Agreement on file
+- Invoice issued
+- Deposit Paid **or** documented Founder exception
+- Delivery Authorized visible to Ops with authorization type
 
-## Important Rules
+## Rules
 
-- Do not treat “Agreement Signed” as “cash in the bank”.
-- High-ticket delivery should not start until **Deposit Paid** (or explicit override).
-- Sales must not invent non-standard payment terms without Finance approval.
-- Payment status must be visible to Sales and Delivery at all times.
+- Agreement Signed ≠ cash ≠ delivery clearance
+- Sales does not mark invoices paid or authorize delivery
+- Payment status visible to Sales and Delivery at all times
