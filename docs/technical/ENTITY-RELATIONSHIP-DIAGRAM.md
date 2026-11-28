@@ -578,3 +578,60 @@ Exact physical table/column types, indexes, uniqueness and check constraints; fi
 ## Physical Database Schema Reconciliation — review package V1.0
 
 The owner approved the seven reconciliation rules on 2026-11-28. The detailed proposed PostgreSQL field-level design, keys, constraints, indexes, deletion rules, compliance model, cross-cutting governance records, unresolved decisions and required validation evidence are maintained in [PHYSICAL-DATABASE-SCHEMA-REVIEW.md](PHYSICAL-DATABASE-SCHEMA-REVIEW.md). That document is the review source of truth for the separate physical-schema approval. It is documentation only; no executable SQL, migration, ORM model, application code or deployment is authorized.
+
+## Physical schema relationship map — proposed V1.0
+
+The following diagram expands the logical ERD to include the approved compliance and governance schema. It is a relationship map for review, not executable DDL. Every tenant-owned relationship is implemented with composite `(organization_id,id)` keys and same-tenant composite foreign keys. Actor relationships resolve through memberships.
+
+```mermaid
+erDiagram
+  ORGANIZATIONS ||--o{ MEMBERSHIPS : has
+  USERS ||--o{ MEMBERSHIPS : participates
+  ORGANIZATIONS ||--o{ COMPLIANCE_JURISDICTIONS : registers
+  COMPLIANCE_JURISDICTIONS ||--o{ JURISDICTION_ASSESSMENTS : assessed_by
+  JURISDICTION_ASSESSMENTS ||--o{ COMPLIANCE_OBLIGATIONS : defines
+  COMPLIANCE_JURISDICTIONS ||--o{ COMPLIANCE_OBLIGATIONS : governed_by
+  PROCESSING_ACTIVITIES ||--o{ PROCESSING_ACTIVITY_JURISDICTIONS : applies_in
+  COMPLIANCE_JURISDICTIONS ||--o{ PROCESSING_ACTIVITY_JURISDICTIONS : covers
+  JURISDICTION_ASSESSMENTS ||--o{ PROCESSING_ACTIVITY_JURISDICTIONS : assessed_under
+  PROCESSING_ACTIVITIES ||--o{ PROCESSING_DATA_CATEGORIES : processes
+  PROCESSING_ACTIVITIES ||--o{ DATA_RESIDENCY_POLICIES : governed_by
+  PROCESSING_ACTIVITIES ||--o{ CROSS_BORDER_TRANSFERS : transferred_for
+  COMPLIANCE_JURISDICTIONS ||--o{ CROSS_BORDER_TRANSFERS : source_or_destination
+  PROCESSING_ACTIVITIES ||--o{ DATA_SUBJECT_REQUESTS : implicated_in
+  COMPLIANCE_JURISDICTIONS ||--o{ DATA_SUBJECT_REQUESTS : deadline_from
+  BREACH_INCIDENTS ||--o{ BREACH_NOTIFICATIONS : may_require
+  COMPLIANCE_JURISDICTIONS ||--o{ BREACH_NOTIFICATIONS : notified_under
+  PROCESSING_ACTIVITIES ||--o{ RETENTION_SCHEDULES : retained_by
+  RETENTION_SCHEDULES ||--o{ DELETION_JOBS : triggers
+  LEGAL_HOLDS ||--o{ DELETION_JOBS : blocks_scope
+  COMPLIANCE_JURISDICTIONS ||--o{ COMPLIANCE_REVIEWS : reviewed
+  PROCESSING_ACTIVITIES ||--o{ COMPLIANCE_REVIEWS : reviewed
+  COMPLIANCE_EVIDENCE }o--|| ORGANIZATIONS : tenant_scoped
+  MEMBERSHIPS ||--o{ ACCESS_GRANTS : subject_or_grantor
+  MEMBERSHIPS ||--o{ APPROVAL_REQUESTS : requests
+  APPROVAL_REQUESTS ||--o{ APPROVAL_DECISIONS : receives
+  MEMBERSHIPS ||--o{ APPROVAL_DECISIONS : decides
+  MEMBERSHIPS ||--o{ APPROVAL_DELEGATIONS : delegates_or_receives
+  MEMBERSHIPS ||--o{ EMERGENCY_ACCESS_REQUESTS : requests_or_activates
+  EMERGENCY_ACCESS_REQUESTS ||--o{ EMERGENCY_ACCESS_REVIEWS : reviewed_by
+  MEMBERSHIPS ||--o{ EMERGENCY_ACCESS_REVIEWS : reviewer
+  ORGANIZATIONS ||--o{ AUDIT_EVENTS : records
+  ORGANIZATIONS ||--o{ EXPORT_JOBS : owns
+  ORGANIZATIONS ||--o{ FX_RATE_EVIDENCE : records
+  ORGANIZATIONS ||--o{ AUDIT_RETENTION_POLICIES : governs
+  ORGANIZATIONS ||--o{ AUDIT_HOLDS : holds
+  ORGANIZATIONS ||--o{ ARCHIVE_VERIFICATION_EVENTS : verifies
+  ORGANIZATIONS ||--o{ AUDIT_DISPOSAL_REQUESTS : controls
+  ORGANIZATIONS ||--o{ SECURITY_AUTHORITY_APPOINTMENTS : appoints
+  ORGANIZATIONS ||--o{ LEGAL_AUTHORITY_APPOINTMENTS : appoints
+  ORGANIZATIONS ||--o{ DEPARTMENT_CLASSIFICATION_OWNER_ASSIGNMENTS : appoints
+```
+
+### ERD interpretation and outstanding refinements
+
+- The diagram intentionally shows conceptual relationships where the final field-level design still needs normalized join tables (for example, transfer-to-data-category, incident-to-jurisdiction/category/system, hold-to-custodian/system and evidence-to-subject).
+- `COMPLIANCE_EVIDENCE` is currently modeled with an allow-listed entity reference; its final typed-FK or evidence-link-table strategy remains open.
+- `APPROVAL_REQUESTS` subject references require a typed subject FK strategy or allow-listed subject registry; a bare type/UUID pair is not database-enforced.
+- Avoid a circular processing-activity/retention-schedule FK. Select one canonical ownership direction in the final field-level reconciliation.
+- This ERD does not imply that any table exists in a live database. The physical schema review remains subject to separate owner approval; migrations and implementation are not authorized.
