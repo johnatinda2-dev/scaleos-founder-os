@@ -88,3 +88,19 @@ erDiagram
 ### ERD reconciliation status
 
 This diagram is the proposed reconciled logical view. Before migration generation, the owner must approve the final reference strategy for review entries, access-grant granularity, multi-stage approval cardinality, and the membership lifecycle representation. No migration or application code is authorized by this ERD.
+
+
+## Owner-approved decision — Department Lead may manage multiple departments
+
+A Department Lead can be assigned to more than one department. Model this as an explicit many-to-many relationship between `memberships` and `departments` using `membership_department_assignments`, with organization-scoped composite foreign keys, assignment start/end and revocation timestamps, assigning membership and audit evidence.
+
+```mermaid
+erDiagram
+  ORGANIZATIONS ||--o{ MEMBERSHIPS : scopes
+  ORGANIZATIONS ||--o{ DEPARTMENTS : owns
+  MEMBERSHIPS ||--o{ MEMBERSHIP_DEPARTMENT_ASSIGNMENTS : receives
+  DEPARTMENTS ||--o{ MEMBERSHIP_DEPARTMENT_ASSIGNMENTS : assigned_to
+  MEMBERSHIPS ||--o{ MEMBERSHIP_DEPARTMENT_ASSIGNMENTS : assigned_by
+```
+
+Authorization for a Department Lead is limited to the union of active, explicitly assigned departments and remains subject to record classification, action permissions and sensitive-data grants. No implied organization-wide access is created. Assignment and revocation are audited.
