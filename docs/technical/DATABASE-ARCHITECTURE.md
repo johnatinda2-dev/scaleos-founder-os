@@ -126,11 +126,11 @@ This is a detailed logical/physical design baseline, not an applied migration. F
 
 ### 11. `review_entries`
 
-**Proposed columns:** id UUID PK; organization_id UUID FK; review_cycle_id UUID FK; department_id UUID NULL FK; entry_type metric|win|blocker|decision|action|note; reference_id UUID NULL; body TEXT NOT NULL; owner_user_id UUID NULL FK; due_date DATE NULL; created_by UUID FK; created_at
+**Proposed columns:** id UUID PK; organization_id UUID FK; review_cycle_id UUID FK; department_id UUID NULL FK; entry_type metric|win|blocker|decision|action|note; objective_id UUID NULL FK; decision_id UUID NULL FK; risk_id UUID NULL FK; issue_id UUID NULL FK; initiative_id UUID NULL FK; metric_snapshot_id UUID NULL FK; body TEXT NOT NULL; owner_user_id UUID NULL FK; due_date DATE NULL; created_by UUID FK; created_at
 
-**Constraints and indexes:** INDEX(org,review_cycle_id,created_at); INDEX(org,owner_user_id,due_date)
+**Constraints and indexes:** Composite tenant-safe FKs from `(organization_id, <typed_reference_id>)` to `(organization_id,id)` on each allowed target table; CHECK that zero or one of the six typed reference columns is populated; INDEX(org,review_cycle_id,created_at); INDEX(org,owner_user_id,due_date); add reference indexes as justified by query patterns.
 
-**Purpose and relationships:** Polymorphic reference must be validated by application service.
+**Purpose and relationships:** A review entry may optionally reference one objective, decision, risk, issue, initiative or metric snapshot. PostgreSQL enforces target existence and same-organization ownership. Application authorization still validates entry-type compatibility and actor permissions.
 
 ## 3. Relationship map
 
