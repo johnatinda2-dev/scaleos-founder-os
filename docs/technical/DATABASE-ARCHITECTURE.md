@@ -535,3 +535,13 @@ An expired or revoked appointment cannot authorize a decision or approval. Any r
 **Verification:** Six-month review due dates; immediate event-triggered reviews; expired/revoked appointment denial; no implicit extension; reviewer/outcome audit evidence; overdue escalation; and replacement/scope-change approval.
 
 **Status:** Owner-approved review schedule. Exact overdue escalation recipient and grace/escalation timing remain to be defined before migration approval. No migrations or application code are authorized.
+
+## Owner-approved Security Authority overdue-review escalation schedule
+
+When a scheduled or event-triggered review of the primary or backup Security Authority appointment becomes overdue, notify the primary Security Authority immediately at the point the review is marked overdue. If the review remains incomplete for 24 hours after becoming overdue, notify the backup Security Authority. If it remains incomplete for 48 hours after becoming overdue, escalate the overdue review to the Founder.
+
+The review obligation remains open until the required review is completed and recorded; sending a notification or escalation does not satisfy or close the review. Record each overdue state, notification, escalation, recipient, timestamp and delivery/result status in append-only audit evidence. Preserve the underlying review due date, appointment being reviewed and outstanding status throughout the escalation process.
+
+**Verification:** Test immediate primary notification at the overdue threshold; backup notification at 24 hours; Founder escalation at 48 hours; no closure from notification alone; continued open status until review completion; accurate recipient/timestamp/status audit evidence; duplicate-safe escalation processing; and handling of a review completed before a later escalation threshold.
+
+**Status:** Owner-approved escalation schedule. The escalation clock is measured from the time the review becomes overdue. No migrations or application code are authorized.
