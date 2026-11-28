@@ -1,7 +1,6 @@
 # Sales & Customer Lifecycle (Single Source of Truth)
 
-**Canonical stage names — use these exact strings in CRM, SOPs, and handoffs.**  
-Do not invent synonyms as stage labels (e.g. do not use “Won - Awaiting Finance” as a CRM stage name).
+**Canonical stage names — use these exact strings in CRM, SOPs, and handoffs.**
 
 ## Opportunity lifecycle
 
@@ -13,7 +12,7 @@ New Lead
   → Negotiation
   → Agreement Signed
   → Invoice Issued
-  → Deposit Paid
+  → Payment Condition Met
   → Delivery Authorized
   → Delivery In Progress
   → Delivered / Accepted
@@ -22,7 +21,7 @@ New Lead
 
 **Closed Lost** — available any time before **Delivery Authorized**, with mandatory loss reason.
 
-### Stage definitions (short)
+### Stage definitions
 
 | Stage | Meaning |
 |-------|--------|
@@ -31,21 +30,29 @@ New Lead
 | **Discovery** | Needs and decision process understood |
 | **Proposal** | Written proposal sent |
 | **Negotiation** | Terms being resolved |
-| **Agreement Signed** | Binding commercial acceptance; **not** payment and **not** delivery clearance |
+| **Agreement Signed** | Binding commercial acceptance; not payment; not delivery clearance |
 | **Invoice Issued** | Invoice created and sent |
-| **Deposit Paid** | Contractual deposit (or full prepay) cleared — or contractual zero-deposit condition verified |
-| **Delivery Authorized** | Ops may start; recorded by **Finance** after standard conditions or after **Founder-approved** exception |
+| **Payment Condition Met** | Contractual payment condition satisfied — via deposit cleared, full prepay, **or** verified contractual zero-deposit terms. Always record *how* the condition was met. |
+| **Delivery Authorized** | Ops may start; **Finance records** after standard path or after **Founder-approved** exception |
 | **Delivery In Progress** | Fulfilment underway |
-| **Delivered / Accepted** | Completion + customer acceptance (or documented dispute) |
+| **Delivered / Accepted** | Completion + acceptance (or documented dispute) |
 | **Fully Paid** | Full contractual amount settled |
+
+### Payment Condition Met — required sub-fields
+
+| Field | Values / notes |
+|-------|----------------|
+| Condition type | Deposit paid / Full prepay / Zero-deposit contract / Other (specify) |
+| Evidence ref | Bank/M-Pesa ref, or contract clause ID for zero-deposit |
+| Amount received (if any) | Currency + number; may be 0 only if type = Zero-deposit contract |
 
 ### Ownership
 
-| Stages | Primary owner of stage updates |
-|--------|--------------------------------|
+| Stages | Primary owner |
+|--------|---------------|
 | New Lead → Negotiation | Sales |
-| Agreement Signed | Sales (then Finance notified) |
-| Invoice Issued → Deposit Paid → Delivery Authorized | **Finance** |
+| Agreement Signed | Sales (notify Finance) |
+| Invoice Issued → Payment Condition Met → Delivery Authorized | **Finance** |
 | Delivery In Progress → Delivered / Accepted | Delivery |
 | Fully Paid | Finance |
 
@@ -57,7 +64,7 @@ Active → Renewal Due → Renewed | Churned
 
 ## Rules
 
-1. One lifecycle — no parallel conflicting pipelines.
+1. One lifecycle — no parallel pipelines.
 2. Delivery starts only at **Delivery Authorized**.
-3. Founder **approves** deposit exceptions; Finance **records** Delivery Authorized and notifies Ops.
-4. All repos and CRM field lists must match these names.
+3. Founder **approves** exceptions; Finance **records** Delivery Authorized and notifies Ops. In a one-person company the same human may do both — still log **two decision records** (approval vs verification/recording).
+4. Never use “Deposit Paid” as a stage label when no deposit was due; use **Payment Condition Met** + condition type.
