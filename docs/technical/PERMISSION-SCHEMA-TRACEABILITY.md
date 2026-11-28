@@ -321,3 +321,18 @@ All lifecycle transitions must be attributable and audited. No migrations or app
 **Required tests:** six-month due dates; event-triggered review; expiry/revocation denial; no automatic extension; review audit completeness; overdue escalation; and replacement/scope-change approval.
 
 **Open before migration approval:** overdue escalation recipient and grace/escalation timing. No migrations or application code are authorized.
+
+## Owner-approved Security Authority overdue-review escalation schedule
+
+| Owner-approved rule | Schema / authorization consequence |
+|---|---|
+| Primary notified immediately when review becomes overdue | Create an attributable notification/escalation event at the overdue threshold. |
+| Backup notified after 24 hours overdue if still incomplete | Support a second timed escalation stage and preserve recipient and timestamp. |
+| Founder notified after 48 hours overdue if still incomplete | Support a third timed escalation stage with attributable escalation evidence. |
+| Review stays open until completed | Notifications, delivery and escalation do not satisfy the review obligation or change it to completed. |
+| Every notification/escalation is auditable | Append-only evidence records review, escalation stage, recipient, timestamp and delivery/result status. |
+| Escalation stops after completion | Do not issue later escalation stages after the review is completed and recorded. |
+
+**Required tests:** immediate primary notification; backup notification at 24 hours; Founder escalation at 48 hours; completed-before-threshold suppression of later notifications; review remains open after notification; complete immutable notification/escalation evidence; and duplicate-safe processing.
+
+**Status:** Owner-approved escalation schedule. Measure all intervals from the time the review becomes overdue. No migrations or application code are authorized.
