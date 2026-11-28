@@ -313,3 +313,16 @@ The review lifecycle must support a timed escalation chain measured from the mom
 The review remains open until the review itself is completed and its outcome is recorded. Notifications and escalation do not complete the review. Preserve the review due date, appointment reference, open/overdue state, escalation stage and append-only evidence for each notification/escalation, including recipient, timestamp and delivery/result status.
 
 **Verification:** Confirm the three escalation thresholds and recipients; stop later escalation stages when the review is completed; ensure notification delivery never closes the review; preserve full escalation history; and prevent duplicate escalation events. No migrations or application code are authorized.
+
+
+## Owner-approved maximum emergency-access duration
+
+Emergency access must expire automatically no later than **4 hours after activation**. The four-hour limit is the maximum duration of one emergency-access activation, not a default entitlement to use the full period. Access must be scoped to the minimum resources and actions necessary and may be revoked earlier as soon as the emergency need ends.
+
+Any continuation beyond the four-hour limit requires a new, independently authorized approval before the original access expires. An extension must record its justification and defined scope and must not be treated as an automatic renewal. The requester/activator cannot approve their own extension, and existing independence, approval-cardinality and delegation restrictions continue to apply.
+
+The independent post-activation review remains due within **24 hours of activation**, even when emergency access has already expired or been revoked. Expiry or revocation does not satisfy, cancel or reset that review obligation. Record activation, scope, reason, expiry, early revocation, extension request and decision, and the independent review in append-only audit evidence.
+
+**Verification:** Test automatic expiry at four hours; expiry earlier than four hours when revoked; no access after expiry; extension denied without a new independent approval; extension scope/reason and decision recorded; no self-approval or approval-rule bypass; the 24-hour review remains due after expiry/revocation; and complete immutable audit evidence. No migrations or application code are authorized.
+
+**Status:** Owner-approved maximum emergency-access duration. Four hours is the maximum per activation; any extension requires a new independent approval. No migrations or application code are authorized.
