@@ -93,3 +93,16 @@ This traceability matrix is prepared for product-owner review. It does not imply
 **Enforcement:** Department Lead access is restricted to active assigned departments. Multiple assignments combine only as a union of those departments; they do not grant access to unassigned departments or override confidential-record grants, action permissions or approval rules. Assignment changes are audited and revocation is enforced promptly.
 
 **Verification:** Test a Lead assigned to two departments can access permitted records in both; cannot access a third unassigned department; loses access promptly when one assignment is revoked; and cannot bypass sensitive-data or approval controls through department assignment.
+
+
+## Owner-approved decision — configurable approval cardinality
+
+**Approved policy:** Standard approval-required actions require one independent authorized approver. High-risk approval-required actions require two independent authorized approvers. Requesters cannot approve their own requests.
+
+**Default high-risk classes:** sensitive permission changes; administrator removal; critical security-setting changes; deletion/closure of designated critical records; bulk exports; and contractual/legal commitments. Additional action types may be designated high-risk only through authorized, audited configuration. Financial commitments above the organization-configured threshold require one independent approval unless the applicable risk classification also requires two.
+
+**Schema and enforcement:** Store the required approval count (1 or 2), risk classification and immutable policy version/snapshot on each approval request. Each approval decision identifies a distinct active approver membership. For two-approval requests, both approvers must be distinct from the requester and each other, with explicit authority for the action and scope. Delegation cannot let one person fill both approval slots. If enough eligible independent approvers are unavailable, the request remains pending.
+
+**Verification:** Test one-approval completion; high-risk requests remaining pending after one approval; completion after two distinct eligible approvals; duplicate approver rejection; requester self-approval rejection; delegated self-approval rejection; and policy edits not changing requirements on already-submitted requests.
+
+**Open design details:** parallel versus sequential collection; rejection/resubmission rules; organization-specific financial thresholds and currency basis.
