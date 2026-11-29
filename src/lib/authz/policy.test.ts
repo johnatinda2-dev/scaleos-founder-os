@@ -181,6 +181,8 @@ describe("Founder OS authorization policy", () => {
     request.grant = {
       organizationId: "org-a",
       subjectMembershipId: "member-a",
+      resourceId: "record-a",
+      category: "ordinary",
       actions: ["read"],
       expiresAt: "2026-11-30T10:00:00.000Z",
       grantorMembershipId: "member-b",
