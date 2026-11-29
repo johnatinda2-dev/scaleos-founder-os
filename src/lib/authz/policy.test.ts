@@ -26,6 +26,12 @@ const base = (): AuthorizationRequest => ({
 });
 
 describe("Founder OS authorization policy", () => {
+  it("denies unverified identity claims", () => {
+    const request = base();
+    request.actor.identityVerified = false;
+    expect(authorize(request).code).toBe("inactive_membership");
+  });
+
   it("denies inactive memberships", () => {
     const request = base();
     request.actor.membershipActive = false;
@@ -97,7 +103,11 @@ describe("Founder OS authorization policy", () => {
       grantorAuthorityVerified: true,
       expiresAt: "2026-11-30T10:00:00.000Z",
       grantorMembershipId: "member-b",
+      grantorAuthorityVerified: true,
       reason: "Approved review access",
+      independentApproverMembershipId: "member-c",
+      securityAuthorityApproved: false,
+      broadScope: false,
     };
     expect(authorize(request).allowed).toBe(true);
   });
@@ -114,7 +124,11 @@ describe("Founder OS authorization policy", () => {
       grantorAuthorityVerified: true,
       expiresAt: "2026-11-29T09:00:00.000Z",
       grantorMembershipId: "member-b",
+      grantorAuthorityVerified: true,
       reason: "Expired review access",
+      independentApproverMembershipId: "member-c",
+      securityAuthorityApproved: false,
+      broadScope: false,
     };
     expect(authorize(request).code).toBe("grant_required");
   });
@@ -136,8 +150,9 @@ describe("Founder OS authorization policy", () => {
       independentApproverMembershipId: "member-c",
       broadScope: false,
     };
-    expect(authorize(request).code).toBe("grant_required");
     expect(authorize(request).allowed).toBe(true);
+    request.grant.securityAuthorityApproved = false;
+    expect(authorize(request).code).toBe("grant_required");
   });
 
   it("enforces the 30-day confidential grant maximum", () => {
@@ -146,10 +161,16 @@ describe("Founder OS authorization policy", () => {
     request.grant = {
       organizationId: "org-a",
       subjectMembershipId: "member-a",
+      resourceId: "record-a",
+      category: "ordinary",
       actions: ["read"],
       expiresAt: "2027-01-01T10:00:00.000Z",
       grantorMembershipId: "member-b",
+      grantorAuthorityVerified: true,
       reason: "Overlong grant",
+      independentApproverMembershipId: "member-c",
+      securityAuthorityApproved: false,
+      broadScope: false,
     };
     expect(authorize(request).code).toBe("grant_required");
   });
@@ -177,11 +198,11 @@ describe("Founder OS authorization policy", () => {
     expect(authorize(request).allowed).toBe(true);
   });
 
-  it("prevents requesters from approving their own requests", () => {
+  it("fails closed for approval actions until persisted approval workflow exists", () => {
     const request = base();
     request.action = "approve";
     request.approval = { requesterUserId: "user-a", approverEligible: true };
-    expect(authorize(request).code).toBe("separation_of_duties");
+    expect(authorize(request).code).toBe("approval_required");
   });
 
   it("requires independent approval for bulk exports", () => {
@@ -190,7 +211,7 @@ describe("Founder OS authorization policy", () => {
     request.resource.bulkExport = true;
     expect(authorize(request).code).toBe("approval_required");
     request.approval = { requesterUserId: "user-b", approverEligible: true, independentApprovalSatisfied: true };
-    expect(authorize(request).allowed).toBe(true);
+    expect(authorize(request).code).toBe("approval_required");
   });
 
   it("denies audit reads unless separately authorized", () => {
