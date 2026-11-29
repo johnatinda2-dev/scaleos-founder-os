@@ -404,3 +404,26 @@ The assistant may support documentation and evidence coordination but is not an 
 The Founder OS Branch Integrity and Architecture Clarification Package V1.0 was approved on 2026-11-29. Founder OS is the business governance and orchestration authority for the eight ScaleOS products, not a shared technical runtime, technical parent or database parent. Each product retains an independently deployable application and database, with optional, explicit, documented contract-based integrations and no direct cross-product database access. The README was clarified to reflect this boundary. See [Branch Integrity and Architecture Clarification Report](BRANCH-INTEGRITY-AND-ARCHITECTURE-CLARIFICATION-REPORT.md).
 
 The comparison snapshot reported 190 commits ahead and one commit behind main. The full commit-by-commit audit and verification/identification of the missing main commit remain outstanding. No branch synchronization, merge, rebase, force push or main modification was performed. This approval does not authorize implementation, deployment or external access.
+
+
+---
+
+## Master Product Architecture V1.0 reconciliation addendum
+
+Founder OS is one of nine independently deployable, independently operable and independently sellable ScaleOS products. A customer may purchase and operate Founder OS without purchasing, deploying, licensing, connecting or depending on any of the other eight products.
+
+Founder OS is a complete standalone company operating system. Its intended native scope includes company workspace and organisation structure; strategy, objectives and key results; initiatives, tasks, ownership and execution tracking; decisions, approvals and decision history; risks, issues and exceptions; operating reviews and cadence; company scorecards and KPI snapshots; management reporting; governance and accountability; users, memberships, roles and permissions; audit history; and workspace administration. The final MVP capability boundary and acceptance evidence remain subject to product-owner review.
+
+When a customer explicitly connects selected products, Founder OS additionally provides suite-wide integration, company intelligence, consolidated reporting, cross-functional visibility and controlled orchestration. It is not merely a passive dashboard or governance-policy layer.
+
+Founder OS may store authorized source references, integration metadata, event history, KPI snapshots and reporting projections in its own data boundary. These records preserve source identity, tenant mapping, provenance, schema version, source/ingestion timestamps and freshness. They do not transfer ownership of source records.
+
+The product that owns a business domain remains authoritative for its records and final authority for its domain workflow. Founder OS may request a permitted action through a documented contract, but the target product independently checks tenant, identity, authorization, approval requirements, invariants and current state before execution. Founder OS cannot bypass target-product controls or write directly to its database.
+
+Connections are opt-in, customer-authorized, least-privilege, documented and independently disableable. APIs/events/webhooks are versioned, authenticated/signed, replay-protected, idempotent, observable and failure-isolated. Product-local user and organization identifiers are not presumed globally identical. No shared product database, cross-product foreign key, direct database access or mandatory shared runtime is introduced. Every product remains useful if Founder OS or another connected product is unavailable. Imported data preserves provenance, freshness and applicable classification/access restrictions.
+
+Earlier wording in this specification that characterizes Founder OS only as a founder-facing governance product or limits cross-product capability to KPI snapshots is incomplete. Earlier statements that Founder OS is not a technical parent, shared runtime or database parent remain correct. Any wording excluding Founder OS from being the optional suite-wide integration/intelligence/orchestration centre is superseded by [ScaleOS Master Product Architecture V1.0](SCALEOS-MASTER-PRODUCT-ARCHITECTURE-V1.0.md).
+
+The earlier MVP list and acceptance criteria are a narrower first-release proposal, not the complete long-term standalone product definition. The product owner must approve the final standalone capability boundary and release sequencing before implementation.
+
+This is documentation reconciliation only. It does not claim capabilities are implemented, tested, deployed or integrated. Existing approved physical schema, permissions, audit, legal-hold and tenant-safety decisions remain in force. No SQL, migrations, ORM models, application code, deployment, production activation, external system access or changes to `main` are authorized.
