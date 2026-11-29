@@ -127,6 +127,42 @@ describe("Founder OS authorization policy", () => {
     expect(authorize(request).allowed).toBe(true);
   });
 
+  it("enforces the 30-day confidential grant maximum", () => {
+    const request = base();
+    request.resource.classification = "confidential";
+    request.grant = {
+      organizationId: "org-a",
+      subjectMembershipId: "member-a",
+      actions: ["read"],
+      expiresAt: "2027-01-01T10:00:00.000Z",
+      grantorMembershipId: "member-b",
+      reason: "Overlong grant",
+    };
+    expect(authorize(request).code).toBe("grant_required");
+  });
+
+  it("requires two distinct approvers and receiving-department approvals for broad Restricted grants", () => {
+    const request = base();
+    request.resource.classification = "restricted";
+    request.grant = {
+      organizationId: "org-a",
+      subjectMembershipId: "member-a",
+      actions: ["read"],
+      expiresAt: "2026-11-30T10:00:00.000Z",
+      grantorMembershipId: "member-b",
+      reason: "Broad Restricted access",
+      securityAuthorityApproved: true,
+      independentApproverMembershipId: "member-c",
+      broadScope: true,
+      additionalApproverMembershipId: "member-d",
+      requiredReceivingDepartmentIds: ["dept-a", "dept-b"],
+      approvedReceivingDepartmentIds: ["dept-a"],
+    };
+    expect(authorize(request).code).toBe("grant_required");
+    request.grant!.approvedReceivingDepartmentIds = ["dept-a", "dept-b"];
+    expect(authorize(request).allowed).toBe(true);
+  });
+
   it("prevents requesters from approving their own requests", () => {
     const request = base();
     request.action = "approve";
