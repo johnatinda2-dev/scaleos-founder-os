@@ -1,7 +1,7 @@
 # ScaleOS — Business Operating System
 
 **The complete operating system for African B2B founders.**  
-This is the master orchestration layer. Every other ScaleOS repository must follow the architecture and standards defined here.
+Founder OS is the business governance and orchestration authority for the eight ScaleOS products. It defines business operating standards, governance, priorities, KPI conventions, handoffs and coordination; it is not a shared technical runtime or database parent.
 
 > Don't build companies. Build systems — then get all of those systems organized and working together.
 
@@ -44,6 +44,14 @@ Daily · Weekly · Monthly · Quarterly reviews
 | **Legal** | Contracts, compliance | [scaleos-legal-system](https://github.com/johnatinda2-dev/scaleos-legal-system) |
 
 ---
+
+## Architecture authority and independence
+
+- Founder OS owns the business-governance and orchestration framework for ScaleOS: company-wide operating principles, approved business policies, KPI conventions, priorities, decision governance, operating cadence and documented cross-product handoffs.
+- Each of the eight products and Founder OS itself remains an independently deployable application with its own runtime, database, migrations, deployment, secrets, release cadence and operational monitoring.
+- Founder OS is not a shared runtime, technical parent, central database or mandatory availability dependency for any product.
+- No product may directly read or write another product's database. Cross-product data exchange is opt-in, explicit, documented and contract-based (such as APIs or signed webhooks), with least privilege, observability and failure isolation.
+- Repository governance does not automatically grant Founder OS access to product systems, customer data or external infrastructure.
 
 ## Canonical Lifecycle (Single Source of Truth)
 
@@ -94,7 +102,7 @@ Canonical: `onboarding/pricing-architecture.md`
 
 | Repo | Role |
 |------|------|
-| scaleos-founder-os | Master OS |
+| scaleos-founder-os | Business governance and orchestration authority |
 | scaleos-marketing-system | Core |
 | scaleos-sales-system | Core |
 | scaleos-supply-chain-system | Core (Delivery & Operations) |
@@ -123,4 +131,4 @@ Canonical: `onboarding/pricing-architecture.md`
 
 **Owner:** African Scaling  
 **Founder:** Glenn  
-**Rule:** All other ScaleOS repositories must reference and follow this architecture.
+**Rule:** Product business governance follows the approved ScaleOS architecture and operating contracts. Each product retains technical and data independence.
