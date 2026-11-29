@@ -1,0 +1,133 @@
+import { describe, expect, it } from "vitest";
+import { authorize } from "./policy";
+import type { AuthorizationRequest } from "./types";
+
+const base = (): AuthorizationRequest => ({
+  organizationId: "org-a",
+  actor: {
+    userId: "user-a",
+    membershipId: "member-a",
+    organizationId: "org-a",
+    role: "owner_founder",
+    membershipActive: true,
+  },
+  action: "read",
+  resource: {
+    id: "record-a",
+    organizationId: "org-a",
+    category: "ordinary",
+    classification: "ordinary",
+  },
+  now: new Date("2026-11-29T10:00:00.000Z"),
+});
+
+describe("Founder OS authorization policy", () => {
+  it("denies inactive memberships", () => {
+    const request = base();
+    request.actor.membershipActive = false;
+    expect(authorize(request).code).toBe("inactive_membership");
+  });
+
+  it("denies cross-organization resource access", () => {
+    const request = base();
+    request.resource.organizationId = "org-b";
+    expect(authorize(request).code).toBe("tenant_mismatch");
+  });
+
+  it("denies permanent deletion to every ordinary role", () => {
+    const request = base();
+    request.action = "delete";
+    expect(authorize(request).code).toBe("action_denied");
+  });
+
+  it("denies mutation of historical audit records", () => {
+    const request = base();
+    request.action = "update";
+    request.resource.category = "audit_history";
+    expect(authorize(request).code).toBe("audit_immutable");
+  });
+
+  it("allows an owner to read ordinary organization records", () => {
+    expect(authorize(base()).allowed).toBe(true);
+  });
+
+  it("limits a contributor to assigned or shared ordinary records", () => {
+    const request = base();
+    request.actor.role = "contributor";
+    expect(authorize(request).code).toBe("scope_denied");
+    request.resource.assigneeMembershipIds = ["member-a"];
+    expect(authorize(request).allowed).toBe(true);
+  });
+
+  it("requires explicit scoped grants for confidential records", () => {
+    const request = base();
+    request.resource.classification = "confidential";
+    expect(authorize(request).code).toBe("grant_required");
+    request.grant = {
+      organizationId: "org-a",
+      subjectMembershipId: "member-a",
+      resourceId: "record-a",
+      actions: ["read"],
+      expiresAt: "2026-11-30T10:00:00.000Z",
+      grantorMembershipId: "member-b",
+      reason: "Approved review access",
+    };
+    expect(authorize(request).allowed).toBe(true);
+  });
+
+  it("rejects expired sensitive-data grants", () => {
+    const request = base();
+    request.resource.classification = "confidential";
+    request.grant = {
+      organizationId: "org-a",
+      subjectMembershipId: "member-a",
+      actions: ["read"],
+      expiresAt: "2026-11-29T09:00:00.000Z",
+      grantorMembershipId: "member-b",
+      reason: "Expired review access",
+    };
+    expect(authorize(request).code).toBe("grant_required");
+  });
+
+  it("requires independent restricted-data approval", () => {
+    const request = base();
+    request.resource.classification = "restricted";
+    request.grant = {
+      organizationId: "org-a",
+      subjectMembershipId: "member-a",
+      actions: ["read"],
+      expiresAt: "2026-11-30T10:00:00.000Z",
+      grantorMembershipId: "member-b",
+      reason: "Restricted review",
+    };
+    expect(authorize(request).code).toBe("grant_required");
+    request.grant.securityAuthorityApproved = true;
+    request.grant.independentApproverMembershipId = "member-c";
+    expect(authorize(request).allowed).toBe(true);
+  });
+
+  it("prevents requesters from approving their own requests", () => {
+    const request = base();
+    request.action = "approve";
+    request.approval = { requesterUserId: "user-a", approverEligible: true };
+    expect(authorize(request).code).toBe("separation_of_duties");
+  });
+
+  it("requires independent approval for bulk exports", () => {
+    const request = base();
+    request.action = "export";
+    request.resource.bulkExport = true;
+    expect(authorize(request).code).toBe("approval_required");
+    request.approval = { requesterUserId: "user-b", approverEligible: true, independentApprovalSatisfied: true };
+    expect(authorize(request).allowed).toBe(true);
+  });
+
+  it("denies audit reads unless separately authorized", () => {
+    const request = base();
+    request.action = "read_audit";
+    request.resource.category = "audit_history";
+    expect(authorize(request).code).toBe("action_denied");
+    request.auditReadAuthorized = true;
+    expect(authorize(request).allowed).toBe(true);
+  });
+});
