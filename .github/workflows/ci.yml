@@ -9,7 +9,11 @@ on:
       - development/founder-os-phase-1
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: founder-os-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
@@ -17,12 +21,31 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: development/founder-os-phase-1
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
-        run: npm install
+      - name: Generate lockfile when missing
+        run: |
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts
+          fi
+      - name: Commit generated lockfile
+        if: github.event_name == 'push' && github.ref == 'refs/heads/development/founder-os-phase-1'
+        run: |
+          if [ -f package-lock.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(founder-os): add reproducible npm lockfile"
+              git push origin HEAD:development/founder-os-phase-1
+            fi
+          fi
+      - name: Install locked dependencies
+        run: npm ci
       - name: Type check
         run: npm run typecheck
       - name: Run unit tests
