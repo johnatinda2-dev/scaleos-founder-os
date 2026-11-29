@@ -63,6 +63,12 @@ function isInOrdinaryScope(request: AuthorizationRequest): boolean {
   }
 }
 
+function hasDelegationScope(action: PermissionAction, request: AuthorizationRequest): boolean {
+  return request.delegatedActions?.includes(action) === true &&
+    (request.organizationWideDelegation === true ||
+      Boolean(request.resource.departmentId && request.delegatedDepartmentIds?.includes(request.resource.departmentId)));
+}
+
 function roleAllowsAction(role: OrganizationRole, action: PermissionAction, request: AuthorizationRequest): boolean {
   switch (action) {
     case "read":
@@ -83,13 +89,13 @@ function roleAllowsAction(role: OrganizationRole, action: PermissionAction, requ
         request.resource.assigneeMembershipIds?.includes(request.actor.membershipId) === true;
       return false;
     case "archive":
-      if (request.resource.critical) return false;
+      
       if (role === "owner_founder") return true;
-      if (role === "executive_administrator") return request.delegatedActions?.includes(action) === true;
+      if (role === "executive_administrator") return hasDelegationScope(action, request);
       return role === "department_lead" && Boolean(request.resource.departmentId && request.actor.assignedDepartmentIds?.includes(request.resource.departmentId));
     case "assign":
       if (role === "owner_founder") return true;
-      if (role === "executive_administrator") return request.delegatedActions?.includes(action) === true;
+      if (role === "executive_administrator") return hasDelegationScope(action, request);
       return role === "department_lead" && Boolean(request.resource.departmentId && request.actor.assignedDepartmentIds?.includes(request.resource.departmentId));
     case "submit_progress":
       return role !== "viewer_advisor";
@@ -100,17 +106,17 @@ function roleAllowsAction(role: OrganizationRole, action: PermissionAction, requ
     case "change_permissions":
     case "share":
       if (role === "owner_founder") return true;
-      return role === "executive_administrator" && request.delegatedActions?.includes(action) === true;
+      return role === "executive_administrator" && hasDelegationScope(action, request);
     case "approve":
       return role === "owner_founder" ||
-        (role === "executive_administrator" && request.delegatedActions?.includes(action) === true) ||
-        (role === "department_lead" && request.delegatedActions?.includes(action) === true);
+        (role === "executive_administrator" && hasDelegationScope(action, request)) ||
+        (role === "department_lead" && request.delegatedActions?.includes(action) === true && Boolean(request.resource.departmentId && request.actor.assignedDepartmentIds?.includes(request.resource.departmentId)));
     case "read_audit":
       return request.auditReadAuthorized === true &&
         (role === "owner_founder" || role === "executive_administrator" || role === "department_lead");
     case "export":
       return (role === "owner_founder" || role === "executive_administrator") &&
-        (role === "owner_founder" || request.delegatedActions?.includes(action) === true);
+        (role === "owner_founder" || hasDelegationScope(action, request));
     case "delete":
     case "modify_audit":
       return false;
@@ -151,6 +157,10 @@ export function authorize(request: AuthorizationRequest): AuthorizationDecision 
 
   if (request.action === "read_audit" && request.resource.category !== "audit_history") {
     return deny("scope_denied", "Audit-read permission applies only to audit history.");
+  }
+
+  if (request.action === "read_audit") {
+    return allow("Audit history is read-only and separately authorized.");
   }
 
   const sensitive = request.resource.classification !== "ordinary" ||
