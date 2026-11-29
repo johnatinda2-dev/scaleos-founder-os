@@ -135,13 +135,13 @@ export function authorize(request: AuthorizationRequest): AuthorizationDecision 
       request.resource.organizationId !== request.organizationId) {
     return deny("tenant_mismatch", "Actor, active workspace and resource must belong to the same organization.");
   }
-  if (request.resource.category === "audit_history" || request.action === "read_audit") {
-    return deny("action_denied", "Audit access remains disabled until a persisted, separately authorized audit-read service exists.");
-  }
   if (request.action === "modify_audit" ||
       (request.resource.category === "audit_history" &&
        ["update", "delete", "archive"].includes(request.action))) {
     return deny("audit_immutable", "Historical audit records cannot be modified or deleted by application roles.");
+  }
+  if (request.resource.category === "audit_history" || request.action === "read_audit") {
+    return deny("action_denied", "Audit access remains disabled until a persisted, separately authorized audit-read service exists.");
   }
   if (request.action === "delete") {
     return deny("action_denied", "Permanent deletion is not an ordinary role permission.");
