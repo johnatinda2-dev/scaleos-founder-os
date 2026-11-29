@@ -49,9 +49,11 @@ function isInOrdinaryScope(request: AuthorizationRequest): boolean {
     case "owner_founder":
       return true;
     case "executive_administrator":
-      return Boolean(request.delegatedActions?.includes(request.action));
+      return request.delegatedActions?.includes(request.action) === true &&
+        (request.organizationWideDelegation === true ||
+          Boolean(resource.departmentId && request.delegatedDepartmentIds?.includes(resource.departmentId)));
     case "department_lead":
-      return Boolean(resource.departmentId);
+      return Boolean(resource.departmentId && actor.assignedDepartmentIds?.includes(resource.departmentId));
     case "contributor":
       return resource.ownerMembershipId === actor.membershipId ||
         resource.assigneeMembershipIds?.includes(actor.membershipId) === true ||
@@ -67,14 +69,16 @@ function roleAllowsAction(role: OrganizationRole, action: PermissionAction, requ
       return true;
     case "create":
       if (role === "owner_founder") return true;
-      if (role === "executive_administrator") return request.delegatedActions?.includes(action) === true;
-      if (role === "department_lead") return Boolean(request.resource.departmentId);
+      if (role === "executive_administrator") return request.delegatedActions?.includes(action) === true &&
+        (request.organizationWideDelegation === true || Boolean(request.resource.departmentId && request.delegatedDepartmentIds?.includes(request.resource.departmentId)));
+      if (role === "department_lead") return Boolean(request.resource.departmentId && request.actor.assignedDepartmentIds?.includes(request.resource.departmentId));
       if (role === "contributor") return request.assignedWorkflowAllowsCreate === true;
       return false;
     case "update":
       if (role === "owner_founder") return true;
-      if (role === "executive_administrator") return request.delegatedActions?.includes(action) === true;
-      if (role === "department_lead") return Boolean(request.resource.departmentId);
+      if (role === "executive_administrator") return request.delegatedActions?.includes(action) === true &&
+        (request.organizationWideDelegation === true || Boolean(request.resource.departmentId && request.delegatedDepartmentIds?.includes(request.resource.departmentId)));
+      if (role === "department_lead") return Boolean(request.resource.departmentId && request.actor.assignedDepartmentIds?.includes(request.resource.departmentId));
       if (role === "contributor") return request.resource.ownerMembershipId === request.actor.membershipId ||
         request.resource.assigneeMembershipIds?.includes(request.actor.membershipId) === true;
       return false;
@@ -82,11 +86,11 @@ function roleAllowsAction(role: OrganizationRole, action: PermissionAction, requ
       if (request.resource.critical) return false;
       if (role === "owner_founder") return true;
       if (role === "executive_administrator") return request.delegatedActions?.includes(action) === true;
-      return role === "department_lead" && Boolean(request.resource.departmentId);
+      return role === "department_lead" && Boolean(request.resource.departmentId && request.actor.assignedDepartmentIds?.includes(request.resource.departmentId));
     case "assign":
       if (role === "owner_founder") return true;
       if (role === "executive_administrator") return request.delegatedActions?.includes(action) === true;
-      return role === "department_lead" && Boolean(request.resource.departmentId);
+      return role === "department_lead" && Boolean(request.resource.departmentId && request.actor.assignedDepartmentIds?.includes(request.resource.departmentId));
     case "submit_progress":
       return role !== "viewer_advisor";
     case "administer":
@@ -150,7 +154,7 @@ export function authorize(request: AuthorizationRequest): AuthorizationDecision 
   }
 
   const sensitive = request.resource.classification !== "ordinary" ||
-    request.resource.category !== "ordinary";
+    (request.resource.category !== "ordinary" && request.resource.category !== "audit_history");
 
   if (sensitive) {
     if (!grantIsValid(request.grant, request)) {
