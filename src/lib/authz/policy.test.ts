@@ -51,6 +51,27 @@ describe("Founder OS authorization policy", () => {
     expect(authorize(base()).allowed).toBe(true);
   });
 
+  it("limits department leads to their explicitly assigned departments", () => {
+    const request = base();
+    request.actor.role = "department_lead";
+    request.resource.departmentId = "dept-a";
+    expect(authorize(request).code).toBe("scope_denied");
+    request.actor.assignedDepartmentIds = ["dept-a"];
+    expect(authorize(request).allowed).toBe(true);
+    request.resource.departmentId = "dept-b";
+    expect(authorize(request).code).toBe("scope_denied");
+  });
+
+  it("limits executive access to explicitly delegated actions and scope", () => {
+    const request = base();
+    request.actor.role = "executive_administrator";
+    request.resource.departmentId = "dept-a";
+    request.delegatedActions = ["read"];
+    expect(authorize(request).code).toBe("scope_denied");
+    request.delegatedDepartmentIds = ["dept-a"];
+    expect(authorize(request).allowed).toBe(true);
+  });
+
   it("limits a contributor to assigned or shared ordinary records", () => {
     const request = base();
     request.actor.role = "contributor";
