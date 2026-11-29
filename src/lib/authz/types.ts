@@ -47,6 +47,10 @@ export interface AuthorizationGrant {
   reason: string;
   independentApproverMembershipId?: string;
   securityAuthorityApproved?: boolean;
+  broadScope?: boolean;
+  additionalApproverMembershipId?: string;
+  requiredReceivingDepartmentIds?: string[];
+  approvedReceivingDepartmentIds?: string[];
 }
 
 export interface AuthorizationRequest {
