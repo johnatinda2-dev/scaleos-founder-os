@@ -26,7 +26,12 @@ function grantIsValid(
   if (grant.organizationId !== request.organizationId) return false;
   if (grant.subjectMembershipId !== request.actor.membershipId) return false;
   if (grant.revokedAt) return false;
-  if (new Date(grant.expiresAt).getTime() <= request.now.getTime()) return false;
+  const expiry = new Date(grant.expiresAt).getTime();
+  if (!Number.isFinite(expiry) || expiry <= request.now.getTime()) return false;
+  const maximumDurationMs = request.resource.classification === "restricted"
+    ? 24 * 60 * 60 * 1000
+    : 30 * 24 * 60 * 60 * 1000;
+  if (expiry - request.now.getTime() > maximumDurationMs) return false;
   if (!grant.reason.trim() || !grant.grantorMembershipId) return false;
   if (!grant.actions.includes(request.action)) return false;
   if (grant.resourceId && grant.resourceId !== request.resource.id) return false;
@@ -39,6 +44,15 @@ function grantIsValid(
       grant.independentApproverMembershipId === grant.grantorMembershipId ||
       grant.independentApproverMembershipId === request.actor.membershipId)
   ) return false;
+
+  if (request.resource.classification === "restricted" && grant.broadScope) {
+    const secondApprover = grant.additionalApproverMembershipId;
+    if (!secondApprover || secondApprover === grant.independentApproverMembershipId ||
+        secondApprover === grant.grantorMembershipId || secondApprover === request.actor.membershipId) return false;
+    const required = grant.requiredReceivingDepartmentIds ?? [];
+    const approved = grant.approvedReceivingDepartmentIds ?? [];
+    if (required.some((departmentId) => !approved.includes(departmentId))) return false;
+  }
 
   return true;
 }
@@ -137,6 +151,9 @@ export function authorize(request: AuthorizationRequest): AuthorizationDecision 
   if (request.action === "modify_audit" || request.resource.category === "audit_history" &&
       (request.action === "update" || request.action === "delete" || request.action === "archive")) {
     return deny("audit_immutable", "Historical audit records cannot be modified or deleted by application roles.");
+  }
+  if (request.resource.category === "audit_history" && request.action !== "read_audit") {
+    return deny("action_denied", "Audit history is available only through its separately authorized read-only path.");
   }
   if (request.action === "delete") {
     return deny("action_denied", "Permanent deletion is not an ordinary role permission.");
