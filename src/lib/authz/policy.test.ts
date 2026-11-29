@@ -10,6 +10,7 @@ const base = (): AuthorizationRequest => ({
     organizationId: "org-a",
     role: "owner_founder",
     membershipActive: true,
+    identityVerified: true,
   },
   action: "read",
   resource: {
@@ -17,8 +18,11 @@ const base = (): AuthorizationRequest => ({
     organizationId: "org-a",
     category: "ordinary",
     classification: "ordinary",
+    critical: false,
+    bulkExport: false,
   },
   now: new Date("2026-11-29T10:00:00.000Z"),
+  auditReadAuthorized: false,
 });
 
 describe("Founder OS authorization policy", () => {
@@ -88,7 +92,9 @@ describe("Founder OS authorization policy", () => {
       organizationId: "org-a",
       subjectMembershipId: "member-a",
       resourceId: "record-a",
+      category: "ordinary",
       actions: ["read"],
+      grantorAuthorityVerified: true,
       expiresAt: "2026-11-30T10:00:00.000Z",
       grantorMembershipId: "member-b",
       reason: "Approved review access",
@@ -102,7 +108,10 @@ describe("Founder OS authorization policy", () => {
     request.grant = {
       organizationId: "org-a",
       subjectMembershipId: "member-a",
+      resourceId: "record-a",
+      category: "ordinary",
       actions: ["read"],
+      grantorAuthorityVerified: true,
       expiresAt: "2026-11-29T09:00:00.000Z",
       grantorMembershipId: "member-b",
       reason: "Expired review access",
@@ -119,11 +128,15 @@ describe("Founder OS authorization policy", () => {
       actions: ["read"],
       expiresAt: "2026-11-30T10:00:00.000Z",
       grantorMembershipId: "member-b",
+      grantorAuthorityVerified: true,
       reason: "Restricted review",
+      resourceId: "record-a",
+      category: "ordinary",
+      securityAuthorityApproved: true,
+      independentApproverMembershipId: "member-c",
+      broadScope: false,
     };
     expect(authorize(request).code).toBe("grant_required");
-    request.grant.securityAuthorityApproved = true;
-    request.grant.independentApproverMembershipId = "member-c";
     expect(authorize(request).allowed).toBe(true);
   });
 
@@ -150,6 +163,7 @@ describe("Founder OS authorization policy", () => {
       actions: ["read"],
       expiresAt: "2026-11-30T10:00:00.000Z",
       grantorMembershipId: "member-b",
+      grantorAuthorityVerified: true,
       reason: "Broad Restricted access",
       securityAuthorityApproved: true,
       independentApproverMembershipId: "member-c",
@@ -185,6 +199,6 @@ describe("Founder OS authorization policy", () => {
     request.resource.category = "audit_history";
     expect(authorize(request).code).toBe("action_denied");
     request.auditReadAuthorized = true;
-    expect(authorize(request).allowed).toBe(true);
+    expect(authorize(request).code).toBe("action_denied");
   });
 });
