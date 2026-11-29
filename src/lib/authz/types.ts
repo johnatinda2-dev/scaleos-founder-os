@@ -57,6 +57,7 @@ export interface AuthorizationRequest {
     organizationId: string;
     role: OrganizationRole;
     membershipActive: boolean;
+    assignedDepartmentIds?: string[];
   };
   action: PermissionAction;
   resource: {
@@ -74,6 +75,8 @@ export interface AuthorizationRequest {
   now: Date;
   grant?: AuthorizationGrant;
   delegatedActions?: PermissionAction[];
+  delegatedDepartmentIds?: string[];
+  organizationWideDelegation?: boolean;
   assignedWorkflowAllowsCreate?: boolean;
   auditReadAuthorized?: boolean;
   approval?: {
