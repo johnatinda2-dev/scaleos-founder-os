@@ -38,16 +38,17 @@ export type RecordCategory =
 export interface AuthorizationGrant {
   organizationId: string;
   subjectMembershipId: string;
-  resourceId?: string;
-  category?: RecordCategory;
+  resourceId: string;
+  category: RecordCategory;
   actions: PermissionAction[];
   expiresAt: string;
   revokedAt?: string | null;
   grantorMembershipId: string;
+  grantorAuthorityVerified: boolean;
   reason: string;
-  independentApproverMembershipId?: string;
-  securityAuthorityApproved?: boolean;
-  broadScope?: boolean;
+  independentApproverMembershipId: string;
+  securityAuthorityApproved: boolean;
+  broadScope: boolean;
   additionalApproverMembershipId?: string;
   requiredReceivingDepartmentIds?: string[];
   approvedReceivingDepartmentIds?: string[];
@@ -62,6 +63,7 @@ export interface AuthorizationRequest {
     role: OrganizationRole;
     membershipActive: boolean;
     assignedDepartmentIds?: string[];
+    identityVerified: boolean;
   };
   action: PermissionAction;
   resource: {
@@ -82,7 +84,7 @@ export interface AuthorizationRequest {
   delegatedDepartmentIds?: string[];
   organizationWideDelegation?: boolean;
   assignedWorkflowAllowsCreate?: boolean;
-  auditReadAuthorized?: boolean;
+  auditReadAuthorized: boolean;
   approval?: {
     requesterUserId: string;
     approverEligible: boolean;
