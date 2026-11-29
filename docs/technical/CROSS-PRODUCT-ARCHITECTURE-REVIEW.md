@@ -182,3 +182,20 @@ Founder OS must support a configurable, versioned jurisdiction register. Kenya i
 Uganda, Tanzania, Rwanda, Nigeria, South Africa and Ghana are suggested assessment priorities only; none is deemed legally assessed or activated by this approval. Each independently deployed ScaleOS product remains responsible for its own processing inventory, controller/processor role assessment, subprocessor and transfer records, retention schedules, privacy-rights and breach workflows, and applicable legal review. Cross-product APIs/webhooks must not bypass jurisdiction gates or transfer safeguards.
 
 Jurisdiction rules are versioned and effective-dated; updates must not silently alter historical records or decisions. This approval does not establish a shared database or make Founder OS a central runtime for the other products. No migrations, SQL or application code are authorized.
+
+
+---
+
+## Master Product Architecture V1.0 reconciliation addendum
+
+The nine products are independently deployable, independently operable and independently sellable. Founder OS is one of the nine and is a complete standalone company operating system. It can be purchased and used without the other eight products. When a customer opts in to integrations, Founder OS also serves as the suite-wide integration, intelligence, reporting and orchestration centre.
+
+The earlier sentence in §2.4 stating that “Founder OS is a management product, not a master database or integration broker” remains valid only in its data-authority sense: Founder OS is not the master database for other products and does not own their source records. It is superseded to the extent it implies Founder OS cannot provide an optional integration and orchestration layer. Founder OS may broker authorized contract-based exchanges while source/target products retain authority over their own records and execution.
+
+The earlier restriction that Founder OS should ingest only authorized summaries and snapshots is refined: a documented contract may authorize appropriate event, reference, status or reporting data for a specific purpose and scope. Data minimization, provenance, tenant-safety, classification and permission rules remain mandatory.
+
+Suite-wide invariants: each product owns its runtime, database, migrations, authentication/membership boundary, authorization, domain logic, deployment, secrets, release cadence and monitoring; no shared product database, cross-product foreign keys, direct cross-product database access or mandatory central runtime; integrations are opt-in, least-privilege, versioned, authenticated/signed, idempotent, replay-protected, observable and disableable; source products remain authoritative; target products validate and execute write actions under their own policies; product-local IDs require explicit mapping; integration outages cannot disable standalone workflows.
+
+At reconciliation time, the eight non-Founder repositories were inspected on their `main` branches at README level. The expected `docs/technical/TECHNICAL-SPECIFICATION.md` and `docs/technical/CROSS-PRODUCT-ARCHITECTURE-REVIEW.md` paths returned 404 in all eight repositories. This addendum therefore does not claim that eight detailed technical specifications were reviewed or reconciled. Findings and follow-up are recorded in [NINE-PRODUCT-ARCHITECTURE-RECONCILIATION-AND-APPROVAL-PACKAGE-V1.0.md](NINE-PRODUCT-ARCHITECTURE-RECONCILIATION-AND-APPROVAL-PACKAGE-V1.0.md).
+
+This is documentation alignment only. It does not authorize implementation, deployment, external infrastructure access, branch synchronization or changes to `main`.
